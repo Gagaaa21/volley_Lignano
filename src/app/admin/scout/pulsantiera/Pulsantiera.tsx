@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, BrickWall, ExternalLink, Flame, Megaphone, Music, Play, Repeat, Ribbon, Shield, Trash2, Upload, Volume2, VolumeX, Zap } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Field";
 import { CUE_COOLDOWN_MS, CUE_DURATION_MS, CUE_KINDS, CUE_META, defaultSoundUrl, MAX_SOUND_BYTES, SILENCE_MAX_MS, SILENCE_TEXT_MAX, type CueKind } from "@/lib/diretta/cues";
 import { playCue, stopCueSound } from "@/lib/diretta/jingles";
 import { keepWarmAction, removeCueSoundAction, sendCueAction, startSilenceAction, stopSilenceAction, uploadCueSoundAction } from "./actions";
@@ -235,7 +236,8 @@ export function Pulsantiera({ sounds, silence: initialSilence = null, testMode }
           })}
         </div>
 
-        <SilencePanel silence={silence} pending={pending} disabled={testMode} onStart={startSilence} onStop={stopSilence} />
+        {/* Il minuto di silenzio compare nel banco solo mentre è in onda, con «Termina» a portata di mano. */}
+        {silence && <SilenceOnAir silence={silence} pending={pending} onStop={stopSilence} />}
       </section>
 
       <p
@@ -273,31 +275,17 @@ export function Pulsantiera({ sounds, silence: initialSilence = null, testMode }
           Guarda le scritte nella partita finta
         </a>
       </details>
+
+      {/* Un evento straordinario, non di ogni partita: chiuso in fondo, si apre solo quando serve. */}
+      {!silence && <SilenceStarter pending={pending} disabled={testMode} onStart={startSilence} />}
     </div>
   );
 }
 
-/**
- * Il minuto di silenzio, in fondo al banco: la dedica (facoltativa) e «Inizia»; acceso, da quanto è in onda e «Termina». Sobrio
- * come la scritta che mette nella grafica.
- */
-function SilencePanel({
-  silence,
-  pending,
-  disabled,
-  onStart,
-  onStop,
-}: {
-  silence: Silence | null;
-  pending: boolean;
-  disabled: boolean;
-  onStart: (text: string) => void;
-  onStop: () => void;
-}) {
-  const [text, setText] = useState("");
+/** Il minuto di silenzio in onda, dentro il banco (i tasti intanto sono spenti): da quanto, la dedica e «Termina». */
+function SilenceOnAir({ silence, pending, onStop }: { silence: Silence; pending: boolean; onStop: () => void }) {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
-    if (!silence) return;
     const tick = () => setNow(clock());
     tick();
     const timer = setInterval(tick, 500);
@@ -305,62 +293,70 @@ function SilencePanel({
   }, [silence]);
 
   return (
-    <div className="mt-3 rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/8 sm:p-5" data-pulsantiera-silence={silence ? "on" : "off"}>
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/10">
-          <Ribbon className="h-6 w-6 text-white" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="font-display text-[1.15rem] font-extrabold uppercase tracking-wide text-white">Minuto di silenzio</p>
-          <p className="text-[13px] text-white/55">
-            {silence
-              ? `In onda da ${now !== null ? elapsed(now - silence.at) : "0:00"}${silence.text ? ` · ${silence.text}` : ""}`
-              : "Nella grafica una scritta sobria in basso; punteggio, scritte e suoni spariscono finché non premi «Termina»."}
-          </p>
-        </div>
-        {silence && (
-          <button
-            type="button"
-            onClick={onStop}
-            disabled={pending}
-            className="h-11 rounded-xl bg-white px-5 text-sm font-bold text-[#0a1020] transition-opacity hover:opacity-90 disabled:opacity-50"
-            data-silence-stop
-          >
-            Termina
-          </button>
-        )}
+    <div className="mt-3 flex flex-wrap items-center gap-3 rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/15 sm:p-5" data-pulsantiera-silence="on">
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/10">
+        <Ribbon className="h-6 w-6 text-white" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="font-display text-[1.15rem] font-extrabold uppercase tracking-wide text-white">Minuto di silenzio in onda</p>
+        <p className="text-[13px] text-white/55">
+          {`Da ${now !== null ? elapsed(now - silence.at) : "0:00"}${silence.text ? ` · ${silence.text}` : ""}`}
+        </p>
       </div>
-      {!silence && (
-        <form
-          className="mt-3 flex flex-wrap gap-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            onStart(text);
-          }}
-        >
-          <label htmlFor="silence-text" className="sr-only">
-            Dedica (facoltativa)
-          </label>
-          <input
-            id="silence-text"
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-            maxLength={SILENCE_TEXT_MAX}
-            placeholder="In ricordo di… (facoltativo)"
-            className="h-11 min-w-0 flex-1 basis-56 rounded-xl border border-white/15 bg-white/5 px-3.5 text-base text-white placeholder:text-white/40 focus:border-white/40 focus:outline-none sm:text-sm"
-            data-silence-text
-          />
-          <button
-            type="submit"
-            disabled={pending || disabled}
-            className="h-11 rounded-xl border border-white/30 px-5 text-sm font-bold text-white transition-colors hover:bg-white/10 disabled:opacity-50"
-            data-silence-start
-          >
-            Inizia il minuto di silenzio
-          </button>
-        </form>
-      )}
+      <button
+        type="button"
+        onClick={onStop}
+        disabled={pending}
+        className="h-11 rounded-xl bg-white px-5 text-sm font-bold text-[#0a1020] transition-opacity hover:opacity-90 disabled:opacity-50"
+        data-silence-stop
+      >
+        Termina
+      </button>
     </div>
+  );
+}
+
+/**
+ * Per far partire il minuto di silenzio: una sezione chiusa in fondo alla pagina, come «Suoni dei tasti», perché è un evento
+ * straordinario. Dentro la dedica (facoltativa) e «Inizia».
+ */
+function SilenceStarter({ pending, disabled, onStart }: { pending: boolean; disabled: boolean; onStart: (text: string) => void }) {
+  const [text, setText] = useState("");
+  return (
+    <details className="rounded-2xl border border-border-subtle bg-surface p-4" data-pulsantiera-silence="off">
+      <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-foreground">
+        <Ribbon className="h-4 w-4" />
+        Minuto di silenzio
+        <span className="font-normal text-muted-foreground">· solo per occasioni particolari</span>
+      </summary>
+      <p className="mt-2 text-[13px] text-muted-foreground">
+        Per quando la società o l&apos;arbitro annunciano un minuto di silenzio. Nella grafica compare in basso una scritta sobria
+        con la dedica; punteggio, scritte e suoni spariscono finché non premi «Termina» (si spegne comunque da solo dopo 3 minuti).
+      </p>
+      <form
+        className="mt-3 flex flex-wrap gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          onStart(text);
+        }}
+      >
+        <label htmlFor="silence-text" className="sr-only">
+          Dedica (facoltativa)
+        </label>
+        <Input
+          id="silence-text"
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          maxLength={SILENCE_TEXT_MAX}
+          placeholder="In ricordo di… (facoltativo)"
+          className="min-w-0 flex-1 basis-56"
+          data-silence-text
+        />
+        <Button type="submit" variant="outline" disabled={pending || disabled} data-silence-start>
+          Inizia il minuto di silenzio
+        </Button>
+      </form>
+    </details>
   );
 }
 

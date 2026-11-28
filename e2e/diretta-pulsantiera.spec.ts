@@ -176,9 +176,15 @@ test("pulsantiera: il minuto di silenzio con la dedica arriva alla grafica, speg
   await page.goto("/admin/scout/pulsantiera");
   const panel = page.locator("[data-pulsantiera-silence]");
   await expect(panel).toHaveAttribute("data-pulsantiera-silence", "off");
+  // È un evento straordinario: la sezione in fondo è chiusa e nel banco dei tasti non c'è; si apre solo quando serve.
+  await expect(page.locator("[data-pulsantiera-console] [data-pulsantiera-silence]")).toHaveCount(0);
+  await expect(page.locator("[data-silence-text]")).toBeHidden();
+  await panel.locator("summary").click();
   await page.locator("[data-silence-text]").fill("  In ricordo   di un amico  ");
   await page.locator("[data-silence-start]").click();
   await expect(panel).toHaveAttribute("data-pulsantiera-silence", "on", { timeout: 15_000 });
+  // In onda sta nel banco, con «Termina» a portata di mano.
+  await expect(page.locator("[data-pulsantiera-console] [data-pulsantiera-silence='on']")).toBeVisible();
   await expect(page.locator("[data-pulsantiera-status]")).toHaveAttribute("data-pulsantiera-status", "silence");
   await expect(panel).toContainText("In ricordo di un amico");
   // I tasti sono spenti, e il server le scritte le rifiuta comunque.
