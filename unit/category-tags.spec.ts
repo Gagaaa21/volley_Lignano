@@ -92,6 +92,12 @@ test.describe("calendario del telefono (.ics)", () => {
     expect(ics).toContain("DESCRIPTION:Risultato: vinta 3–1 (25-20\\, 23-25\\, 25-18\\, 25-22)\\nAmichevole");
   });
 
+  test("ogni partita dice se è in casa o in trasferta (CATEGORIES), per i colori del calendario Google", () => {
+    const [home, away] = matchesToEvents([match({ id: "h", isHome: true }), match({ id: "a", isHome: false })]);
+    expect(buildICSSingleEvent(home)).toContain("\r\nCATEGORIES:In casa\r\n");
+    expect(buildICSSingleEvent(away)).toContain("\r\nCATEGORIES:Trasferta\r\n");
+  });
+
   test("chi si abbona ricarica il calendario ogni ora (dove l'app lo permette)", () => {
     const ics = buildICSCalendar(matchesToEvents([match()]), "Volley Lignano · Partite");
     expect(ics).toContain("REFRESH-INTERVAL;VALUE=DURATION:PT1H\r\n");

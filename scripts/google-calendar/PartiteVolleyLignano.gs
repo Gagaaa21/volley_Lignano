@@ -15,10 +15,22 @@
  *     «Avanzate» → «Vai a Progetto senza titolo (non sicuro)» → «Consenti».
  *     («Non verificato» solo perché lo script è tuo e non è pubblicato da nessuna parte.)
  * Fatto: il calendario «Partite Volley Lignano» compare in Google Calendar, sul computer e sul
- * telefono. Da lì puoi sceglierne il colore e le notifiche come per ogni altro calendario.
+ * telefono. Le partite in casa e quelle in trasferta hanno due colori diversi (si cambiano qui
+ * sotto, in COLORE_CASA e COLORE_TRASFERTA); le notifiche le scegli come per ogni altro calendario.
+ *
+ * PER AGGIORNARE LO SCRIPT: apri il progetto su https://script.google.com, cancella il testo,
+ * incolla il nuovo, salva e una volta sola scegli «attiva» e premi «Esegui».
  *
  * PER FERMARLO: scegli «disattiva» e premi «Esegui» (il calendario resta, non si aggiorna più).
  */
+
+/**
+ * I colori delle partite: in casa e in trasferta. Per cambiarli metti il numero di un altro colore
+ * di Google Calendar: 1 Lavanda, 2 Salvia, 3 Uva, 4 Fenicottero, 5 Banana, 6 Mandarino, 7 Pavone,
+ * 8 Grafite, 9 Mirtillo, 10 Basilico, 11 Pomodoro.
+ */
+var COLORE_CASA = '9'; // Mirtillo (blu)
+var COLORE_TRASFERTA = '6'; // Mandarino (arancione)
 
 var FEED_URL = 'https://volley-lignano.vercel.app/calendario.ics?solo=partite';
 var CALENDAR_NAME = 'Partite Volley Lignano';
@@ -119,10 +131,12 @@ function applyFeed(calendar, feed, now) {
     var title = item.title || 'Partita';
     var location = item.location || '';
     var description = item.description || '';
+    var color = colorFor(item);
     var event = byUid[item.uid];
     if (!event) {
       event = calendar.createEvent(title, item.start, end, { location: location, description: description });
       event.setTag(TAG, item.uid);
+      if (color) event.setColor(color);
       result.created++;
       return;
     }
@@ -143,6 +157,10 @@ function applyFeed(calendar, feed, now) {
       event.setDescription(description);
       changed = true;
     }
+    if (color && event.getColor() !== color) {
+      event.setColor(color);
+      changed = true;
+    }
     if (changed) result.updated++;
   });
 
@@ -159,7 +177,14 @@ function applyFeed(calendar, feed, now) {
   return result;
 }
 
-/** Le partite del file .ics del sito: identificativo, inizio, fine, titolo, luogo e descrizione. */
+/** Il colore della partita: in casa o in trasferta (dalla categoria che manda il sito); nessuno se il sito non lo dice. */
+function colorFor(item) {
+  if (item.category === 'In casa') return COLORE_CASA;
+  if (item.category === 'Trasferta') return COLORE_TRASFERTA;
+  return null;
+}
+
+/** Le partite del file .ics del sito: identificativo, inizio, fine, titolo, luogo, descrizione e se è in casa. */
 function parseIcs(text) {
   var lines = text.replace(/\r?\n[ \t]/g, '').split(/\r?\n/);
   var events = [];
@@ -185,6 +210,7 @@ function parseIcs(text) {
     else if (key === 'SUMMARY') current.title = unescapeIcs(value);
     else if (key === 'LOCATION') current.location = unescapeIcs(value);
     else if (key === 'DESCRIPTION') current.description = unescapeIcs(value);
+    else if (key === 'CATEGORIES') current.category = unescapeIcs(value);
   });
   return events;
 }

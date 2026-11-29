@@ -8,6 +8,10 @@ import type { CalendarEvent } from "@/lib/types";
  * telefono, non per un uso agonistico del dato. */
 const DEFAULT_MATCH_DURATION_MINUTES = 120;
 
+/** La categoria (CATEGORIES) di una partita nel file .ics: in casa o in trasferta. */
+export const MATCH_HOME_CATEGORY = "In casa";
+export const MATCH_AWAY_CATEGORY = "Trasferta";
+
 function pad(n: number): string {
   return String(n).padStart(2, "0");
 }
@@ -106,6 +110,9 @@ function eventToVEVENT(event: CalendarEvent, stamp: string): string[] {
     `SUMMARY:${escapeICSText(eventFullTitle(event))}`,
     `LOCATION:${escapeICSText(event.location)}`,
   ];
+  // In casa o in trasferta, come categoria dell'evento: lo script per Google Calendar (scripts/google-calendar) la usa per
+  // dare alle partite in casa un colore diverso da quelle in trasferta.
+  if (event.kind === "match") lines.push(`CATEGORIES:${event.isHome ? MATCH_HOME_CATEGORY : MATCH_AWAY_CATEGORY}`);
   if (description) lines.push(`DESCRIPTION:${escapeICSText(description)}`);
   lines.push("END:VEVENT");
   return lines;

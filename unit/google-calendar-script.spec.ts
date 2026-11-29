@@ -34,6 +34,8 @@ function zonedToUtc(text: string): Date {
 class FakeEvent {
   tags = new Map<string, string>();
   deleted = false;
+  /** Il colore dell'evento: "" è quello del calendario, come in Google Calendar. */
+  color = "";
   constructor(
     private owner: FakeCalendar,
     public title: string,
@@ -53,6 +55,8 @@ class FakeEvent {
   setLocation(value: string) { this.owner.writes++; this.location = value; }
   getDescription() { return this.description; }
   setDescription(value: string) { this.owner.writes++; this.description = value; }
+  getColor() { return this.color; }
+  setColor(value: string) { this.owner.writes++; this.color = value; }
   deleteEvent() { this.owner.writes++; this.deleted = true; this.owner.events = this.owner.events.filter((e) => e !== this); }
 }
 
@@ -226,8 +230,9 @@ test.describe("script per Google Calendar: partite sempre aggiornate nel calenda
     expect(w.location).toBe("Palazzetto nuovo");
     expect(w.description).toBe("Risultato: vinta 3–0 (25-20, 25-18, 25-22)");
     expect(before.get("t1@volley-lignano")!.deleted).toBe(true);
-    // Scritture: ora, luogo e descrizione della partita cambiata, una nuova, una tolta. Quella uguale non si tocca.
-    expect(calendar.writes).toBe(5);
+    // Scritture: ora, luogo e descrizione della partita cambiata, una nuova (con il suo colore), una tolta. Quella uguale non
+    // si tocca.
+    expect(calendar.writes).toBe(6);
   });
 
   test("se non cambia niente non si tocca il calendario (le righe DTSTAMP cambiano a ogni lettura); ogni 6 ore si ricontrolla", () => {
@@ -285,6 +290,45 @@ test.describe("script per Google Calendar: partite sempre aggiornate nel calenda
     google.run("sincronizza");
     expect(google.calendars).toHaveLength(1);
     expect(google.calendars[0].events).toHaveLength(3);
+  });
+
+  test("in casa e in trasferta hanno due colori diversi; una partita che cambia campo cambia colore, le altre non si toccano", () => {
+    const google = googleAccount();
+    google.site.body = feed(base);
+    google.run("attiva");
+    const calendar = google.calendars[0];
+    const byUid = () => new Map(calendar.events.map((e) => [e.getTag("volleyLignanoUid"), e]));
+    // w1 e il torneo t1 sono in casa (Mirtillo, 9); s1 in trasferta (Mandarino, 6).
+    expect(byUid().get("w1@volley-lignano")!.getColor()).toBe("9");
+    expect(byUid().get("t1@volley-lignano")!.getColor()).toBe("9");
+    expect(byUid().get("s1@volley-lignano")!.getColor()).toBe("6");
+
+    // La partita w1 diventa in trasferta: stesso evento, colore nuovo, una scrittura sola.
+    const before = byUid().get("w1@volley-lignano");
+    calendar.writes = 0;
+    google.site.body = feed([match({ ...base[0], isHome: false }), base[1], base[2]]);
+    google.run("sincronizza");
+    expect(byUid().get("w1@volley-lignano")).toBe(before);
+    expect(before!.getColor()).toBe("6");
+    expect(calendar.writes).toBe(1);
+
+    // Un colore cambiato a mano torna a posto al controllo completo.
+    before!.color = "11";
+    google.props.set("lastFullCheck", String(Date.now() - 7 * HOUR));
+    google.run("sincronizza");
+    expect(before!.getColor()).toBe("6");
+  });
+
+  test("un evento già nel calendario prima dei colori (script vecchio) prende il suo colore al primo giro", () => {
+    const google = googleAccount();
+    // Il sito di prima, senza «in casa / trasferta»: niente colori, gli eventi restano con quello del calendario.
+    google.site.body = feed(base).replace(/CATEGORIES:[^\r]*\r\n/g, "");
+    google.run("attiva");
+    const calendar = google.calendars[0];
+    expect(calendar.events.map((e) => e.getColor())).toEqual(["", "", ""]);
+    google.site.body = feed(base);
+    google.run("sincronizza");
+    expect(calendar.events.map((e) => e.getColor()).sort()).toEqual(["6", "9", "9"]);
   });
 
   test("«disattiva» spegne l'aggiornamento", () => {
