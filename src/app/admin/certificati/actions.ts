@@ -29,7 +29,7 @@ function revalidate() {
   revalidatePath("/admin");
 }
 
-/** Il giorno della visita (la scadenza viene da sé, un anno dopo) e, se c'è, la foto («issuedOn» e «photo» nel modulo). */
+/** Il giorno della visita (la scadenza viene da sé, 364 giorni dopo) e, se c'è, la foto («issuedOn» e «photo» nel modulo). */
 export async function saveStaffCertificateAction(athleteId: string, formData: FormData): Promise<CertificateSaveResult> {
   const session = await requireStaffPage("certificati");
   const target = await activeAthlete(athleteId);

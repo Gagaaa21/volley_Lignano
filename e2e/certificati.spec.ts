@@ -3,7 +3,7 @@ import { dismissTourIfShown, localDate, login, loginAsDev, logout, uniqueName } 
 
 /**
  * Certificati medici. Il genitore, dal suo link personale, sceglie con il calendario il giorno della visita; la scadenza la calcola il
- * sito, un anno dopo, e dice se è valido. Un mese prima della scadenza diventa rosso, per lo staff (in cima alla sezione e in
+ * sito, 364 giorni dopo, e dice se è valido. Un mese prima della scadenza diventa rosso, per lo staff (in cima alla sezione e in
  * dashboard, con il messaggio pronto per avvisare il genitore) e per il genitore. Lo staff scrive, corregge e toglie la data, e si
  * vede chi l'ha scritta. La sezione ha un permesso a sé, che un nuovo Admin non ha.
  */
@@ -27,11 +27,11 @@ function lettersTag(): string {
     .replace(/\d/g, (digit) => "abcdefghij"[Number(digit)]);
 }
 
-/** Lo stesso giorno, un anno dopo (come calcola il sito; il 29 febbraio diventa il 28). */
+/** L'ultimo giorno di validità: 364 giorni dopo la visita (come calcola il sito). */
 function oneYearAfter(date: string): string {
   const [y, m, d] = date.split("-").map(Number);
-  const day = m === 2 && d === 29 ? 28 : d;
-  return `${y + 1}-${String(m).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  const end = new Date(Date.UTC(y, m - 1, d + 364));
+  return end.toISOString().slice(0, 10);
 }
 
 /** «17 ottobre 2027», come il sito scrive la scadenza. */
@@ -86,7 +86,7 @@ const familyCard = (page: Page) => page.locator("[data-family-certificate]");
 /** Le due schede in cima alla pagina del genitore: ognuna col suo stato. */
 const familyTab = (page: Page, section: "assenze" | "certificato") => page.locator(`[data-family-tab="${section}"]`);
 
-/** Il giorno della visita nel modulo (lo stesso per genitore e staff): accanto compare subito la scadenza, un anno dopo. */
+/** Il giorno della visita nel modulo (lo stesso per genitore e staff): accanto compare subito la scadenza, 364 giorni dopo. */
 async function chooseVisit(scope: ReturnType<Page["locator"]>, issued: string) {
   await expect(async () => {
     await scope.locator("[data-certificate-issued]").fill(issued);

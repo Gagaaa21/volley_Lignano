@@ -108,7 +108,7 @@ const GROUPS: {
 /**
  * I certificati medici delle atlete di U14/U15 (permesso «Certificati medici», a sé come le Trasferte): per ognuna se è valido, con
  * il giorno della visita che ha scritto il genitore dal suo link personale (o lo staff, da qui) e la barra dell'anno di validità (la
- * scadenza la calcola il sito, un anno dopo). Un mese prima della scadenza diventa rosso e va in cima, con il messaggio già pronto
+ * scadenza la calcola il sito, 364 giorni dopo). Un mese prima della scadenza diventa rosso e va in cima, con il messaggio già pronto
  * per avvisare il genitore. Il documento non si carica mai: solo la data.
  */
 const SUMMARY_TONES = {
@@ -186,7 +186,7 @@ export default async function CertificatiPage() {
     <div>
       <PageHeader
         title="Certificati medici"
-        description="Chi ha il certificato valido e chi no. Il genitore scrive il giorno della visita dal suo link; la scadenza (un anno dopo) la calcola il sito e un mese prima diventa rossa."
+        description="Chi ha il certificato valido e chi no. Il genitore scrive il giorno della visita dal suo link; la scadenza (364 giorni dopo) la calcola il sito e un mese prima diventa rossa."
       />
 
       <AvailabilityDatabaseNotice

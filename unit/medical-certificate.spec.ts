@@ -108,15 +108,16 @@ test.describe("stato del certificato", () => {
 test.describe("il giorno della visita, scritto dal genitore o dallo staff", () => {
   const today = "2026-10-27";
 
-  test("la scadenza la calcola il sito: sempre un anno dopo la visita", () => {
-    expect(certificateFromInput("2026-10-20", today)).toEqual({ ok: true, issuedOn: "2026-10-20", validUntil: "2027-10-20" });
-    expect(expiryFor("2026-10-20")).toBe("2027-10-20");
-    // Visita il 29 febbraio: l'anno dopo non c'è, vale fino al 28.
-    expect(expiryFor("2028-02-29")).toBe("2029-02-28");
+  test("la scadenza la calcola il sito: sempre 364 giorni dopo la visita", () => {
+    expect(certificateFromInput("2026-10-20", today)).toEqual({ ok: true, issuedOn: "2026-10-20", validUntil: "2027-10-19" });
+    expect(expiryFor("2026-10-20")).toBe("2027-10-19");
+    // Anche a cavallo di un 29 febbraio i giorni sono sempre 364.
+    expect(expiryFor("2027-10-20")).toBe("2028-10-18");
+    expect(expiryFor("2028-02-29")).toBe("2029-02-27");
     // Visita oggi: si può.
-    expect(certificateFromInput(today, today)).toMatchObject({ ok: true, validUntil: "2027-10-27" });
+    expect(certificateFromInput(today, today)).toMatchObject({ ok: true, validUntil: "2027-10-26" });
     // Un certificato già scaduto si può scrivere lo stesso (il sito dirà «Scaduto»).
-    expect(certificateFromInput("2025-09-01", today)).toMatchObject({ ok: true, validUntil: "2026-09-01" });
+    expect(certificateFromInput("2025-09-01", today)).toMatchObject({ ok: true, validUntil: "2026-08-31" });
   });
 
   test("ogni errore dice cosa correggere", () => {
@@ -132,7 +133,7 @@ test.describe("il giorno della visita, scritto dal genitore o dallo staff", () =
   });
 
   test("gli spazi attorno alla data non contano", () => {
-    expect(certificateFromInput(" 2026-10-20\n", today)).toEqual({ ok: true, issuedOn: "2026-10-20", validUntil: "2027-10-20" });
+    expect(certificateFromInput(" 2026-10-20\n", today)).toEqual({ ok: true, issuedOn: "2026-10-20", validUntil: "2027-10-19" });
   });
 
   test("la barra della validità: dove si è oggi tra la visita e la scadenza, e da dove è rossa", () => {
@@ -157,7 +158,7 @@ test.describe("il giorno della visita, scritto dal genitore o dallo staff", () =
 
 test.describe("come si salva", () => {
   test("si rilegge uguale; si salvano solo la visita e chi l'ha scritta", () => {
-    const c = cert("2027-03-12", { by: "staff", updatedBy: "staff-1" });
+    const c = cert("2027-03-11", { by: "staff", updatedBy: "staff-1" });
     expect(parseCertificate("a1", serializeCertificate(c))).toEqual(c);
     // L'id dell'atleta sta nella chiave; la scadenza si ricalcola a ogni lettura.
     expect(Object.keys(JSON.parse(serializeCertificate(c))).sort()).toEqual(["by", "issuedOn", "photo", "updatedAt", "updatedBy"]);
@@ -173,11 +174,11 @@ test.describe("come si salva", () => {
     expect(parseCertificate("a1", JSON.stringify({ issuedOn: "2026-02-30" }))).toBeNull();
   });
 
-  test("i campi che mancano prendono un valore sicuro: scritto dal genitore, senza autore; la scadenza è sempre un anno dopo", () => {
+  test("i campi che mancano prendono un valore sicuro: scritto dal genitore, senza autore; la scadenza è sempre 364 giorni dopo", () => {
     expect(parseCertificate("a1", JSON.stringify({ issuedOn: "2026-03-12", validUntil: "2030-01-01", by: "altro", updatedBy: "" }))).toEqual({
       athleteId: "a1",
       issuedOn: "2026-03-12",
-      validUntil: "2027-03-12",
+      validUntil: "2027-03-11",
       by: "parent",
       updatedBy: null,
       updatedAt: new Date(0).toISOString(),
@@ -191,13 +192,13 @@ test.describe("come si salva", () => {
     expect(await repo.listMedicalCertificates()).toEqual([]);
     expect(await repo.getMedicalCertificate("a1")).toBeNull();
 
-    await repo.saveMedicalCertificate(cert("2027-03-12"));
-    await repo.saveMedicalCertificate(cert("2027-05-01", { athleteId: "a2", issuedOn: "2026-05-01" }));
-    await repo.saveMedicalCertificate(cert("2027-04-01", { issuedOn: "2026-04-01", by: "staff", updatedBy: "staff-1" }));
+    await repo.saveMedicalCertificate(cert("2027-03-11"));
+    await repo.saveMedicalCertificate(cert("2027-04-30", { athleteId: "a2", issuedOn: "2026-05-01" }));
+    await repo.saveMedicalCertificate(cert("2027-03-31", { issuedOn: "2026-04-01", by: "staff", updatedBy: "staff-1" }));
     const all = await repo.listMedicalCertificates();
     expect(all.map((c) => [c.athleteId, c.issuedOn, c.validUntil, c.by]).sort()).toEqual([
-      ["a1", "2026-04-01", "2027-04-01", "staff"],
-      ["a2", "2026-05-01", "2027-05-01", "parent"],
+      ["a1", "2026-04-01", "2027-03-31", "staff"],
+      ["a2", "2026-05-01", "2027-04-30", "parent"],
     ]);
     expect((await repo.getMedicalCertificate("a1"))?.updatedBy).toBe("staff-1");
 

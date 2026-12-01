@@ -1,10 +1,10 @@
-import { addYears, differenceInCalendarDays, format, parseISO, subMonths, subYears } from "date-fns";
+import { addDays, differenceInCalendarDays, format, parseISO, subMonths, subYears } from "date-fns";
 import { it } from "date-fns/locale";
 import { parsePhoto, type CertificatePhoto } from "./photo";
 
 /**
  * Il certificato medico di ogni atleta (solo U14/U15): non si carica il documento, si scrive solo il giorno della visita. Lo scrive
- * il genitore dal suo link personale (lo stesso delle assenze) oppure lo staff. Il certificato dura sempre un anno: la scadenza la
+ * il genitore dal suo link personale (lo stesso delle assenze) oppure lo staff. Il certificato dura sempre 364 giorni: la scadenza la
  * calcola il sito. Il sito dice anche se è valido: un mese prima della scadenza diventa rosso, così lo staff avvisa il genitore in
  * tempo. Funzioni pure, con le loro prove; le date sono «AAAA-MM-GG» e si confrontano come testo.
  */
@@ -13,7 +13,7 @@ export interface MedicalCertificate {
   athleteId: string;
   /** Il giorno della visita. */
   issuedOn: string;
-  /** L'ultimo giorno in cui vale (compreso): sempre un anno dopo la visita, mai scritto a mano (vedi expiryFor). */
+  /** L'ultimo giorno in cui vale (compreso): sempre 364 giorni dopo la visita, mai scritto a mano (vedi expiryFor). */
   validUntil: string;
   /** Chi l'ha scritto l'ultima volta: il genitore dal suo link, o qualcuno dello staff (`updatedBy`, l'id del suo account). */
   by: "parent" | "staff";
@@ -27,8 +27,8 @@ export interface MedicalCertificate {
 export const CERTIFICATE_PREFIX = "medical_certificate:";
 export const certificateKey = (athleteId: string) => `${CERTIFICATE_PREFIX}${athleteId}`;
 
-/** Quanto dura un certificato: sempre un anno dalla visita. */
-export const CERTIFICATE_VALIDITY_YEARS = 1;
+/** Quanto dura un certificato: sempre 364 giorni dalla visita (il giorno della visita è il primo). */
+export const CERTIFICATE_VALIDITY_DAYS = 364;
 /** Una visita di più di due anni fa è quasi sicuramente un errore di battitura (l'anno sbagliato). */
 export const MAX_VISIT_AGE_YEARS = 2;
 
@@ -49,9 +49,9 @@ export function warningFrom(validUntil: string): string {
   return iso(subMonths(parseISO(validUntil), 1));
 }
 
-/** Fino a quando vale: lo stesso giorno, un anno dopo la visita (visita il 29 febbraio → 28 febbraio). */
+/** L'ultimo giorno in cui vale: 364 giorni dopo la visita (visita il 20 ottobre 2026 → vale fino al 19 ottobre 2027). */
 export function expiryFor(issuedOn: string): string {
-  return iso(addYears(parseISO(issuedOn), CERTIFICATE_VALIDITY_YEARS));
+  return iso(addDays(parseISO(issuedOn), CERTIFICATE_VALIDITY_DAYS));
 }
 
 /**
@@ -157,7 +157,7 @@ export type CertificateInput = { ok: true; issuedOn: string; validUntil: string 
 
 /**
  * Il giorno della visita come lo sceglie il genitore (o lo staff): un giorno vero, non nel futuro e non di più di due anni fa. La
- * scadenza viene da sé, un anno dopo. Ogni errore dice cosa correggere.
+ * scadenza viene da sé, 364 giorni dopo. Ogni errore dice cosa correggere.
  */
 export function certificateFromInput(issuedOn: unknown, today: string): CertificateInput {
   const issued = typeof issuedOn === "string" ? issuedOn.trim() : "";
@@ -183,7 +183,7 @@ export function parseCertificate(athleteId: string, raw: string | null | undefin
   return {
     athleteId,
     issuedOn: record.issuedOn,
-    // Sempre ricalcolata dalla visita: il certificato dura un anno, qualunque cosa sia stata salvata.
+    // Sempre ricalcolata dalla visita: il certificato dura 364 giorni, qualunque cosa sia stata salvata.
     validUntil: expiryFor(record.issuedOn),
     by: record.by === "staff" ? "staff" : "parent",
     updatedBy: typeof record.updatedBy === "string" && record.updatedBy ? record.updatedBy : null,

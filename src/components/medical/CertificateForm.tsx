@@ -13,7 +13,7 @@ import { ValidityBar } from "./ValidityBar";
 type ChosenPhoto = { blob: Blob; url: string };
 
 /**
- * Il certificato medico in un modulo: il giorno della visita, con il calendario del telefono (la scadenza, un anno dopo, compare
+ * Il certificato medico in un modulo: il giorno della visita, con il calendario del telefono (la scadenza, 364 giorni dopo, compare
  * subito con la barra della validità e un avviso se con quella data è già in scadenza o scaduto), e la foto del certificato, da
  * scattare o scegliere: si rimpicciolisce qui prima di mandarla e se ne vede l'anteprima. Lo usano il genitore dal suo link e lo
  * staff: cambia solo l'azione che salva, che ricontrolla tutto da sé.
@@ -159,7 +159,7 @@ export function CertificateForm({
             <p className="text-[13px] leading-relaxed text-muted-foreground">
               {future
                 ? "La visita non può essere in un giorno che deve ancora venire."
-                : "La scadenza compare qui: il certificato vale un anno dalla visita."}
+                : "La scadenza compare qui: il certificato vale 364 giorni dalla visita."}
             </p>
           )}
         </div>

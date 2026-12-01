@@ -97,7 +97,7 @@ export async function clearAbsenceAction(token: string, matchId: string): Promis
 }
 
 /**
- * Il certificato medico, dal genitore: il giorno della visita (la scadenza la calcola il sito, un anno dopo) e, se vuole, la foto
+ * Il certificato medico, dal genitore: il giorno della visita (la scadenza la calcola il sito, 364 giorni dopo) e, se vuole, la foto
  * del certificato («issuedOn» e «photo» nel modulo; la foto la vede solo lo staff). Si può scrivere e correggere sempre; i
  * controlli sono gli stessi dello staff (vedi saveCertificateFromForm).
  */
