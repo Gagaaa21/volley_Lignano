@@ -72,10 +72,20 @@ const NAV_GROUPS: { title: string; hrefs: string[] }[] = [
   { title: "Gestione", hrefs: ["/admin/certificati", "/admin/staff", "/admin/guida"] },
 ];
 
-const DEV_NAV_ITEMS = [
+const DEV_NAV_ITEMS: { href: string; label: string; icon: typeof LayoutDashboard; tourId: string; page?: AdminPage }[] = [
   { href: "/admin/centro-controllo", label: "Centro di controllo", icon: Shield, tourId: "nav-centro-controllo" },
   { href: "/admin/manutenzione", label: "Manutenzione", icon: Gauge, tourId: "nav-manutenzione" },
+  // Per il Developer i Pronostici stanno qui, nel menu dell'account, e non nella barra delle sezioni (gli Admin li hanno in barra).
+  { href: "/admin/pronostici", label: "Pronostici", icon: Target, tourId: "nav-pronostici", page: "pronostici" },
 ];
+
+/** Le voci della barra che il Developer trova nel menu dell'account, non nella barra. */
+const DEV_MENU_ONLY_HREFS = DEV_NAV_ITEMS.filter((item) => item.page).map((item) => item.href);
+
+/** Le voci del menu Developer valide per la squadra attiva (i Pronostici ci sono solo per U14/U15). */
+function devNavItemsFor(team: TrainingTeam) {
+  return DEV_NAV_ITEMS.filter((item) => !item.page || isPageAvailableForTeam(item.page, team));
+}
 
 const TEAM_OPTIONS: { value: TrainingTeam; label: string }[] = [
   { value: "u14u15", label: "U14/U15" },
@@ -223,7 +233,8 @@ function UserMenu({ session, activeTeam }: { session: SessionPayload; activeTeam
   const ref = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const isDev = session.role === "dev";
-  const devActive = DEV_NAV_ITEMS.some((item) => pathname.startsWith(item.href));
+  const devNavItems = devNavItemsFor(activeTeam);
+  const devActive = devNavItems.some((item) => pathname.startsWith(item.href));
 
   useEffect(() => {
     if (!open) return;
@@ -286,7 +297,7 @@ function UserMenu({ session, activeTeam }: { session: SessionPayload; activeTeam
               <p className="px-2.5 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                 Developer
               </p>
-              {DEV_NAV_ITEMS.map((item) => {
+              {devNavItems.map((item) => {
                 const Icon = item.icon;
                 const active = pathname.startsWith(item.href);
                 return (
@@ -364,7 +375,7 @@ export function AdminHeader({
   const headerRef = useRef<HTMLElement>(null);
   const visibleNavItems = NAV_ITEMS.filter((item) => {
     if (item.page && !isPageAvailableForTeam(item.page, activeTeam)) return false;
-    if (session.role === "dev") return true;
+    if (session.role === "dev") return !DEV_MENU_ONLY_HREFS.includes(item.href);
     return !item.page || allowedPages.includes(item.page);
   });
 
