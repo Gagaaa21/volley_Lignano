@@ -1,0 +1,7 @@
+Commit del codice in produzione al momento dell'handover (4 dicembre 2026):
+23dc06028e09d7475f22173e202b7f6c8baae8bf
+Ramo di produzione: claude/inspiring-pasteur-wlru7k
+Repository: https://github.com/Gagaaa21/volley_Lignano
+
+Dopo questo commit sono stati aggiunti solo documenti (docs/) e prove: il sito pubblicato è quello di questo commit.
+Se questo file è più vecchio della punta del ramo, controlla con "git log" cosa è cambiato dopo.
