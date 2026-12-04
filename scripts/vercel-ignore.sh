@@ -20,6 +20,7 @@ if git diff --quiet "$previous" HEAD -- . \
   ':(exclude)unit' \
   ':(exclude)scripts' \
   ':(exclude)supabase' \
+  ':(exclude)docs' \
   ':(exclude)README.md' \
   ':(exclude)CLAUDE.md' \
   ':(exclude)AGENTS.md' \
