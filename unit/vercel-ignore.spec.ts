@@ -63,6 +63,7 @@ test("solo prove, documentazione e script: si salta la pubblicazione", () => {
       write(cwd, "unit/b.spec.ts", "nuova\n");
       write(cwd, "README.md", "nuova\n");
       write(cwd, "scripts/seed.mjs", "nuova\n");
+      write(cwd, "docs/HANDOVER.md", "nuova\n");
     }),
   ).toBe(0);
 });

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { Database, Gauge, HardDrive, RefreshCw, Trophy } from "lucide-react";
+import { Database, DatabaseBackup, Gauge, HardDrive, RefreshCw, Trophy } from "lucide-react";
 import { getRepo, isDemoMode } from "@/lib/db";
 import { requireDev } from "@/lib/auth/guard";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { CATEGORY_LABELS } from "@/lib/category";
 import { ourSide } from "@/lib/federation/matching";
+import { BackupForm } from "./BackupForm";
 
 export const metadata: Metadata = {
   title: "Manutenzione",
@@ -58,6 +59,26 @@ export default async function ManutenzionePage() {
         title="Manutenzione"
         description="Spazio occupato su Supabase, lettura delle classifiche e come il sito resta entro i limiti del piano gratuito. Lo stato generale è nel Centro di controllo."
       />
+
+      {/* Il backup completo per la chiavetta: tutti i dati del sito e le foto dei certificati, in un file cifrato. */}
+      <Card className="mb-4" data-backup-card>
+        <CardHeader className="flex flex-row items-start gap-3.5">
+          <span className="icon-chip shrink-0">
+            <DatabaseBackup className="h-4 w-4" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="font-display text-base font-bold text-foreground">Backup completo</h2>
+            <p className="text-sm text-muted-foreground">
+              Un solo file con tutti i dati del sito (atlete, partite, scout, presenze, certificati con le foto, staff, impostazioni), cifrato con una password
+              che scegli ora. Salvalo su una chiavetta. Dentro ci sono dati di minorenni e gli hash delle password: non lasciarlo in giro. Le chiavi segrete di Vercel
+              non ci sono e vanno conservate a parte. Come si rimette tutto è in <code className="font-mono text-xs">docs/HANDOVER.md</code>.
+            </p>
+          </div>
+        </CardHeader>
+        <CardBody className="pt-0">
+          <BackupForm disabled={demo} />
+        </CardBody>
+      </Card>
 
       <Card>
         <CardHeader className="flex flex-row items-start gap-3.5">

@@ -156,7 +156,11 @@ async function restore(doc) {
 
   const photos = doc.storage?.[PHOTO_BUCKET] ?? [];
   if (photos.length > 0) {
-    const created = await db.storage.createBucket(PHOTO_BUCKET, { public: false });
+    const created = await db.storage.createBucket(PHOTO_BUCKET, {
+      public: false,
+      fileSizeLimit: 2_500_000,
+      allowedMimeTypes: ["image/jpeg", "image/png", "image/webp"],
+    });
     if (created.error && !/already exists|duplicate/i.test(created.error.message)) throw new Error(`contenitore foto: ${created.error.message}`);
     for (const photo of photos) {
       const bytes = Buffer.from(photo.base64, "base64");

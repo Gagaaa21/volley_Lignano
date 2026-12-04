@@ -1080,3 +1080,11 @@ vercel.json                Regione delle funzioni (fra1) e controllo giornaliero
 
 - Pagina profilo squadra, foto
 - Esportazione calendario (iCal) per Google Calendar / Apple Calendar
+
+## Backup e ripristino
+
+- **Backup completo** (Developer → *Manutenzione* → «Backup completo»): un solo file `.vlbackup` con tutte le righe delle 22 tabelle e
+  le foto dei certificati, compresso e cifrato con una password scelta al momento (`src/lib/backup/`, `POST /api/admin/backup`). Dentro ci
+  sono dati personali e gli hash delle password dello staff, mai le chiavi segrete di Vercel.
+- **Ripristino**: `node scripts/backup/restore.mjs inspect|restore FILE` (vedi il commento in cima al file).
+- **Passaggio di consegne** per ricostruire il sito da zero: `docs/HANDOVER.md`.
