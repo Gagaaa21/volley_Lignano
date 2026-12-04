@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { differenceInCalendarDays, format, parseISO } from "date-fns";
 import { it } from "date-fns/locale";
 import { CalendarCheck2, ChevronRight, Clock, MapPin } from "lucide-react";
@@ -51,19 +51,21 @@ export function UpcomingPanel({
   attendanceByEventId,
   callUpsByEventId,
   className,
+  style,
 }: {
   events: CalendarEvent[];
   plansByEventId: Record<string, EventPlan>;
   attendanceByEventId: Record<string, EventAttendance>;
   callUpsByEventId: Record<string, EventCallUps>;
   className?: string;
+  style?: CSSProperties;
 }) {
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
   const [first, ...rest] = events;
 
   if (!first) {
     return (
-      <div className={cn("rounded-3xl border border-border bg-card/90 p-6 shadow-raised backdrop-blur", className)}>
+      <div className={cn("rounded-3xl border border-border bg-card/90 p-6 shadow-raised backdrop-blur", className)} style={style}>
         <p className="eyebrow">Prossimo appuntamento</p>
         <div className="mt-4 flex items-center gap-3">
           <span className="icon-chip">
@@ -79,13 +81,17 @@ export function UpcomingPanel({
   const relative = relativeDay(first.date);
 
   return (
-    <div className={cn("overflow-hidden rounded-3xl border border-border bg-card shadow-raised", className)}>
-      <div className="flex items-center justify-between gap-3 px-5 pt-5 sm:px-6">
+    <div className={cn("overflow-hidden rounded-3xl border border-border bg-card shadow-raised", className)} style={style}>
+      {/* Una fascia con i colori del club in cima al riquadro. */}
+      <div aria-hidden className="h-1.5 bg-[linear-gradient(90deg,var(--color-sea-600),var(--color-sea-400),var(--color-sand-400))]" />
+      <div className="flex items-center justify-between gap-3 px-5 pt-4 sm:px-6">
         <p className="eyebrow">Prossimo appuntamento</p>
         <span
           className={cn(
             "rounded-full px-2.5 py-0.5 text-xs font-bold",
             relative === "Oggi" ? "bg-primary text-primary-foreground" : "bg-accent text-accent-foreground",
+            // Oggi e domani il bollino pulsa piano: è la cosa da guardare.
+            !relative.startsWith("Tra") && "animate-[pill-pulse_2.2s_ease-out_infinite]",
           )}
         >
           {relative}
@@ -95,9 +101,9 @@ export function UpcomingPanel({
       <button
         type="button"
         onClick={() => setSelectedEvent(first)}
-        className="group flex w-full items-center gap-4 px-5 pb-5 pt-4 text-left sm:gap-5 sm:px-6"
+        className="press group flex w-full items-center gap-4 px-5 pb-5 pt-4 text-left sm:gap-5 sm:px-6"
       >
-        <span className="w-[4.5rem] shrink-0 overflow-hidden rounded-2xl border border-border bg-card text-center shadow-xs">
+        <span className="w-[4.5rem] shrink-0 overflow-hidden rounded-2xl border border-border bg-card text-center shadow-card transition-transform duration-300 ease-out group-hover:-rotate-2 group-hover:scale-105">
           <span className="block bg-primary py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-primary-foreground">
             {format(date, "EEE", { locale: it })}
           </span>
@@ -145,7 +151,7 @@ export function UpcomingPanel({
                 <button
                   type="button"
                   onClick={() => setSelectedEvent(event)}
-                  className="group flex w-full items-center gap-3 px-5 py-2 text-left transition-colors hover:bg-muted/70 sm:px-6"
+                  className="press group flex w-full items-center gap-3 px-5 py-2.5 text-left transition-colors hover:bg-muted/70 sm:px-6"
                 >
                   <span className="w-14 shrink-0 text-[12px] font-semibold uppercase tracking-[0.04em] text-muted-foreground sm:w-[4.5rem]">
                     {format(parseISO(event.date), "EEE d", { locale: it })}

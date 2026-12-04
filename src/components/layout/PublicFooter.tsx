@@ -10,7 +10,7 @@ export function PublicFooter({
   team = "u14u15",
 }: { tagline?: string; team?: TrainingTeam } = {}) {
   return (
-    <footer className="border-t border-border bg-card">
+    <footer className="reveal border-t border-border bg-card">
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 px-4 py-8 text-center sm:flex-row sm:justify-between sm:px-6 sm:text-left lg:px-8">
         <div className="flex items-center gap-3">
           {/* Su un riquadro bianco come in testata: il logo del Minivolley ha uno sfondo

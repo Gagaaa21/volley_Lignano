@@ -288,8 +288,11 @@ export function DirettaClient() {
 
   if (!selected) {
     return (
-      <div className="grid place-items-center gap-3 rounded-2xl border border-border bg-card px-5 py-12 text-center shadow-card" data-diretta-idle>
-        <Radio className="h-8 w-8 text-muted-foreground" aria-hidden />
+      <div className="rise grid place-items-center gap-3 rounded-2xl border border-border bg-card px-5 py-12 text-center shadow-card" data-diretta-idle>
+        {/* Il segnale pulsa: la pagina è in attesa e si accende da sola. */}
+        <span className="relative grid h-14 w-14 place-items-center rounded-full bg-primary-soft text-primary animate-[pill-pulse_2.2s_ease-out_infinite]">
+          <Radio className="h-7 w-7" aria-hidden />
+        </span>
         <p className="font-display text-xl font-bold text-foreground">La diretta non è ancora iniziata</p>
         <p className="max-w-md text-sm text-muted-foreground">Tieni aperta questa pagina: quando comincia, il video compare da solo.</p>
         {config.next && <NextMatchInfo next={config.next} />}

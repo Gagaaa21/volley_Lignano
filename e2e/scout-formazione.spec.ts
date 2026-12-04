@@ -567,6 +567,9 @@ test("cambio sbagliato: si corregge chi entra e chi esce, dalla finestra del cam
   await subSheet.getByRole("button", { name: "Annulla" }).click();
   await expect(subSheet).toHaveCount(0);
 
+  // Sotto i pannelli, se l'ultima cosa fatta è il cambio, c'è «Correggi» (qui l'ultimo evento è un punto: non compare).
+  await expect(page.locator("[data-scout-last-sub-edit]")).toHaveCount(0);
+
   // Dal registro: usciva la n. 5 (posizione 3) e non la n. 9.
   const note = page.locator("[data-scout-sub]");
   await expect(note).toContainText("entra");
@@ -584,6 +587,17 @@ test("cambio sbagliato: si corregge chi entra e chi esce, dalla finestra del cam
   await page.reload();
   await expect(usCourt).toContainText("Irene");
   await expect(usCourt).not.toContainText("Carla");
+
+  // Un cambio appena fatto: la riga «Ultimo» lo racconta e ha il suo «Correggi».
+  await page.locator('[data-scout-sub-open="us"]').click();
+  await subSheet.locator('[data-scout-sub-out="2"]').click();
+  await subSheet.locator("[data-scout-sub-in]", { hasText: "Hilda" }).click();
+  await subSheet.locator("[data-scout-sub-confirm]").click();
+  await expect(page.locator("[data-scout-last-sub]")).toContainText("esce");
+  await page.locator("[data-scout-last-sub-edit]").click();
+  await expect(edit).toBeVisible();
+  await edit.locator("[data-scout-sub-edit-remove]").click();
+  await expect(page.locator("[data-scout-last-sub]")).toHaveCount(0);
 
   // «Togli il cambio» dalla finestra di correzione: tutto torna com'era prima del cambio.
   await note.locator("[data-scout-sub-edit-open]").click();

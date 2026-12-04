@@ -6,11 +6,13 @@ import { LinkButton } from "@/components/ui/LinkButton";
 export default function NotFound() {
   return (
     <div className="auth-stage relative min-h-screen overflow-hidden">
+      <span aria-hidden className="hero-blob hero-blob-a" />
+      <span aria-hidden className="hero-blob hero-blob-b" />
       <Image src={crest} alt="" aria-hidden className="auth-stage-logo" />
 
       <main className="relative z-10 flex min-h-screen flex-col items-center justify-center px-4 py-12 sm:px-8">
         <div className="w-full max-w-[24rem]">
-          <div className="auth-card p-6 text-center sm:p-8">
+          <div className="auth-card rise p-6 text-center sm:p-8">
             <span className="brand-chip mx-auto h-16 w-16 rounded-2xl p-2">
               <Image src={crest} alt="Stemma Volley Lignano" className="h-full w-full object-contain" loading="eager" />
             </span>

@@ -35,7 +35,7 @@ import { SegmentedButtons } from "@/components/ui/Segmented";
 import { cn } from "@/lib/cn";
 import { currentServer, defaultNextServer, deriveScout, isMatchDecided, setTarget, suggestedSetEnd, type ScoutSet, type ScoutView } from "@/lib/scout/derive";
 import { undoTarget } from "@/lib/scout/actions";
-import { rallyText, touchLabel } from "@/lib/scout/describe";
+import { playerLabel, rallyText, touchLabel } from "@/lib/scout/describe";
 import { newId } from "@/lib/scout/id";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { servePlayerWasAuto, setLineupPending } from "@/lib/scout/court";
@@ -44,7 +44,7 @@ import { ballOf } from "@/lib/scout/phases";
 import type { MatchScout, ScoutData, ScoutSide } from "@/lib/scout/types";
 import type { Category } from "@/lib/types";
 import { ScoutBallSide } from "./ScoutBallSide";
-import { ScoutCourtStrip } from "./ScoutCourtStrip";
+import { ScoutCourtStrip, SubEditSheet } from "./ScoutCourtStrip";
 import { ScoutEntry, ServePlayerPicker } from "./ScoutEntry";
 import { ScoutLineupSheet, type SavedScoutLineup } from "./ScoutLineupEditor";
 import { ScoutLog } from "./ScoutLog";
@@ -283,6 +283,7 @@ export function ScoutClient({
   const [nudgeHidden, setNudgeHidden] = useState(false);
   // «Cambia» accanto all'ultimo punto: lo scambio di cui si sta scegliendo chi ha battuto (ace o battuta sbagliata dati da soli).
   const [serveChangeFor, setServeChangeFor] = useState<string | null>(null);
+  const [subEditFor, setSubEditFor] = useState<string | null>(null);
   const lineupCommit = useRef<(() => void) | null>(null);
   const lineupAsked = !locked && !inlineSetup && cur !== null && !lineupSkipped.includes(cur.n) && setLineupPending(data.events, view);
   const lineupSheet = !inlineSetup && cur !== null && (lineupOpen || lineupAsked);
@@ -315,6 +316,7 @@ export function ScoutClient({
   // L'ultimo evento ha chiuso uno scambio (un esito scelto a mano, o un tocco con un voto che chiude)? Altrimenti è un tocco in sospeso o la fine di un set.
   const lastRally = lastEvent && lastEvent.type !== "setEnd" ? view.rallies.find((r) => r.id === lastEvent.id) : undefined;
   const lastText = lastRally ? rallyText(lastRally, data.roster) : null;
+  const lastSub = lastEvent?.type === "sub" ? view.sets.flatMap((set) => set.subs).find((sub) => sub.id === lastEvent.id) : undefined;
   const lastPending = lastEvent?.type === "touch" && !lastRally ? view.pending[view.pending.length - 1] : undefined;
 
   function closeSet(nextServer: ScoutSide) {
@@ -630,7 +632,20 @@ export function ScoutClient({
                         Ultimo tocco: {touchLabel(lastPending, data.roster)}
                       </p>
                     ) : lastEvent?.type === "sub" ? (
-                      <p className="text-muted-foreground">Ultimo: cambio {lastEvent.side === "us" ? "nostro" : "loro"}</p>
+                      <p className="text-muted-foreground" data-scout-last-sub>
+                        Ultimo: cambio {lastEvent.side === "us" ? "nostro" : "loro"}
+                        {lastSub ? ` · pos. ${lastSub.position}: esce ${playerLabel(data.roster, lastEvent.side, lastSub.out)}, entra ${playerLabel(data.roster, lastEvent.side, lastSub.in)}` : ""}
+                        {/* Sbagliato chi esce o chi entra? Si corregge da qui, senza annullare e rifare. */}
+                        <button
+                          type="button"
+                          onClick={() => setSubEditFor(lastEvent.id)}
+                          title="Correggi chi esce o chi entra"
+                          className="ml-1.5 inline-block rounded-md bg-primary-soft px-2 py-0.5 text-[13px] font-bold text-primary transition-colors hover:bg-primary-soft-hover"
+                          data-scout-last-sub-edit
+                        >
+                          Correggi
+                        </button>
+                      </p>
                     ) : lastEvent?.type === "timeout" ? (
                       <p className="text-muted-foreground">Ultimo: time-out {lastEvent.side === "us" ? "nostro" : "loro"}</p>
                     ) : lastEvent?.type === "rotate" ? (
@@ -657,6 +672,9 @@ export function ScoutClient({
                     Annulla ultimo
                   </Button>
                 </div>
+                {subEditFor && lastEvent?.type === "sub" && lastEvent.id === subEditFor && (
+                  <SubEditSheet data={data} view={view} subId={subEditFor} dispatch={dispatch} onClose={() => setSubEditFor(null)} />
+                )}
                 {/* Solo finché quello scambio è ancora l'ultimo (un punto segnato intanto da un altro dispositivo la chiude). */}
                 {lastRally && serveChangeFor === lastRally.id && (
                   <ServePlayerPicker rally={lastRally} roster={data.roster} dispatch={dispatch} onClose={() => setServeChangeFor(null)} />

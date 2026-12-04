@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { format } from "date-fns";
 import Image from "next/image";
 import { CalendarPlus, FileDown } from "lucide-react";
@@ -123,30 +124,34 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       <LiveScoreBanner team="u14u15" />
 
       <section className="auth-stage relative overflow-hidden border-b border-border">
+        <span aria-hidden className="hero-blob hero-blob-a" />
+        <span aria-hidden className="hero-blob hero-blob-b" />
         <Image
           src={crest}
           alt=""
           aria-hidden
           loading="eager"
-          className="pointer-events-none absolute -left-28 -top-16 z-0 h-[24rem] w-[24rem] select-none object-contain opacity-[0.06] sm:-left-24 sm:h-[30rem] sm:w-[30rem]"
+          className="crest-float pointer-events-none absolute -left-28 -top-16 z-0 h-[24rem] w-[24rem] select-none object-contain opacity-[0.07] sm:-left-24 sm:h-[30rem] sm:w-[30rem]"
         />
 
         <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 pb-10 pt-10 sm:px-6 sm:pb-14 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:items-center lg:gap-14 lg:px-8">
           <div>
-            <p className="eyebrow">Settore giovanile femminile</p>
-            <h1 className="display-wide mt-3 text-[2.375rem] leading-[1.02] text-foreground sm:text-[3.25rem]">
-              Calendario allenamenti &amp; partite
+            <p className="eyebrow rise" style={{ "--i": 0 } as CSSProperties}>
+              Settore giovanile femminile
+            </p>
+            <h1 className="display-wide rise mt-3 text-[2.375rem] leading-[1.02] text-foreground sm:text-[3.25rem]" style={{ "--i": 1 } as CSSProperties}>
+              Calendario allenamenti &amp; <span className="text-shine">partite</span>
             </h1>
-            <p className="mt-4 max-w-md text-[15px] leading-relaxed text-muted-foreground sm:text-base">
+            <p className="rise mt-4 max-w-md text-[15px] leading-relaxed text-muted-foreground sm:text-base" style={{ "--i": 2 } as CSSProperties}>
               Under 14 e Under 15 di Lignano Sabbiadoro: orari, luoghi, convocazioni e risultati, sempre
               aggiornati dallo staff.
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="rise mt-6 flex flex-wrap items-center gap-3" style={{ "--i": 3 } as CSSProperties}>
               <FileLink
                 href={activeCategory === "all" ? "/calendario.ics" : `/calendario.ics?cat=${activeCategory}`}
                 data-tour="public-ics-button"
                 data-public-ics
-                className={buttonVariants({ variant: "primary", size: "lg" })}
+                className={buttonVariants({ variant: "primary", size: "lg", className: "btn-shine" })}
                 sheetTitle={activeCategory === "all" ? "Calendario Volley Lignano" : `Calendario Volley Lignano ${CATEGORY_LABELS[activeCategory]}`}
               >
                 <CalendarPlus className="h-[18px] w-[18px]" />
@@ -166,6 +171,8 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           </div>
 
           <UpcomingPanel
+            className="rise"
+            style={{ "--i": 4 } as CSSProperties}
             events={upcoming}
             plansByEventId={plansByEventId}
             attendanceByEventId={attendanceByEventId}

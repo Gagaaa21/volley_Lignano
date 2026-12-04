@@ -15,7 +15,7 @@ export function SeasonRecordSection({ records }: { records: SeasonRecord[] }) {
   if (withGames.length === 0) return null;
 
   return (
-    <section className="mt-12">
+    <section className="reveal mt-12">
       <SectionHeading title="Bilancio stagione" description="Partite di campionato con il risultato registrato." />
       <div className="grid gap-4 sm:grid-cols-2">
         {withGames.map((r) => {

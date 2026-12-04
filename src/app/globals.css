@@ -1477,3 +1477,224 @@
 :root[data-color-scheme="dark"] .logo-subtitle {
   color: var(--color-sand-400);
 }
+
+/* ───────────────────────────── Sito pubblico: movimento ─────────────────────────────
+   Entrate a cascata, comparse allo scorrimento, riflessi e tocchi che rispondono. Tutto si spegne per chi ha scelto
+   «riduci movimento». Le comparse allo scorrimento usano le animazioni guidate dallo scorrimento (dove il browser le
+   conosce): altrove il contenuto c'è subito, fermo. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sheet-up {
+  from {
+    opacity: 0.6;
+    transform: translateY(56px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes blob-drift-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(7%, 9%, 0) scale(1.14);
+  }
+}
+@keyframes blob-drift-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.05);
+  }
+  50% {
+    transform: translate3d(-9%, 6%, 0) scale(0.92);
+  }
+}
+@keyframes crest-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(2deg);
+  }
+}
+@keyframes pill-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 42%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 9px transparent;
+  }
+}
+@keyframes btn-shine {
+  0% {
+    transform: translateX(-130%) skewX(-18deg);
+  }
+  55%,
+  100% {
+    transform: translateX(330%) skewX(-18deg);
+  }
+}
+@keyframes text-shine {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+/* Entrata all'apertura della pagina: ogni elemento parte un po' dopo il precedente (--i = 0, 1, 2…). */
+@utility rise {
+  animation: rise-in 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+/* Compare mentre entra nello schermo scorrendo. */
+@utility reveal {
+  @supports (animation-timeline: view()) {
+    animation: reveal-in linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 42%;
+  }
+}
+/* Il tocco si sente: il riquadro si abbassa un poco mentre lo si preme. */
+@utility press {
+  transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  &:active {
+    transform: scale(0.972);
+  }
+}
+/* Un riflesso di luce che passa ogni tanto sul pulsante principale. */
+@utility btn-shine {
+  overflow: hidden;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 38%;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+    transform: translateX(-130%) skewX(-18deg);
+    animation: btn-shine 5.5s ease-in-out 1.4s infinite;
+  }
+}
+/* Parola in evidenza con i colori del club che scorrono piano. */
+@utility text-shine {
+  background-image: linear-gradient(100deg, var(--color-sea-600), var(--color-sea-400), var(--color-sand-500), var(--color-sea-600));
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: text-shine 9s linear infinite;
+}
+:root[data-color-scheme="dark"] .text-shine {
+  background-image: linear-gradient(100deg, var(--color-sea-300), var(--color-sea-200), var(--color-sand-300), var(--color-sea-300));
+}
+/* Due macchie di colore che si spostano piano dietro l'hero. */
+@utility hero-blob {
+  position: absolute;
+  z-index: 0;
+  border-radius: 9999px;
+  filter: blur(64px);
+  pointer-events: none;
+  opacity: 0.5;
+  will-change: transform;
+}
+@utility hero-blob-a {
+  left: -22%;
+  top: -18%;
+  height: 22rem;
+  width: 22rem;
+  background: radial-gradient(circle, var(--color-sea-300), transparent 68%);
+  animation: blob-drift-a 15s ease-in-out infinite;
+}
+@utility hero-blob-b {
+  right: -24%;
+  bottom: -26%;
+  height: 24rem;
+  width: 24rem;
+  background: radial-gradient(circle, var(--color-sand-300), transparent 68%);
+  animation: blob-drift-b 18s ease-in-out infinite;
+}
+:root[data-color-scheme="dark"] .hero-blob {
+  opacity: 0.22;
+}
+
+/* Passare da una pagina all'altra del sito pubblico: dissolvenza con un piccolo scivolamento. L'intestazione resta ferma e la
+   pastiglia del filtro scivola da una voce all'altra (ogni pagina pubblica dichiara @view-transition in PublicHeader). */
+.page-header {
+  view-transition-name: site-header;
+}
+::view-transition-group(site-header),
+::view-transition-group(seg-pill) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+::view-transition-old(root) {
+  animation: 140ms ease-in both vt-out;
+}
+::view-transition-new(root) {
+  animation: 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both vt-in;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .reveal,
+  .btn-shine::after,
+  .text-shine,
+  .hero-blob,
+  .crest-float {
+    animation: none !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+@utility crest-float {
+  animation: crest-float 16s ease-in-out infinite;
+}

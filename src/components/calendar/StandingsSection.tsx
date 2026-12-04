@@ -39,7 +39,7 @@ export function StandingsSection({ standings }: { standings: PublicStandings[] }
   if (standings.length === 0) return null;
 
   return (
-    <section className="mt-12" aria-label="Classifica">
+    <section className="reveal mt-12" aria-label="Classifica">
       <SectionHeading
         title="Classifica"
         description="Il girone di campionato, con i dati ufficiali della federazione."

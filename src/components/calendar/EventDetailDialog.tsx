@@ -198,12 +198,12 @@ export function EventDetailDialog({
   // altrimenti lo lascerebbero sotto l'header sticky.
   return createPortal(
     <div
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-[rgba(12,29,54,0.45)] backdrop-blur-[3px] sm:items-center sm:p-4"
+      className="fixed inset-0 z-[60] flex animate-[backdrop-in_220ms_ease-out] items-end justify-center bg-[rgba(12,29,54,0.45)] backdrop-blur-[3px] sm:items-center sm:p-4"
       onClick={onClose}
       role="presentation"
     >
       <div
-        className="flex max-h-[90vh] w-full max-w-lg animate-[pop-in_180ms_ease-out] flex-col overflow-hidden rounded-t-3xl bg-card shadow-pop sm:rounded-3xl"
+        className="flex max-h-[90vh] w-full max-w-lg animate-[sheet-up_320ms_cubic-bezier(0.2,0.8,0.2,1)] flex-col overflow-hidden rounded-t-3xl bg-card shadow-pop sm:animate-[pop-in_180ms_ease-out] sm:rounded-3xl"
         onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"

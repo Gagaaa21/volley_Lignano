@@ -11,12 +11,15 @@ export function SegmentedLinks({
   ariaLabel,
   stretch = false,
   dataTour,
+  transitionName,
 }: {
   items: { href: string; label: ReactNode; active: boolean }[];
   className?: string;
   ariaLabel?: string;
   stretch?: boolean;
   dataTour?: string;
+  /** Con un nome, la pastiglia della voce attiva scivola da una voce all'altra quando la pagina cambia (transizioni di pagina del sito pubblico). Uno solo per pagina. */
+  transitionName?: string;
 }) {
   return (
     <nav
@@ -34,8 +37,9 @@ export function SegmentedLinks({
           href={item.href}
           aria-current={item.active ? "page" : undefined}
           scroll={false}
+          style={item.active && transitionName ? { viewTransitionName: transitionName } : undefined}
           className={cn(
-            "whitespace-nowrap rounded-lg px-3 py-1.5 text-center text-sm font-semibold transition-colors",
+            "press whitespace-nowrap rounded-lg px-3 py-1.5 text-center text-sm font-semibold transition-colors",
             stretch && "flex-1 sm:flex-none",
             item.active
               ? "bg-surface text-foreground shadow-[0_1px_2px_rgba(15,30,50,0.08),0_0_0_1px_rgba(15,30,50,0.04)]"

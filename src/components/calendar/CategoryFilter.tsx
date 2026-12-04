@@ -14,6 +14,7 @@ export function CategoryFilter({ active, month }: { active: "all" | Category; mo
       ariaLabel="Filtra per categoria"
       dataTour="public-category-filter"
       stretch
+      transitionName="seg-pill"
       items={OPTIONS.map((opt) => ({
         href: opt.value === "all" ? `/?month=${month}` : `/?month=${month}&cat=${opt.value}`,
         label: opt.label,

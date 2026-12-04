@@ -72,7 +72,8 @@ export function AgendaList({
         </button>
       )}
 
-      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
+      {/* Ogni giorno è un riquadro suo, con la data a pastiglia: si legge a colpo d'occhio e il tocco è comodo. */}
+      <div className="space-y-3">
         {dates.map((dateStr) => {
           const date = parseISO(dateStr);
           const past = isPastDate(dateStr);
@@ -81,25 +82,27 @@ export function AgendaList({
             <div
               key={dateStr}
               className={cn(
-                "flex gap-3 border-b border-border px-3 py-2.5 last:border-b-0 sm:gap-4 sm:px-4",
-                today && "bg-primary-soft/60",
+                "reveal flex gap-3 overflow-hidden rounded-2xl border bg-card px-2.5 py-2.5 shadow-card transition-[box-shadow,transform] duration-200 sm:gap-4 sm:px-3",
+                today ? "border-primary/40 ring-1 ring-primary/20" : "border-border",
+                "hover:-translate-y-px hover:shadow-raised",
               )}
             >
-              <div className={cn("w-11 shrink-0 pt-2 text-center", past && "opacity-55")}>
+              <div
+                className={cn(
+                  "w-12 shrink-0 self-start rounded-xl py-1.5 text-center",
+                  today ? "bg-primary text-primary-foreground" : "bg-muted/70",
+                  past && "opacity-55",
+                )}
+              >
                 <p
                   className={cn(
                     "text-[11px] font-semibold uppercase tracking-[0.06em]",
-                    today ? "text-primary" : "text-muted-foreground",
+                    today ? "text-primary-foreground/85" : "text-muted-foreground",
                   )}
                 >
                   {today ? "Oggi" : format(date, "EEE", { locale: it })}
                 </p>
-                <p
-                  className={cn(
-                    "display-wide tabular text-[1.375rem] leading-7",
-                    today ? "text-primary" : "text-foreground",
-                  )}
-                >
+                <p className={cn("display-wide tabular text-[1.375rem] leading-7", today ? "text-primary-foreground" : "text-foreground")}>
                   {format(date, "d")}
                 </p>
               </div>
@@ -127,11 +130,11 @@ function EventRow({ event, isPast, onSelect }: { event: CalendarEvent; isPast: b
       type="button"
       onClick={onSelect}
       className={cn(
-        "group flex w-full items-center gap-3 py-2 text-left",
+        "press group flex w-full items-center gap-3 rounded-xl py-2 text-left transition-colors active:bg-muted/60",
         isPast && "opacity-55",
       )}
     >
-      <span className={cn("w-1 self-stretch rounded-full", barClass)} aria-hidden />
+      <span className={cn("w-1 self-stretch rounded-full transition-[width] duration-200 group-hover:w-1.5 group-active:w-1.5", barClass)} aria-hidden />
       <span className="min-w-0 flex-1 py-0.5">
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="font-semibold text-foreground group-hover:text-primary">{title}</span>
@@ -165,8 +168,13 @@ function EventRow({ event, isPast, onSelect }: { event: CalendarEvent; isPast: b
             <span className="tabular font-semibold text-foreground/75">{time}</span>
           </span>
           {!isTraining && (
-            <span className="inline-flex items-center gap-1">
-              {event.isHome ? <Home className="h-3.5 w-3.5" /> : <Plane className="h-3.5 w-3.5" />}
+            <span
+              className={cn(
+                "inline-flex items-center gap-1 rounded-full px-2 py-px text-[12px] font-semibold",
+                event.isHome ? "bg-primary-soft text-primary" : "bg-accent text-accent-foreground",
+              )}
+            >
+              {event.isHome ? <Home className="h-3 w-3" /> : <Plane className="h-3 w-3" />}
               {event.isHome ? "Casa" : "Trasferta"}
             </span>
           )}

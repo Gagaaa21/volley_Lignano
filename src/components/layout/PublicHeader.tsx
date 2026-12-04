@@ -13,6 +13,8 @@ export function PublicHeader({ team = "u14u15" }: { team?: TrainingTeam } = {}) 
   const isMinivolley = team === "minivolley";
   return (
     <header className="page-header">
+      {/* Tra le pagine del sito pubblico la pagina cambia con una dissolvenza (stili in globals.css); dove il browser non lo sa fare non cambia niente. */}
+      <style>{"@view-transition{navigation:auto}"}</style>
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
         <Logo team={team} href={isMinivolley ? "/minivolley" : "/"} />
         <div className="flex items-center gap-1.5">

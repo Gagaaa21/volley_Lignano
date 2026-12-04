@@ -15,6 +15,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const expired = (await searchParams).sessione === "scaduta";
   return (
     <div className="auth-stage relative min-h-screen overflow-hidden">
+      <span aria-hidden className="hero-blob hero-blob-a" />
+      <span aria-hidden className="hero-blob hero-blob-b" />
       <Image src={crest} alt="" aria-hidden className="auth-stage-logo" loading="eager" />
       <div className="absolute right-4 top-4 z-20 sm:right-6 sm:top-6">
         <ThemePopover />
@@ -22,7 +24,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
       <main className="relative z-10 flex min-h-screen flex-col items-center justify-center px-4 py-12 sm:px-8">
         <div className="w-full max-w-[24rem]">
-          <div className="auth-card p-6 sm:p-8">
+          <div className="auth-card rise p-6 sm:p-8">
             <div className="flex flex-col items-center text-center">
               <span className="brand-chip h-16 w-16 rounded-2xl p-2">
                 <Image src={crest} alt="Stemma Volley Lignano" className="h-full w-full object-contain" loading="eager" />
