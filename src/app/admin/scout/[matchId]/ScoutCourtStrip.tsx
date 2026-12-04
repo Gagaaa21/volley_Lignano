@@ -1,16 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowLeftRight, Pencil, Plus, RotateCcw, RotateCw, UserRoundCheck, Volleyball, X } from "lucide-react";
+import { ArrowLeftRight, Pencil, Plus, RotateCcw, RotateCw, Trash2, UserRoundCheck, Volleyball, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Field";
 import { cn } from "@/lib/cn";
-import { cleanNumber, opponentPlayer, type ScoutAction } from "@/lib/scout/actions";
+import { cleanNumber, courtBefore, opponentPlayer, subEditProblem, type ScoutAction } from "@/lib/scout/actions";
 import { benchOf, COURT_ROWS, jerseyLabel, reentryOfPlayer, SUBSTITUTIONS_PER_SET, substitutionsUsed, substitutionWarningFor } from "@/lib/scout/court";
 import { shiftCourt, type ScoutCourt, type ScoutView } from "@/lib/scout/derive";
 import { playerLabel, shortName, sortPlayers } from "@/lib/scout/describe";
 import { newId } from "@/lib/scout/id";
-import type { ScoutData, ScoutPlayer, ScoutSide } from "@/lib/scout/types";
+import type { ScoutData, ScoutPlayer, ScoutSide, ScoutSubEvent } from "@/lib/scout/types";
 import { CourtNet, CourtThreeMeterLine } from "./ScoutCourtPicker";
 
 /** Come si legge una giocatrice sul campo: il numero di maglia (per noi, in mancanza, l'iniziale). */
@@ -257,6 +257,7 @@ function SubstitutionSheet({
   const [position, setPosition] = useState<1 | 2 | 3 | 4 | 5 | 6 | null>(null);
   const [incoming, setIncoming] = useState<string | null>(null);
   const [typed, setTyped] = useState("");
+  const [editingSub, setEditingSub] = useState<string | null>(null);
   const used = substitutionsUsed(view, side);
 
   useEffect(() => {
@@ -276,6 +277,7 @@ function SubstitutionSheet({
     if (back) setPosition(back.position);
   }
   const sideSubs = view.current?.subs.filter((sub) => sub.side === side) ?? [];
+  const skippedSubs = view.current?.skippedSubs.filter((sub) => sub.side === side) ?? [];
 
   function addNumber() {
     const number = cleanNumber(typed);
@@ -497,6 +499,42 @@ function SubstitutionSheet({
               </div>
             )}
 
+            {/* I cambi già fatti in questo set: si correggono (chi esce, chi entra) o si tolgono da qui, senza cercarli nel Registro. */}
+            {(sideSubs.length > 0 || skippedSubs.length > 0) && (
+              <div className="mt-4" data-scout-sub-done>
+                <p className="mb-1.5 text-[13px] font-semibold text-foreground/80">Cambi già fatti in questo set</p>
+                <ul className="divide-y divide-border-subtle overflow-hidden rounded-xl border border-border-subtle">
+                  {sideSubs.map((sub) => (
+                    <li key={sub.id} className="flex items-center gap-2 px-3 py-2 text-[13px]" data-scout-sub-done-row={sub.id}>
+                      <span className="min-w-0 flex-1">
+                        <b>Pos. {sub.position}</b>: esce {whoText(roster.find((p) => p.id === sub.out), side, roster)}, entra {whoText(roster.find((p) => p.id === sub.in), side, roster)}{" "}
+                        <span className="tabular text-muted-foreground">(sul {sub.score.us}–{sub.score.opp})</span>
+                      </span>
+                      <Button variant="quiet" size="icon-sm" onClick={() => setEditingSub(sub.id)} aria-label="Correggi questo cambio" data-scout-sub-edit={sub.id}>
+                        <Pencil className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button variant="danger-ghost" size="icon-sm" onClick={() => dispatch({ type: "remove", id: sub.id })} aria-label="Togli questo cambio" data-scout-sub-remove={sub.id}>
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </li>
+                  ))}
+                  {skippedSubs.map((sub) => (
+                    <li key={sub.id} className="flex items-center gap-2 bg-amber-50 px-3 py-2 text-[13px] text-amber-950" data-scout-sub-skipped-row={sub.id}>
+                      <span className="min-w-0 flex-1">
+                        <b>Non applicato</b> · pos. {sub.position}: entrava {whoText(roster.find((p) => p.id === sub.in), side, roster)}. Correggilo o toglilo.
+                      </span>
+                      <Button variant="quiet" size="icon-sm" onClick={() => setEditingSub(sub.id)} aria-label="Correggi questo cambio">
+                        <Pencil className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button variant="danger-ghost" size="icon-sm" onClick={() => dispatch({ type: "remove", id: sub.id })} aria-label="Togli questo cambio">
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
             <div className="mt-5 flex justify-end gap-2">
               <Button variant="ghost" onClick={onClose}>
                 Annulla
@@ -508,6 +546,230 @@ function SubstitutionSheet({
             </div>
           </>
         )}
+      </div>
+      {editingSub && <SubEditSheet data={data} view={view} subId={editingSub} dispatch={dispatch} onClose={() => setEditingSub(null)} />}
+    </div>
+  );
+}
+
+/**
+ * Correggere un cambio già fatto (nella finestra del cambio o dal Registro): chi esce (la posizione, sul campo com'era subito
+ * prima di quel cambio) e chi entra, oppure toglierlo. I cambi e gli scambi dopo si ricalcolano da soli; un cambio che dopo
+ * la correzione non si può più applicare resta nel Registro, segnato, per correggerlo o toglierlo.
+ */
+export function SubEditSheet({
+  data,
+  view,
+  subId,
+  dispatch,
+  onClose,
+}: {
+  data: ScoutData;
+  view: ScoutView;
+  subId: string;
+  dispatch: (action: ScoutAction) => void;
+  onClose: () => void;
+}) {
+  const event = data.events.find((e): e is ScoutSubEvent => e.type === "sub" && e.id === subId);
+  const side: ScoutSide = event?.side ?? "us";
+  const [position, setPosition] = useState<ScoutSubEvent["position"]>(event?.position ?? 1);
+  const [incoming, setIncoming] = useState<string>(event?.player ?? "");
+  const [typed, setTyped] = useState("");
+
+  useEffect(() => {
+    // Esc chiude solo questa finestra (in cattura, fermando l'evento): quella del cambio sotto resta aperta.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      onClose();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [onClose]);
+
+  if (!event) return null;
+  const roster = data.roster[side];
+  const court = courtBefore(data, subId, side);
+  const setNumber = view.sets.find((set) => set.subs.some((sub) => sub.id === subId) || set.skippedSubs.some((sub) => sub.id === subId))?.n;
+  const info = view.sets.flatMap((set) => [...set.subs, ...set.skippedSubs]).find((sub) => sub.id === subId);
+  const problem = subEditProblem(data, subId, { position, player: incoming });
+  const unchanged = position === event.position && incoming === event.player;
+  const bench = court ? benchOf(roster, court) : [];
+  const shownBench = incoming && !bench.some((p) => p.id === incoming) && roster.some((p) => p.id === incoming) ? sortPlayers([...bench, ...roster.filter((p) => p.id === incoming)]) : bench;
+  const outPlayer = court ? roster.find((p) => p.id === court.positions[position - 1]) : undefined;
+  const inPlayer = roster.find((p) => p.id === incoming);
+
+  function addNumber() {
+    const number = cleanNumber(typed);
+    if (!number) return;
+    const added = opponentPlayer(number);
+    dispatch({ type: "addPlayer", side: "opp", player: added });
+    setIncoming(added.id);
+    setTyped("");
+  }
+
+  function save() {
+    if (problem || unchanged) return;
+    dispatch({ type: "updateSub", id: subId, patch: { position, player: incoming } });
+    onClose();
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-sea-950/55 backdrop-blur-[2px] sm:items-center sm:p-4"
+      onClick={(e) => {
+        // Tocco fuori: chiude solo questa finestra, non quella del cambio che sta sotto.
+        e.stopPropagation();
+        onClose();
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Correggi il cambio"
+        data-scout-sheet="sub-edit"
+        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-border-subtle bg-surface p-4 shadow-[0_24px_60px_-20px_rgba(9,26,38,0.55)] sm:rounded-2xl sm:p-5"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="flex items-center gap-2 font-display text-lg font-bold leading-tight text-foreground">
+              <Pencil className="h-5 w-5 text-primary" />
+              Correggi il cambio · {side === "us" ? "noi" : "loro"}
+            </h2>
+            <p className="mt-0.5 text-[13px] text-muted-foreground">
+              {setNumber ? `${setNumber}° set` : "Set"}
+              {info ? ` · fatto sul ${info.score.us}–${info.score.opp}` : ""}. Il campo è quello di quel momento.
+            </p>
+          </div>
+          <Button variant="quiet" size="icon-sm" onClick={onClose} aria-label="Chiudi">
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
+
+        {!court ? (
+          <p className="mt-4 rounded-xl bg-surface-muted px-3 py-2 text-sm text-muted-foreground">Di questa squadra non si segue la formazione: il cambio non si può correggere, solo togliere.</p>
+        ) : (
+          <>
+            <div className="mt-4">
+              <p className="mb-1.5 text-[13px] font-semibold text-foreground/80">
+                Chi esce <span className="font-normal text-muted-foreground">· tocca dove stava in campo</span>
+              </p>
+              <div
+                role="group"
+                aria-label="Chi esce"
+                className={cn("rounded-2xl border p-2.5", side === "us" ? "border-primary/25 bg-primary-soft/60" : "border-sand-400/50 bg-accent/50")}
+              >
+                <CourtNet />
+                {COURT_ROWS.map((row, r) => (
+                  <div key={r}>
+                    {r === 1 && <CourtThreeMeterLine />}
+                    <div className="grid grid-cols-3 gap-2">
+                      {row.map((pos) => {
+                        const place = pos as ScoutSubEvent["position"];
+                        const id = court.positions[place - 1];
+                        const player = id ? roster.find((p) => p.id === id) : undefined;
+                        return (
+                          <button
+                            key={pos}
+                            type="button"
+                            disabled={!id}
+                            aria-pressed={position === place}
+                            onClick={() => setPosition(place)}
+                            data-scout-sub-edit-out={pos}
+                            className={cn(
+                              "relative flex min-h-[4.5rem] min-w-0 flex-col items-center justify-center rounded-xl border px-1.5 py-1.5 text-center transition-colors disabled:opacity-40",
+                              position === place ? "border-primary bg-primary-soft ring-2 ring-primary/30" : "border-border bg-surface hover:bg-muted",
+                            )}
+                          >
+                            <span className="absolute left-1.5 top-1 text-[10px] font-bold leading-none text-muted-foreground/80">{pos}</span>
+                            <span className="tabular font-display text-2xl font-extrabold leading-none text-foreground">{id ? chipText(player, side) : "–"}</span>
+                            {side === "us" && player && <span className="mt-0.5 w-full truncate text-[12px] font-semibold leading-tight text-muted-foreground">{shortName(player, roster)}</span>}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-4">
+              <p className="mb-1.5 text-[13px] font-semibold text-foreground/80">Chi entra</p>
+              {shownBench.length > 0 ? (
+                <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-5" role="group" aria-label="Chi entra">
+                  {shownBench.map((player) => (
+                    <BenchChip
+                      key={player.id}
+                      player={player}
+                      side={side}
+                      roster={roster}
+                      selected={incoming === player.id}
+                      onClick={() => setIncoming(player.id)}
+                      testId={{ "data-scout-sub-edit-in": player.id }}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <p className="rounded-xl bg-surface-muted px-3 py-2 text-sm text-muted-foreground">Nessuna in panchina in quel momento.</p>
+              )}
+              {side === "opp" && (
+                <div className="mt-2 flex gap-2">
+                  <Input
+                    value={typed}
+                    onChange={(e) => setTyped(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        addNumber();
+                      }
+                    }}
+                    inputMode="numeric"
+                    placeholder="Altro numero di maglia"
+                    aria-label="Numero di maglia di chi entra"
+                    className="min-w-0"
+                  />
+                  <Button variant="outline" onClick={addNumber} disabled={!cleanNumber(typed)}>
+                    <Plus className="h-4 w-4" />
+                    Aggiungi
+                  </Button>
+                </div>
+              )}
+            </div>
+
+            {problem ? (
+              <p data-scout-sub-edit-problem className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-[13px] font-medium text-amber-950 ring-1 ring-amber-500/40">
+                {problem}
+              </p>
+            ) : (
+              <p data-scout-sub-edit-summary className="mt-3 rounded-xl bg-primary-soft px-3 py-2 text-[13px] font-semibold text-foreground">
+                Esce <b>{whoText(outPlayer, side, roster)}</b> (posizione {position}) · entra <b>{whoText(inPlayer, side, roster)}</b>
+              </p>
+            )}
+          </>
+        )}
+
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+          <Button
+            variant="danger-ghost"
+            onClick={() => {
+              dispatch({ type: "remove", id: subId });
+              onClose();
+            }}
+            data-scout-sub-edit-remove
+          >
+            <Trash2 className="h-4 w-4" />
+            Togli il cambio
+          </Button>
+          <div className="flex gap-2">
+            <Button variant="ghost" onClick={onClose}>
+              Annulla
+            </Button>
+            <Button onClick={save} disabled={!court || Boolean(problem) || unchanged} data-scout-sub-edit-save>
+              Salva
+            </Button>
+          </div>
+        </div>
       </div>
     </div>
   );

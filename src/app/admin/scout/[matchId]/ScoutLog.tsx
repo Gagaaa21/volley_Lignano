@@ -14,7 +14,8 @@ import { newId } from "@/lib/scout/id";
 import { recordsReceptions } from "@/lib/scout/levels";
 import { ERROR_HOWS, HOW_META, POINT_HOWS, rallyWinner } from "@/lib/scout/rules";
 import { endsRally, gradeSymbol, TOUCH_SKILLS } from "@/lib/scout/touches";
-import { otherSide, type ScoutGrade, type ScoutHow, type ScoutLevel, type ScoutRoster, type ScoutSide, type ScoutTouch } from "@/lib/scout/types";
+import { otherSide, type ScoutData, type ScoutGrade, type ScoutHow, type ScoutLevel, type ScoutRoster, type ScoutSide, type ScoutTouch } from "@/lib/scout/types";
+import { SubEditSheet } from "./ScoutCourtStrip";
 import { TouchChip } from "./ScoutInputParts";
 
 /**
@@ -395,7 +396,18 @@ function RallyRow({ rally, roster, onEdit, first }: { rally: ScoutRally; roster:
 }
 
 /** La formazione di partenza e i cambi di un set, sopra gli scambi (i cambi si possono togliere), con time-out, rotazioni corrette e la libero tolta o rimessa. */
-function SetLineupNotes({ set, roster, dispatch }: { set: ScoutSet; roster: ScoutRoster; dispatch: (action: ScoutAction) => void }) {
+function SetLineupNotes({
+  set,
+  roster,
+  dispatch,
+  onEditSub,
+}: {
+  set: ScoutSet;
+  roster: ScoutRoster;
+  dispatch: (action: ScoutAction) => void;
+  /** Apre la correzione di un cambio (chi esce, chi entra); senza, i cambi si possono solo togliere. */
+  onEditSub?: (id: string) => void;
+}) {
   const starters = (side: ScoutSide) => {
     const court = set.lineups[side];
     if (!court) return null;
@@ -408,10 +420,11 @@ function SetLineupNotes({ set, roster, dispatch }: { set: ScoutSet; roster: Scou
     );
   };
   const hasStarters = set.lineups.us || set.lineups.opp;
-  if (!hasStarters && set.subs.length === 0 && set.timeouts.length === 0 && set.rotations.length === 0 && set.liberoMoves.length === 0) return null;
+  if (!hasStarters && set.subs.length === 0 && set.skippedSubs.length === 0 && set.timeouts.length === 0 && set.rotations.length === 0 && set.liberoMoves.length === 0) return null;
   // Cambi, time-out, correzioni della rotazione e uscite e rientri della libero in ordine di tempo, come sono successi.
   const notes = [
     ...set.subs.map((sub) => ({ kind: "sub" as const, at: sub.at, sub })),
+    ...set.skippedSubs.map((sub) => ({ kind: "skipped" as const, at: sub.at, sub })),
     ...set.timeouts.map((timeout) => ({ kind: "timeout" as const, at: timeout.at, timeout })),
     ...set.rotations.map((rotation) => ({ kind: "rotate" as const, at: rotation.at, rotation })),
     ...set.liberoMoves.map((move) => ({ kind: "libero" as const, at: move.at, move })),
@@ -430,6 +443,29 @@ function SetLineupNotes({ set, roster, dispatch }: { set: ScoutSet; roster: Scou
                 (sul {note.sub.score.us}–{note.sub.score.opp})
               </span>
             </span>
+            {onEditSub && (
+              <Button variant="quiet" size="icon-sm" onClick={() => onEditSub(note.sub.id)} aria-label="Correggi questo cambio" data-scout-sub-edit-open={note.sub.id}>
+                <Pencil className="h-3.5 w-3.5" />
+              </Button>
+            )}
+            <Button variant="danger-ghost" size="icon-sm" onClick={() => dispatch({ type: "remove", id: note.sub.id })} aria-label="Togli questo cambio">
+              <Trash2 className="h-3.5 w-3.5" />
+            </Button>
+          </p>
+        ) : note.kind === "skipped" ? (
+          <p key={note.sub.id} className="-mx-1 flex items-start gap-2 rounded-lg bg-amber-50 px-1 py-1 text-amber-950" data-scout-sub-skipped={note.sub.id}>
+            <ArrowLeftRight className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            <span className="min-w-0 flex-1">
+              <b>Cambio {note.sub.side === "us" ? "nostro" : "loro"} non applicato</b> · pos. {note.sub.position}: doveva entrare {playerLabel(roster, note.sub.side, note.sub.in)}, ma dopo una correzione non è più possibile.{" "}
+              <span className="tabular opacity-70">
+                (sul {note.sub.score.us}–{note.sub.score.opp})
+              </span>
+            </span>
+            {onEditSub && (
+              <Button variant="quiet" size="icon-sm" onClick={() => onEditSub(note.sub.id)} aria-label="Correggi questo cambio" data-scout-sub-edit-open={note.sub.id}>
+                <Pencil className="h-3.5 w-3.5" />
+              </Button>
+            )}
             <Button variant="danger-ghost" size="icon-sm" onClick={() => dispatch({ type: "remove", id: note.sub.id })} aria-label="Togli questo cambio">
               <Trash2 className="h-3.5 w-3.5" />
             </Button>
@@ -485,16 +521,20 @@ export function ScoutLog({
   roster,
   level,
   dispatch,
+  data,
   fill = false,
 }: {
   view: ScoutView;
   roster: ScoutRoster;
   level: ScoutLevel;
   dispatch: (action: ScoutAction) => void;
+  /** I dati dello scout: servono per correggere un cambio (il campo com'era in quel momento). Senza, i cambi si possono solo togliere. */
+  data?: ScoutData;
   /** A due colonne il registro sta in un riquadro alto quanto lo spazio che resta: il segnaposto lo riempie. */
   fill?: boolean;
 }) {
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingSubId, setEditingSubId] = useState<string | null>(null);
   const editing = editingId ? view.rallies.find((r) => r.id === editingId) : undefined;
   const sets = view.sets.filter((set) => set.rallies.length > 0).reverse();
 
@@ -533,7 +573,7 @@ export function ScoutLog({
               {set.rallies.length} scambi
             </span>
           </summary>
-          <SetLineupNotes set={set} roster={roster} dispatch={dispatch} />
+          <SetLineupNotes set={set} roster={roster} dispatch={dispatch} onEditSub={data ? setEditingSubId : undefined} />
           <ol className="divide-y divide-border border-t border-border">
             {[...set.rallies].reverse().map((rally, j) => (
               <RallyRow key={rally.id} rally={rally} roster={roster} onEdit={() => setEditingId(rally.id)} first={i === 0 && j === 0} />
@@ -543,6 +583,9 @@ export function ScoutLog({
       ))}
 
       {editing && <RallyEditDialog key={editing.id} rally={editing} roster={roster} level={level} dispatch={dispatch} onClose={() => setEditingId(null)} />}
+      {data && editingSubId && (
+        <SubEditSheet key={editingSubId} data={data} view={view} subId={editingSubId} dispatch={dispatch} onClose={() => setEditingSubId(null)} />
+      )}
     </div>
   );
 }

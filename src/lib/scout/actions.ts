@@ -1,5 +1,5 @@
 import { TIMEOUTS_PER_SET } from "@/lib/volleyRules";
-import { deriveScout } from "./derive";
+import { deriveScout, type ScoutCourt } from "./derive";
 import { levelOf } from "./levels";
 import { rallyWinner } from "./rules";
 import { endsRally } from "./touches";
@@ -331,6 +331,52 @@ export function substitute(
   return { ...data, events: [...data.events, { type: "sub", id, at, side, position, player }] };
 }
 
+/** Il campo di una squadra com'era subito prima di un evento (null se non si segue la formazione di quella squadra). */
+export function courtBefore(data: ScoutData, eventId: string, side: ScoutSide): ScoutCourt | null {
+  const index = data.events.findIndex((event) => event.id === eventId);
+  if (index < 0) return null;
+  return deriveScout({ ...data, events: data.events.slice(0, index) }).court[side];
+}
+
+/**
+ * Perché un cambio già segnato non si può correggere così (null se va bene): chi entra e la posizione di chi esce si
+ * controllano sul campo com'era subito prima di quel cambio, come quando lo si è segnato.
+ */
+export function subEditProblem(
+  data: ScoutData,
+  id: string,
+  patch: { position?: ScoutSubEvent["position"]; player?: string },
+): string | null {
+  const event = data.events.find((e) => e.id === id);
+  if (!event || event.type !== "sub") return "Questo cambio non c'è più.";
+  const position = patch.position ?? event.position;
+  const player = patch.player ?? event.player;
+  if (!findPlayer(data.roster, event.side, player)) return "Chi entra non è in squadra.";
+  const court = courtBefore(data, id, event.side);
+  if (!court) return "Non si segue la formazione di questa squadra.";
+  if (!court.positions[position - 1]) return "In quella posizione non c'è nessuna.";
+  if (court.positions.includes(player)) return "Chi entra era già in campo.";
+  if (court.libero === player) return "La libero entra ed esce da sola: non serve un cambio.";
+  return null;
+}
+
+/**
+ * Corregge un cambio già segnato: chi esce (la posizione) e chi entra. Si controlla sul campo com'era subito prima di quel
+ * cambio; i cambi e gli scambi dopo si ricalcolano da soli, e un cambio che non si può più applicare resta nel Registro
+ * (vedi ScoutSkippedSub) per correggerlo o toglierlo.
+ */
+export function updateSub(
+  data: ScoutData,
+  id: string,
+  patch: { position?: ScoutSubEvent["position"]; player?: string },
+): ScoutData {
+  if (subEditProblem(data, id, patch)) return data;
+  const events: ScoutEvent[] = data.events.map((event) =>
+    event.type === "sub" && event.id === id ? { ...event, position: patch.position ?? event.position, player: patch.player ?? event.player } : event,
+  );
+  return { ...data, events };
+}
+
 /**
  * Un time-out di una squadra nel set in corso: ognuna ne ha due per set (regola 15.4). Il terzo non si aggiunge;
  * per toglierne uno si usa «Annulla ultimo» o il Registro. Non cambia punteggi né formazioni.
@@ -441,6 +487,7 @@ export type ScoutAction =
   | { type: "removeRally"; id: string }
   | { type: "lineup"; side: ScoutSide; input: LineupInput; at: number; id: string }
   | { type: "sub"; side: ScoutSide; position: ScoutSubEvent["position"]; player: string; at: number; id: string }
+  | { type: "updateSub"; id: string; patch: { position?: ScoutSubEvent["position"]; player?: string } }
   | { type: "timeout"; side: ScoutSide; at: number; id: string }
   | { type: "rotate"; side: ScoutSide; steps: number; at: number; id: string }
   | { type: "libero"; side: ScoutSide; out: boolean; at: number; id: string }
@@ -479,6 +526,8 @@ export function scoutReducer(data: ScoutData, action: ScoutAction): ScoutData {
       return setLineup(data, action.side, action.input, action.at, action.id);
     case "sub":
       return substitute(data, action.side, action.position, action.player, action.at, action.id);
+    case "updateSub":
+      return updateSub(data, action.id, action.patch);
     case "timeout":
       return addTimeout(data, action.side, action.at, action.id);
     case "rotate":

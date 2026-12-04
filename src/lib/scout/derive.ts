@@ -59,6 +59,21 @@ export interface ScoutSubstitution {
   score: ScoutScore;
 }
 
+/**
+ * Un cambio segnato ma che non si può più applicare (per esempio dopo aver tolto o corretto un cambio che lo precedeva: chi
+ * doveva entrare è già in campo, o in quella posizione non c'è più nessuno). Non cambia il campo: il Registro lo mostra, così si
+ * può correggere o togliere invece di restare nascosto.
+ */
+export interface ScoutSkippedSub {
+  id: string;
+  at: number;
+  side: ScoutSide;
+  position: 1 | 2 | 3 | 4 | 5 | 6;
+  in: string;
+  /** Punteggio del set al momento del cambio. */
+  score: ScoutScore;
+}
+
 /** Un time-out chiesto in un set. */
 export interface ScoutTimeout {
   id: string;
@@ -139,6 +154,8 @@ export interface ScoutSet {
   lineups: ScoutCourts;
   /** I cambi fatti nel set, in ordine. */
   subs: ScoutSubstitution[];
+  /** I cambi segnati nel set che non si possono applicare (vedi ScoutSkippedSub). */
+  skippedSubs: ScoutSkippedSub[];
   /** I time-out chiesti nel set, in ordine (al massimo due per squadra). */
   timeouts: ScoutTimeout[];
   /** Le correzioni della rotazione fatte a set cominciato, in ordine. */
@@ -197,6 +214,7 @@ function newSet(n: number, firstServer: ScoutSide): ScoutSet {
     endedAt: null,
     lineups: { us: null, opp: null },
     subs: [],
+    skippedSubs: [],
     timeouts: [],
     rotations: [],
     liberoMoves: [],
@@ -422,6 +440,8 @@ export function deriveScout(data: Pick<ScoutData, "settings" | "events">): Scout
         if (counts) {
           cur.subs.push({ id: event.id, at: event.at, side: event.side, position: event.position, out: outgoing, in: event.player, score: { ...cur.score } });
         }
+      } else if (court) {
+        cur.skippedSubs.push({ id: event.id, at: event.at, side: event.side, position: event.position, in: event.player, score: { ...cur.score } });
       }
     } else if (event.type === "rotate") {
       // Correzione a mano della rotazione: cambia solo chi sta in ogni posizione (e il conto delle rotazioni), mai il punteggio.

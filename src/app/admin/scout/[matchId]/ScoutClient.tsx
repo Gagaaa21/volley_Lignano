@@ -722,7 +722,7 @@ export function ScoutClient({
               >
                 <h2 className="mb-2.5 shrink-0 font-display text-lg font-bold text-foreground">Registro</h2>
                 <div className={cn(twoColumns && "min-h-0 flex-1 overflow-y-auto pr-1")} data-scout-log-scroll>
-                  <ScoutLog view={view} roster={data.roster} level={level} dispatch={dispatch} fill={twoColumns} />
+                  <ScoutLog view={view} roster={data.roster} level={level} dispatch={dispatch} data={data} fill={twoColumns} />
                 </div>
               </section>
             )}

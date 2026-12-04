@@ -516,3 +516,85 @@ test("rotazione sbagliata: la finestra «Rotazione» gira la squadra avanti o in
   await expect(sync(page)).toHaveAttribute("data-scout-sync", "saved");
   await deleteMatchById(page, matchId);
 });
+
+test("cambio sbagliato: si corregge chi entra e chi esce, dalla finestra del cambio e dal registro, anche con punti dopo; o si toglie", async ({ page }) => {
+  test.setTimeout(300_000);
+  await loginAsDev(page);
+  await switchTeam(page, "u14u15");
+  const matchId = await createMatch(page, uniqueName("Cambio corretto "));
+  await prepare(page, matchId, "base");
+
+  await addPoint(page, "us-attack", { text: "Anna" });
+  await expect(score(page)).toHaveText("1–0");
+
+  // Cambio: esce la n. 9 (posizione 1), entra Hilda (n. 3). Poi altri punti.
+  const subSheet = page.locator('[data-scout-sheet="sub"]');
+  await page.locator('[data-scout-sub-open="us"]').click();
+  await subSheet.locator('[data-scout-sub-out="1"]').click();
+  await subSheet.locator("[data-scout-sub-in]", { hasText: "Hilda" }).click();
+  await subSheet.locator("[data-scout-sub-confirm]").click();
+  const usCourt = strip(page).locator('[data-scout-court="us"]');
+  await expect(usCourt).toContainText("Hilda");
+  await addPoint(page, "opp-attack", null);
+  await addPoint(page, "us-attack", { text: "Bea" });
+  await expect(score(page)).toHaveText("2–1");
+
+  // Dalla finestra del cambio: il cambio fatto è in elenco. Entrava Irene, non Hilda.
+  await page.locator('[data-scout-sub-open="us"]').click();
+  const done = subSheet.locator("[data-scout-sub-done-row]");
+  await expect(done).toHaveCount(1);
+  await expect(done).toContainText("Hilda");
+  await done.locator("[data-scout-sub-edit]").click();
+  const edit = page.locator('[data-scout-sheet="sub-edit"]');
+  await expect(edit).toBeVisible();
+  await expect(edit).toContainText("fatto sul 1–0");
+  // Una già in campo a quel momento (Bea, n. 2) non può entrare: lo dice, e non si può salvare.
+  await expect(edit.locator('[data-scout-sub-edit-in="' + "bea-neri" + '"]')).toHaveCount(0);
+  await expect(edit.locator("[data-scout-sub-edit-save]")).toBeDisabled();
+  await edit.locator("[data-scout-sub-edit-in]", { hasText: "Irene" }).click();
+  await expect(edit.locator("[data-scout-sub-edit-summary]")).toContainText("Irene");
+  // Esc chiude solo la finestra di correzione, quella del cambio resta.
+  await page.keyboard.press("Escape");
+  await expect(edit).toHaveCount(0);
+  await expect(subSheet).toBeVisible();
+  await done.locator("[data-scout-sub-edit]").click();
+  await edit.locator("[data-scout-sub-edit-in]", { hasText: "Irene" }).click();
+  await edit.locator("[data-scout-sub-edit-save]").click();
+  await expect(edit).toHaveCount(0);
+  await expect(usCourt).toContainText("Irene");
+  await expect(usCourt).not.toContainText("Hilda");
+  await expect(score(page)).toHaveText("2–1");
+  await subSheet.getByRole("button", { name: "Annulla" }).click();
+  await expect(subSheet).toHaveCount(0);
+
+  // Dal registro: usciva la n. 5 (posizione 3) e non la n. 9.
+  const note = page.locator("[data-scout-sub]");
+  await expect(note).toContainText("entra");
+  await note.locator("[data-scout-sub-edit-open]").click();
+  await edit.locator('[data-scout-sub-edit-out="3"]').click();
+  await expect(edit.locator("[data-scout-sub-edit-summary]")).toContainText("posizione 3");
+  await edit.locator("[data-scout-sub-edit-save]").click();
+  await expect(usCourt).toContainText("Irene");
+  await expect(usCourt).toContainText("Anna");
+  await expect(usCourt).not.toContainText("Carla");
+  await expect(score(page)).toHaveText("2–1");
+
+  // Si salva davvero: dopo aver ricaricato la pagina il campo è lo stesso.
+  await expect(sync(page)).toHaveAttribute("data-scout-sync", "saved");
+  await page.reload();
+  await expect(usCourt).toContainText("Irene");
+  await expect(usCourt).not.toContainText("Carla");
+
+  // «Togli il cambio» dalla finestra di correzione: tutto torna com'era prima del cambio.
+  await note.locator("[data-scout-sub-edit-open]").click();
+  await edit.locator("[data-scout-sub-edit-remove]").click();
+  await expect(edit).toHaveCount(0);
+  await expect(note).toHaveCount(0);
+  await expect(usCourt).toContainText("Carla");
+  await expect(usCourt).not.toContainText("Irene");
+  await expect(strip(page)).toContainText("Cambi 0/8");
+  await expect(score(page)).toHaveText("2–1");
+
+  await expect(sync(page)).toHaveAttribute("data-scout-sync", "saved");
+  await deleteMatchById(page, matchId);
+});
