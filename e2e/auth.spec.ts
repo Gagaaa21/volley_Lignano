@@ -27,6 +27,8 @@ test.describe("Autenticazione", () => {
     const tempPassword = "TempPass123";
 
     await page.goto("/admin/staff");
+    // Su un server di sviluppo appena avviato la pagina si compila e si ricarica una volta da sola: si scrive a pagina pronta.
+    await page.waitForLoadState("networkidle");
     await page.getByLabel("Nome e cognome").fill("Utente Di Prova");
     await page.getByLabel("Nome utente").fill(username);
     await page.getByLabel("Password temporanea").fill(tempPassword);

@@ -62,7 +62,12 @@ export async function dismissTourIfShown(page: Page) {
     .then(() => true)
     .catch(() => false);
   if (appeared) {
+    // «Salta il tour» manda al server un'azione che segna il tour come visto: su un server di sviluppo appena avviato
+    // l'azione si compila al primo uso e può metterci qualche secondo. Se si cambia pagina prima della risposta il tour
+    // riparte (e il suo primo passo riporta su /admin, spazzando via la pagina su cui si stava scrivendo): si aspetta la risposta.
+    const marked = page.waitForResponse((response) => response.request().method() === "POST", { timeout: 15_000 }).catch(() => null);
     await skipBtn.click();
+    await marked;
     await page.waitForLoadState("networkidle").catch(() => {});
   }
 }
