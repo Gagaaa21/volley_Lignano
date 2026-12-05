@@ -199,13 +199,13 @@ export function SetEndCard({
   const loserTeam = match[teamKeyProp(otherKey(winner))];
   // Chiudere questo set decide la partita?
   const decidesMatch = matchWinner(closeSet(match)) !== null;
-  // Il set dopo: nel decisivo campo e battuta si sorteggiano; altrimenti si cambia campo solo ogni 2 set.
+  // Il set dopo: nel decisivo campo e battuta si sorteggiano; altrimenti si cambia campo.
   const { format } = match.rules;
   const nextIsDeciding = format !== "free" && isDecidingSet(format, currentSet(match) + 1);
   const afterText = nextIsDeciding
     ? "Chiudi il set per passare al decisivo: campo e battuta si sorteggiano, le formazioni di partenza si ripristinano da sole."
     : `Chiudi il set per passare al successivo: ${
-        sidesChangeAfterSet(format, currentSet(match)) ? "le squadre cambiano campo" : "le squadre restano sugli stessi campi (si cambia ogni 2 set)"
+        sidesChangeAfterSet(format, currentSet(match)) ? "le squadre cambiano campo" : "le squadre restano sugli stessi campi"
       }, battuta e formazioni si preparano da sole.`;
   return (
     <Card tone="success" data-livescore-set-end role="status">
@@ -286,7 +286,7 @@ export function SetStartCard({
 }) {
   const toss = needsFirstServer(match);
   const set = currentSet(match);
-  // Si cambia campo ogni 2 set: all'inizio del 3° i campi sono cambiati, al 2° no. Prima del decisivo (sorteggio) restano com'erano.
+  // Si cambia campo dopo ogni set: all'inizio del 2° i campi sono cambiati. Prima del decisivo (sorteggio) restano com'erano.
   const sidesChanged = set > 1 && sidesChangeAfterSet(match.rules.format, set - 1);
   const first = match.servingTeam;
   const firstTeam = first ? match[teamKeyProp(first)] : null;
@@ -304,7 +304,7 @@ export function SetStartCard({
               ? "Scegli chi batte per primo. Se al sorteggio i campi cambiano, usa «Inverti». I punti si sbloccano dopo la scelta."
               : [
                   set > 1
-                    ? `${sidesChanged ? "Campi invertiti" : "Stessi campi del set prima (si cambia ogni 2 set)"}, formazioni di partenza ripristinate.`
+                    ? `${sidesChanged ? "Campi invertiti" : "Stessi campi del set prima"}, formazioni di partenza ripristinate.`
                     : null,
                   first && firstTeam
                     ? `Batte per primo ${displayLabel(firstTeam, first)}${serverName ? `: ${serverName}` : ""}${set > 1 ? " (la battuta si alterna a ogni set)" : ""}.`

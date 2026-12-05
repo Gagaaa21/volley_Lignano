@@ -164,14 +164,14 @@ test("senza rete resta l'ultimo punteggio con l'avviso; «Scambia lati» e il te
   await expect(points(page, "home")).toHaveText("8");
   await expect(board(page)).not.toHaveAttribute("data-tabellone-swapped", "true");
   expect(await left("home")).toBeLessThan(await left("away"));
-  // Un altro set: i lati seguono il regolamento, con la correzione a mano sopra (2° set: nessun cambio, resta com'era).
+  // Un altro set: a ogni set i lati si invertono da soli, con la correzione a mano (fatta per questa partita) sopra: nel 2° set
+  // da solo Lignano starebbe a sinistra, con la correzione sta a destra; nel 3° da solo a destra, con la correzione a sinistra.
   score.set(live(1, 0, { sets: [{ home: 25, away: 20 }], home: { name: "Volley Lignano", color: "#1c5bae", score: 1, sets: 1 } }));
   await expect(points(page, "home")).toHaveText("1", { timeout: 5_000 });
-  expect(await left("home")).toBeLessThan(await left("away"));
-  // 3° set: dopo il 2° si cambia campo (e la correzione a mano, fatta per questa partita, resta sopra).
+  expect(await left("home")).toBeGreaterThan(await left("away"));
   score.set(live(0, 0, { sets: [{ home: 25, away: 20 }, { home: 20, away: 25 }] }));
   await expect(points(page, "home")).toHaveText("0", { timeout: 5_000 });
-  expect(await left("home")).toBeGreaterThan(await left("away"));
+  expect(await left("home")).toBeLessThan(await left("away"));
   // Un'altra partita (altra avversaria): la correzione non si porta dietro, il 1° set torna a destra.
   score.set(live(2, 1, { away: { name: "Altra Squadra", color: "#e11d48", score: 1, sets: 0 }, home: { name: "Volley Lignano", color: "#1c5bae", score: 2, sets: 0 } }));
   await expect(points(page, "home")).toHaveText("2", { timeout: 5_000 });

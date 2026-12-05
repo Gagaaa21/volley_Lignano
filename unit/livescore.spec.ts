@@ -510,7 +510,7 @@ test.describe("partita secondo la formula", () => {
 });
 
 test.describe("cambio di set", () => {
-  test("a set chiuso ognuna torna alla formazione di partenza e la battuta passa all'altra (i campi no: si cambia ogni 2 set)", () => {
+  test("a set chiuso ognuna torna alla formazione di partenza e la battuta passa all'altra (e si cambia campo)", () => {
     let m = initialMatch({ mode: "match", playersPerSide: 6, withLineup: true, useLibero: false }, "u14u15");
     const names = (p: string) => ["1", "2", "3", "4", "5", "6"].map((n) => `${p}${n}`);
     m = { ...m, teamA: { ...m.teamA, positions: names("A") }, teamB: { ...m.teamB, label: "Città", positions: names("B") } };
@@ -522,7 +522,7 @@ test.describe("cambio di set", () => {
     expect(m.teamA.positions).not.toEqual(names("A"));
 
     const next = closeWith(m, "B");
-    expect(next.sidesSwapped).toBe(false); // dopo il 1° set si resta sugli stessi campi
+    expect(next.sidesSwapped).toBe(true); // dopo il 1° set si cambia campo
     expect(next.servingTeam).toBe("B");
     expect(next.setFirstServer).toBe("B");
     expect(next.teamA.positions).toEqual(names("A"));
@@ -536,25 +536,25 @@ test.describe("cambio di set", () => {
     expect(first.teamB.score).toBe(1);
   });
 
-  test("le squadre cambiano campo ogni 2 set (dalla stagione 2026/2027): dopo il 2°, non dopo ognuno, e prima del decisivo c'è il sorteggio", () => {
-    // Al meglio dei 5: dopo il 2° sì; dopo il 4° no, perché viene il decisivo (che ha il suo sorteggio e il cambio a 8 punti).
-    expect([1, 2, 3, 4].map((n) => sidesChangeAfterSet("bo5", n))).toEqual([false, true, false, false]);
-    expect([1, 2].map((n) => sidesChangeAfterSet("bo3", n))).toEqual([false, false]); // dopo il 2° viene il decisivo
-    expect([1, 2].map((n) => sidesChangeAfterSet("fixed3", n))).toEqual([false, true]); // 3 set fissi: il 3° non è un decisivo
-    // Con la formula libera non c'è un decisivo: ogni 2 set.
-    expect([1, 2, 3, 4, 5, 6].map((n) => sidesChangeAfterSet("free", n))).toEqual([false, true, false, true, false, true]);
+  test("le squadre cambiano campo dopo ogni set (nelle giovanili; ogni 2 set vale solo in Serie A), e prima del decisivo c'è il sorteggio", () => {
+    // Al meglio dei 5: dopo il 1°, il 2° e il 3°; dopo il 4° no, perché viene il decisivo (che ha il suo sorteggio e il cambio a 8 punti).
+    expect([1, 2, 3, 4].map((n) => sidesChangeAfterSet("bo5", n))).toEqual([true, true, true, false]);
+    expect([1, 2].map((n) => sidesChangeAfterSet("bo3", n))).toEqual([true, false]); // dopo il 2° viene il decisivo
+    expect([1, 2].map((n) => sidesChangeAfterSet("fixed3", n))).toEqual([true, true]); // 3 set fissi: il 3° non è un decisivo
+    // Con la formula libera non c'è un decisivo: dopo ogni set.
+    expect([1, 2, 3, 4, 5, 6].map((n) => sidesChangeAfterSet("free", n))).toEqual([true, true, true, true, true, true]);
 
     const sidesAfter = (m: LiveScoreState, winners: ("A" | "B")[]) =>
       winners.map((winner) => {
         m = closeWith(m, winner);
         return m.sidesSwapped;
       });
-    // Campi dopo il 1° set: gli stessi; dopo il 2°: cambiati; dopo il 3° e il 4°: restano com'erano (il 5° ha il sorteggio e si decide lì).
-    expect(sidesAfter(game(6), ["A", "B", "A", "B"])).toEqual([false, true, true, true]);
+    // Campi: cambiati dopo il 1°, il 2° e il 3°; dopo il 4° restano com'erano (il 5° ha il sorteggio e si decide lì).
+    expect(sidesAfter(game(6), ["A", "B", "A", "B"])).toEqual([true, false, true, true]);
     // Al meglio dei 3 e con 3 set fissi.
-    expect(sidesAfter(game(6, { rules: { format: "bo3", setPoints: 25, lastSetPoints: 15 } }), ["A", "B"])).toEqual([false, false]);
-    expect(sidesAfter(game(6, { rules: { format: "fixed3", setPoints: 25, lastSetPoints: 25 } }), ["A", "B"])).toEqual([false, true]);
-    expect(sidesAfter(game(6, { rules: { format: "free", setPoints: 25, lastSetPoints: 15 } }), ["A", "B", "A", "B"])).toEqual([false, true, true, false]);
+    expect(sidesAfter(game(6, { rules: { format: "bo3", setPoints: 25, lastSetPoints: 15 } }), ["A", "B"])).toEqual([true, true]);
+    expect(sidesAfter(game(6, { rules: { format: "fixed3", setPoints: 25, lastSetPoints: 25 } }), ["A", "B"])).toEqual([true, false]);
+    expect(sidesAfter(game(6, { rules: { format: "free", setPoints: 25, lastSetPoints: 15 } }), ["A", "B", "A", "B"])).toEqual([true, false, true, false]);
     // Il cambio non tocca altro: punteggi a zero e il decisivo si sorteggia.
     const decisive = closeWith(closeWith(closeWith(closeWith(game(6), "A"), "B"), "A"), "B");
     expect(decisive).toMatchObject({ servingTeam: null, setFirstServer: null });
@@ -594,13 +594,13 @@ test.describe("cambio di set", () => {
     expect(needsFirstServer(done)).toBe(false);
   });
 
-  test("senza formazione si cambiano i campi (ogni 2 set) ma non si segue la battuta", () => {
+  test("senza formazione si cambiano i campi (a ogni set) ma non si segue la battuta", () => {
     const m = { ...game(6), withLineup: false, servingTeam: null as null, setFirstServer: null as null };
     const next = closeWith(m, "A");
-    expect(next.sidesSwapped).toBe(false);
+    expect(next.sidesSwapped).toBe(true);
     expect(next.servingTeam).toBeNull();
     expect(needsFirstServer(next)).toBe(false);
-    expect(closeWith(next, "B").sidesSwapped).toBe(true);
+    expect(closeWith(next, "B").sidesSwapped).toBe(false);
   });
 
   test("nel set decisivo si cambia campo la prima volta che una squadra arriva a 8", () => {

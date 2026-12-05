@@ -26,18 +26,19 @@ test.describe("lati del tabellone", () => {
     expect(boardHomeOnRight(board({ score: [12, 9], setRules: { target: 25, deciding: false } }))).toBe(true);
   });
 
-  test("si cambia campo dopo il 2° set, non dopo il 1°", () => {
+  test("si cambia campo dopo ogni set", () => {
     const rules = { target: 25, deciding: false };
-    expect(boardHomeOnRight(board({ setsPlayed: [[25, 20]], setRules: rules }))).toBe(true);
-    expect(boardHomeOnRight(board({ setsPlayed: [[25, 20], [20, 25]], setRules: rules }))).toBe(false);
+    expect(boardHomeOnRight(board({ setsPlayed: [[25, 20]], setRules: rules }))).toBe(false);
+    expect(boardHomeOnRight(board({ setsPlayed: [[25, 20], [20, 25]], setRules: rules }))).toBe(true);
     expect(boardHomeOnRight(board({ setsPlayed: [[25, 20], [20, 25], [25, 22]], setRules: rules }))).toBe(false);
   });
 
   test("set decisivo: all'inizio i lati restano quelli del set prima, a 8 punti si cambia campo", () => {
     const sets: [number, number][] = [[25, 20], [20, 25], [25, 22], [22, 25]];
     const rules = { target: 15, deciding: true };
+    // Il 4° set Lignano era a sinistra: nel 5° parte ancora a sinistra, e quando una squadra arriva a 8 passa a destra.
     expect(boardHomeOnRight(board({ setsPlayed: sets, score: [0, 0], setRules: rules }))).toBe(false);
-    expect(boardHomeOnRight(board({ setsPlayed: sets, score: [7, 5], setRules: rules }))).toBe(false);
+    expect(boardHomeOnRight(board({ setsPlayed: sets, score: [7, 7], setRules: rules }))).toBe(false);
     expect(boardHomeOnRight(board({ setsPlayed: sets, score: [8, 5], setRules: rules }))).toBe(true);
     expect(boardHomeOnRight(board({ setsPlayed: sets, score: [6, 8], setRules: rules }))).toBe(true);
   });
@@ -45,13 +46,14 @@ test.describe("lati del tabellone", () => {
   test("al meglio dei 3: il 3° set è il decisivo e segue la stessa regola", () => {
     const sets: [number, number][] = [[25, 20], [20, 25]];
     const rules = { target: 15, deciding: true };
-    expect(boardHomeOnRight(board({ setsPlayed: sets, score: [3, 2], setRules: rules }))).toBe(true);
-    expect(boardHomeOnRight(board({ setsPlayed: sets, score: [8, 2], setRules: rules }))).toBe(false);
+    // Il 2° set era a sinistra: il 3° (decisivo) parte a sinistra, a 8 passa a destra.
+    expect(boardHomeOnRight(board({ setsPlayed: sets, score: [3, 2], setRules: rules }))).toBe(false);
+    expect(boardHomeOnRight(board({ setsPlayed: sets, score: [8, 2], setRules: rules }))).toBe(true);
   });
 
   test("a partita finita restano i lati dell'ultimo set, con il cambio a 8 se era il decisivo", () => {
-    expect(boardHomeOnRight(board({ finished: true, setsPlayed: [[25, 20], [25, 22], [25, 18]] }))).toBe(false);
-    expect(boardHomeOnRight(board({ finished: true, setsPlayed: [[25, 20], [20, 25], [15, 10]] }))).toBe(false);
+    expect(boardHomeOnRight(board({ finished: true, setsPlayed: [[25, 20], [25, 22], [25, 18]] }))).toBe(true);
+    expect(boardHomeOnRight(board({ finished: true, setsPlayed: [[25, 20], [20, 25], [15, 10]] }))).toBe(true);
     expect(boardHomeOnRight(board({ finished: true, setsPlayed: [[25, 20], [20, 25], [25, 22], [22, 25], [15, 10]] }))).toBe(true);
   });
 });

@@ -438,8 +438,7 @@ export function chooseFirstServer(match: LiveScoreState, key: TeamKey): LiveScor
  * time-out si azzerano. Se la partita non è finita comincia il set dopo:
  * ognuna torna alla formazione di partenza, la battuta passa all'altra squadra
  * (nel set decisivo si sorteggia: la sceglie il coach) e la libero si riallinea.
- * Le squadre cambiano campo ogni 2 set (dopo il 2°, dal 2026/2027: vedi
- * sidesChangeAfterSet); prima del set decisivo, che ha il suo sorteggio, i campi
+ * Le squadre cambiano campo dopo ogni set (vedi sidesChangeAfterSet); prima del set decisivo, che ha il suo sorteggio, i campi
  * restano quelli del set prima e il coach usa «Inverti» se il sorteggio li cambia.
  */
 export function closeSet(match: LiveScoreState): LiveScoreState {
