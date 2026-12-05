@@ -1,6 +1,20 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Sito pubblico", () => {
+  // Il giro guidato della prima visita copre la pagina: qui risulta già visto.
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      try {
+        localStorage.setItem("vl-public-tour-seen-u14u15", "1");
+        localStorage.setItem("vl-public-tour-seen-minivolley", "1");
+        localStorage.setItem("vl-pwa-install-prompted", "1");
+        localStorage.setItem("vl-pwa-notify-last-prompted-at", String(Date.now()));
+      } catch {
+        // localStorage non disponibile: il test funziona comunque.
+      }
+    });
+  });
+
   test("home U14/U15 carica il calendario", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { name: /Allenamenti & partite/i })).toBeVisible();
