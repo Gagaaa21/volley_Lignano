@@ -8,6 +8,9 @@ import {
   Binoculars,
   CalendarX2,
   Car,
+  Clock,
+  Home,
+  Plane,
   CheckCircle2,
   ChevronRight,
   ClipboardCheck,
@@ -18,6 +21,7 @@ import {
   Stethoscope,
   Swords,
   Users,
+  Volleyball,
 } from "lucide-react";
 import { getActiveRepo } from "@/lib/db";
 import { requireStaff, resolveActiveTeam, getOwnStaff } from "@/lib/auth/guard";
@@ -27,6 +31,7 @@ import { expandTrainings, matchTitle, matchesToEvents, sortEvents } from "@/lib/
 import { categoryDotClass, MATCH_NO_CATEGORY_LABEL, trainingDotClass } from "@/lib/category";
 import { cn } from "@/lib/cn";
 import { CategoryTag } from "@/components/ui/CategoryTag";
+import { Countdown } from "@/components/dashboard/Countdown";
 import { StatTile } from "@/components/ui/StatTile";
 import { SectionHeading } from "@/components/ui/PageHeader";
 import { LinkButton } from "@/components/ui/LinkButton";
@@ -156,6 +161,15 @@ export default async function AdminDashboardPage({
         }
       : null;
 
+  // Gli allenamenti di oggi ancora senza presenze registrate: un tocco per registrarle (solo a chi ha le Presenze).
+  const todayTrainingsToRecord =
+    showPresenze && allowedPages.includes("presenze")
+      ? upcomingTrainingEvents.filter(
+          (event) => event.kind === "training" && event.date === todayStr && !recordedKeys.has(`${event.ruleId}_${event.date}`) && event.startTime <= format(today, "HH:mm"),
+        )
+      : [];
+  const todayEvents = upcomingEvents.filter((event) => event.date === todayStr);
+
   const summary = showPresenze
     ? pendingOccurrences.length === 0
       ? "Presenze in pari: nessun allenamento da registrare."
@@ -230,38 +244,117 @@ export default async function AdminDashboardPage({
         </Link>
       )}
 
+      {todayEvents.length > 0 && (
+        <section
+          className="mb-5 flex flex-col items-start gap-x-4 gap-y-2 rounded-2xl border border-accent-foreground/20 bg-accent px-4 py-3 text-accent-foreground sm:flex-row sm:items-center"
+          data-dashboard-today
+        >
+          <span className="eyebrow !text-accent-foreground/80">Oggi</span>
+          <span className="min-w-0 flex-1 text-[15px] font-semibold leading-snug">
+            {todayEvents
+              .map((event) => (event.kind === "training" ? `${event.title} ${event.startTime}–${event.endTime}` : `${matchTitle(event)} ${event.time}`))
+              .join(" · ")}
+          </span>
+          {todayTrainingsToRecord.slice(0, 1).map((event) =>
+            event.kind === "training" ? (
+              <LinkButton key={event.id} href={`/admin/presenze/registra/${event.ruleId}/${event.date}`} size="sm" variant="soft" data-today-record>
+                <ClipboardCheck className="h-4 w-4" />
+                Registra le presenze
+              </LinkButton>
+            ) : null,
+          )}
+        </section>
+      )}
+
       {nextMatchRow && nextMatchShortcuts && (
-        <section className="mb-6 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-5" data-dashboard-next-match>
-          <p className="eyebrow">Prossima partita</p>
-          <Link prefetch={false} href={`/admin/partite/${nextMatchRow.id}`} className="mt-1 block font-display text-xl font-bold text-foreground hover:text-primary">
-            {matchTitle(nextMatchRow)}
-          </Link>
-          <p className="mt-0.5 text-[13px] text-muted-foreground">
-            <span className="first-letter:uppercase">{format(parseISO(nextMatchRow.matchDate.slice(0, 10)), "EEEE d MMMM", { locale: it })}</span>
-            {" · "}
-            <span className="tabular font-semibold text-foreground/75">{nextMatchRow.matchDate.slice(11, 16)}</span>
-            {" · "}
-            {nextMatchRow.location}
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <LinkButton href={`/admin/partite/${nextMatchRow.id}`} size="sm" variant="soft" data-next-match-callups>
+        <section className="hero-card mb-6 p-5 sm:p-7" data-dashboard-next-match>
+          <Volleyball className="pointer-events-none absolute -bottom-10 -right-8 -z-10 h-56 w-56 text-white/[0.07]" aria-hidden />
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="eyebrow !text-sand-300">Prossima partita</p>
+            <span className="inline-flex items-center gap-1 rounded-full bg-white/14 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] ring-1 ring-white/20">
+              {nextMatchRow.isHome ? <Home className="h-3 w-3" /> : <Plane className="h-3 w-3" />}
+              {nextMatchRow.isHome ? "Casa" : "Trasferta"}
+            </span>
+            {nextMatchRow.category && (
+              <span className="rounded-full bg-sand-300 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.08em] text-sea-900">
+                {nextMatchRow.category === "U14" ? "Under 14" : "Under 15"}
+              </span>
+            )}
+            <Countdown at={nextMatchRow.matchDate} className="ml-auto rounded-full bg-white px-3 py-1 text-xs font-extrabold text-sea-700 shadow-sm" />
+          </div>
+          <div className="mt-4 flex items-stretch gap-4 sm:gap-6">
+            <div className="grid w-[4.75rem] shrink-0 place-items-center rounded-2xl bg-white/12 px-2 py-2 text-center ring-1 ring-white/20 sm:w-24">
+              <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-white/75">
+                {format(parseISO(nextMatchRow.matchDate.slice(0, 10)), "EEE", { locale: it })}
+              </span>
+              <span className="display-wide tabular -my-0.5 text-[2.6rem] leading-none sm:text-[3.2rem]">
+                {format(parseISO(nextMatchRow.matchDate.slice(0, 10)), "d")}
+              </span>
+              <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-sand-300">
+                {format(parseISO(nextMatchRow.matchDate.slice(0, 10)), "MMM", { locale: it })}
+              </span>
+            </div>
+            <div className="min-w-0 flex-1">
+              <Link
+                prefetch={false}
+                href={`/admin/partite/${nextMatchRow.id}`}
+                className="display-wide block text-[1.6rem] leading-[1.08] hover:underline sm:text-[2.1rem]"
+              >
+                {matchTitle(nextMatchRow)}
+              </Link>
+              <p className="mt-2 flex items-center gap-1.5 text-lg font-extrabold text-sand-300 sm:text-xl">
+                <Clock className="h-4 w-4" />
+                <span className="tabular">{nextMatchRow.matchDate.slice(11, 16)}</span>
+              </p>
+              <p className="mt-0.5 flex items-start gap-1.5 text-[13px] text-white/80">
+                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <span className="min-w-0">{nextMatchRow.location}</span>
+              </p>
+            </div>
+          </div>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <LinkButton
+              href={`/admin/partite/${nextMatchRow.id}`}
+              size="sm"
+              variant="outline"
+              className="border-white/0 bg-white text-sea-700 hover:bg-white/90 hover:text-sea-800"
+              data-next-match-callups
+            >
               <ShieldCheck className="h-4 w-4" />
               Convocazioni
             </LinkButton>
             {nextMatchShortcuts.absences && (
-              <LinkButton href={`/admin/assenze/partita/${nextMatchRow.id}`} size="sm" variant="outline" data-next-match-absences>
+              <LinkButton
+                href={`/admin/assenze/partita/${nextMatchRow.id}`}
+                size="sm"
+                variant="outline"
+                className="border-white/25 bg-white/12 text-white hover:bg-white/20 hover:text-white"
+                data-next-match-absences
+              >
                 <CalendarX2 className="h-4 w-4" />
                 Assenze{nextMatchAbsent > 0 ? ` (${nextMatchAbsent})` : ""}
               </LinkButton>
             )}
             {nextMatchShortcuts.trip && (
-              <LinkButton href={`/admin/trasferte/${nextMatchRow.id}`} size="sm" variant="outline" data-next-match-trip>
+              <LinkButton
+                href={`/admin/trasferte/${nextMatchRow.id}`}
+                size="sm"
+                variant="outline"
+                className="border-white/25 bg-white/12 text-white hover:bg-white/20 hover:text-white"
+                data-next-match-trip
+              >
                 <Car className="h-4 w-4" />
                 Trasferta
               </LinkButton>
             )}
             {nextMatchShortcuts.scout && (
-              <LinkButton href={`/admin/scout/${nextMatchRow.id}`} size="sm" variant="outline" data-next-match-scout>
+              <LinkButton
+                href={`/admin/scout/${nextMatchRow.id}`}
+                size="sm"
+                variant="outline"
+                className="border-white/25 bg-white/12 text-white hover:bg-white/20 hover:text-white"
+                data-next-match-scout
+              >
                 <Binoculars className="h-4 w-4" />
                 Scout
               </LinkButton>
@@ -341,23 +434,21 @@ export default async function AdminDashboardPage({
                     href={eventHref(event)}
                     className="group flex items-center gap-4 px-4 py-3 transition-colors hover:bg-surface-muted sm:px-5"
                   >
-                    <span className="w-11 shrink-0 text-center">
+                    <span
+                      className={cn(
+                        "w-12 shrink-0 rounded-xl py-1.5 text-center transition-transform group-hover:scale-[1.04]",
+                        isToday ? "bg-primary text-primary-foreground shadow-sm" : "bg-surface-muted",
+                      )}
+                    >
                       <span
                         className={cn(
-                          "block text-[11px] font-semibold uppercase tracking-[0.06em]",
-                          isToday ? "text-primary" : "text-muted-foreground",
+                          "block text-[10px] font-bold uppercase tracking-[0.08em]",
+                          isToday ? "text-primary-foreground/85" : "text-muted-foreground",
                         )}
                       >
                         {isToday ? "Oggi" : format(date, "EEE", { locale: it })}
                       </span>
-                      <span
-                        className={cn(
-                          "display-wide tabular block text-[1.375rem] leading-7",
-                          isToday ? "text-primary" : "text-foreground",
-                        )}
-                      >
-                        {format(date, "d")}
-                      </span>
+                      <span className="display-wide tabular block text-[1.375rem] leading-6">{format(date, "d")}</span>
                     </span>
                     <span
                       className={cn(

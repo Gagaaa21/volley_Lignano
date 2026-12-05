@@ -1723,3 +1723,27 @@
   background: rgba(255, 255, 255, 0.16);
   color: #fff;
 }
+
+/* La carta in evidenza della Dashboard (la prossima partita): lo stesso blu dell'intestazione, con il filo dorato in cima. */
+@utility hero-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff;
+  border-radius: 1.5rem;
+  background:
+    radial-gradient(90% 140% at 100% 0%, color-mix(in oklab, var(--color-sea-300) 38%, transparent), transparent 62%),
+    radial-gradient(120% 160% at 0% 0%, color-mix(in oklab, var(--color-sea-400) 55%, transparent), transparent 58%),
+    linear-gradient(120deg, var(--color-sea-800), var(--color-sea-700) 52%, var(--color-sea-600));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 22px 44px -26px rgba(12, 29, 54, 0.75);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--color-sand-300), #f7c548 60%, transparent);
+    z-index: 1;
+  }
+}
