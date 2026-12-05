@@ -195,21 +195,21 @@ function NextMatchInfo({ next }: { next: NextMatch }) {
   const when = new Date(next.date);
   const day = format(when, "EEEE d MMMM", { locale: it });
   return (
-    <div className="w-full max-w-md rounded-2xl bg-surface-muted px-4 py-3.5 text-left ring-1 ring-border" data-diretta-next>
+    <div className="w-full min-w-0 max-w-md rounded-2xl bg-surface-muted px-4 py-3.5 text-left ring-1 ring-border" data-diretta-next>
       <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">Prossima partita</p>
-      <p className="mt-1.5 flex flex-wrap items-center gap-2 font-display text-lg font-bold text-foreground">
+      <p className="mt-1.5 flex min-w-0 flex-wrap items-center gap-2 break-words font-display text-lg font-bold text-foreground">
         {next.category && <CategoryTag category={next.category} size="sm" long />}
-        {next.title}
+        <span className="min-w-0 break-words">{next.title}</span>
       </p>
-      <p className="mt-1.5 flex items-center gap-1.5 text-sm font-semibold text-foreground/85">
+      <p className="mt-1.5 flex min-w-0 items-center gap-1.5 text-sm font-semibold text-foreground/85">
         <CalendarClock className="h-4 w-4 shrink-0 text-muted-foreground" />
-        <span className="first-letter:uppercase">{day}</span> · ore {next.date.slice(11, 16)}
+        <span className="min-w-0 break-words first-letter:uppercase">{day} · ore {next.date.slice(11, 16)}</span>
       </p>
-      <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
+      <p className="mt-1 flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
         {next.isHome ? <Home className="h-4 w-4 shrink-0" /> : <Plane className="h-4 w-4 shrink-0" />}
         <span className="shrink-0">{next.isHome ? "In casa" : "In trasferta"}</span>
         <MapPin className="ml-1 h-4 w-4 shrink-0" />
-        <span className="truncate">{next.location}</span>
+        <span className="min-w-0 truncate">{next.location}</span>
       </p>
     </div>
   );
@@ -287,14 +287,28 @@ export function DirettaClient() {
   }
 
   if (!selected) {
+    // Il video lo facciamo solo per le partite in casa; il punteggio live c'è sempre (nel calendario).
+    const awayNext = Boolean(config.next && !config.next.isHome);
     return (
-      <div className="rise grid place-items-center gap-3 rounded-2xl border border-border bg-card px-5 py-12 text-center shadow-card" data-diretta-idle>
+      <div className="rise grid min-w-0 place-items-center gap-3 rounded-2xl border border-border bg-card px-5 py-12 text-center shadow-card" data-diretta-idle>
         {/* Il segnale pulsa: la pagina è in attesa e si accende da sola. */}
         <span className="relative grid h-14 w-14 place-items-center rounded-full bg-primary-soft text-primary animate-[pill-pulse_2.2s_ease-out_infinite]">
           <Radio className="h-7 w-7" aria-hidden />
         </span>
-        <p className="font-display text-xl font-bold text-foreground">La diretta non è ancora iniziata</p>
-        <p className="max-w-md text-sm text-muted-foreground">Tieni aperta questa pagina: quando comincia, il video compare da solo.</p>
+        {awayNext ? (
+          <>
+            <p className="font-display text-xl font-bold text-foreground">La prossima è in trasferta: niente video</p>
+            <p className="max-w-md text-sm text-muted-foreground" data-diretta-away>
+              Il video lo facciamo solo per le partite in casa. Il punteggio live, invece, c&apos;è sempre: compare nella pagina del calendario appena si
+              comincia a giocare.
+            </p>
+          </>
+        ) : (
+          <>
+            <p className="font-display text-xl font-bold text-foreground">La diretta non è ancora iniziata</p>
+            <p className="max-w-md text-sm text-muted-foreground">Tieni aperta questa pagina: quando comincia, il video compare da solo.</p>
+          </>
+        )}
         {config.next && <NextMatchInfo next={config.next} />}
       </div>
     );

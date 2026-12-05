@@ -159,7 +159,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
                 className="display-wide rise mt-2 text-[2rem] leading-[1.04] text-foreground sm:mt-3 sm:text-[3.25rem] sm:leading-[1.02]"
                 style={{ "--i": 1 } as CSSProperties}
               >
-                Allenamenti &amp; <span className="text-shine">partite</span>
+                Allenamenti &amp; <span className="text-primary">partite</span>
               </h1>
               <p className="rise mt-3 hidden max-w-md text-base leading-relaxed text-muted-foreground sm:block" style={{ "--i": 2 } as CSSProperties}>
                 Under 14 e Under 15 di Lignano Sabbiadoro: orari, luoghi, convocazioni e risultati, sempre aggiornati dallo staff.

@@ -71,6 +71,37 @@ async function expectOverlayTransparent(page: Page) {
 }
 const shots = (name: string) => (process.env.GRAFICA_SHOTS ? { path: `${process.env.GRAFICA_SHOTS}/${name}.png` } : undefined);
 
+test("da telefono stretto, con una partita dal nome e dal luogo lunghissimi, la pagina non scorre di lato", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.route("https://www.youtube-nocookie.com/**", (route) => route.fulfill({ contentType: "text/html", body: "<body>video</body>" }));
+  await page.route(/\/api\/livescore\/pubblico/, (route) => route.fulfill({ json: { live: null } }));
+  const next = {
+    date: "2026-12-12T18:00",
+    title: "vs A.S.D. Pallavolo San Michele al Tagliamento Giovanile",
+    category: "U15",
+    isHome: true,
+    location: "Palestra Comunale Scuole Medie di Lignano Sabbiadoro, Via dei Pini 12",
+  };
+  await page.route("**/api/diretta", (route) => route.fulfill({ json: { cameras: [], delaySeconds: 15, next } }));
+  await page.goto("/diretta");
+  await expect(page.locator("[data-diretta-next]")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  // In casa: si aspetta il video.
+  await expect(page.locator("[data-diretta-idle]")).toContainText("La diretta non è ancora iniziata");
+});
+
+test("se la prossima partita è in trasferta niente video: lo dice, e dice che il punteggio live c'è sempre", async ({ page }) => {
+  await page.route(/\/api\/livescore\/pubblico/, (route) => route.fulfill({ json: { live: null } }));
+  await page.route("**/api/diretta", (route) =>
+    route.fulfill({ json: { cameras: [], delaySeconds: 15, next: { date: "2026-12-12T18:00", title: "vs Degano", category: "U15", isHome: false, location: "Palazzetto di Degano" } } }),
+  );
+  await page.goto("/diretta");
+  await expect(page.locator("[data-diretta-idle]")).toContainText("niente video");
+  await expect(page.locator("[data-diretta-away]")).toContainText("solo per le partite in casa");
+  await expect(page.locator("[data-diretta-away]")).toContainText("punteggio live");
+  await expect(page.locator("iframe")).toHaveCount(0);
+});
+
 test("senza link la pagina dice che la diretta non è ancora iniziata, e non carica nessun video", async ({ page }) => {
   await mockSite(page, { cameras: [] });
   await page.goto("/diretta");

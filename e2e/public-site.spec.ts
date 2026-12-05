@@ -67,8 +67,14 @@ test.describe("Sito pubblico", () => {
       await bar.getByRole("link", { name: "Classifica" }).click();
       await page.waitForURL(/vista=classifica/);
       await expect(bar.getByRole("link", { name: "Classifica" })).toHaveAttribute("aria-current", "page");
-      // Niente scorrimento di lato.
+      // Niente scorrimento di lato, nemmeno sui telefoni più stretti.
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      await page.setViewportSize({ width: 320, height: 640 });
+      for (const address of ["/", "/?vista=classifica", "/?vista=bilancio", "/diretta"]) {
+        await page.goto(address);
+        await page.waitForLoadState("networkidle");
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), address).toBe(true);
+      }
     });
   });
 

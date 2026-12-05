@@ -1565,14 +1565,6 @@
     transform: translateX(330%) skewX(-18deg);
   }
 }
-@keyframes text-shine {
-  0% {
-    background-position: 0% 50%;
-  }
-  100% {
-    background-position: 200% 50%;
-  }
-}
 @keyframes vt-out {
   to {
     opacity: 0;
@@ -1619,19 +1611,6 @@
     transform: translateX(-130%) skewX(-18deg);
     animation: btn-shine 5.5s ease-in-out 1.4s infinite;
   }
-}
-/* Parola in evidenza con i colori del club che scorrono piano. */
-@utility text-shine {
-  background-image: linear-gradient(100deg, var(--color-sea-600), var(--color-sea-400), var(--color-sand-500), var(--color-sea-600));
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  animation: text-shine 9s linear infinite;
-}
-:root[data-color-scheme="dark"] .text-shine {
-  background-image: linear-gradient(100deg, var(--color-sea-300), var(--color-sea-200), var(--color-sand-300), var(--color-sea-300));
 }
 /* Due macchie di colore che si spostano piano dietro l'hero. */
 @utility hero-blob {
@@ -1684,7 +1663,6 @@
   .rise,
   .reveal,
   .btn-shine::after,
-  .text-shine,
   .hero-blob,
   .crest-float {
     animation: none !important;
