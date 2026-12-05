@@ -19,13 +19,16 @@ function ResultBlock({ match }: { match: Match }) {
   if (match.resultSetsWon !== null && match.resultSetsLost !== null && !match.isTournament) {
     const won = match.resultSetsWon > match.resultSetsLost;
     return (
-      <div className="flex shrink-0 flex-col items-end">
-        <span className={cn("display-wide tabular text-[1.5rem] leading-none", won ? "text-success" : "text-foreground/70")}>
+      <div
+        className={cn(
+          "flex shrink-0 flex-col items-center rounded-xl px-3 py-1.5",
+          won ? "bg-success text-white" : "bg-destructive/10 text-destructive ring-1 ring-destructive/20",
+        )}
+      >
+        <span className="display-wide tabular text-[1.5rem] leading-none">
           {match.resultSetsWon}–{match.resultSetsLost}
         </span>
-        <span className={cn("mt-1 text-[11px] font-bold uppercase tracking-[0.06em]", won ? "text-success" : "text-destructive")}>
-          {won ? "Vinta" : "Persa"}
-        </span>
+        <span className="mt-1 text-[10px] font-extrabold uppercase tracking-[0.1em] opacity-90">{won ? "Vinta" : "Persa"}</span>
       </div>
     );
   }
@@ -54,12 +57,12 @@ function MatchRow({ match, isPast, absentCount = 0 }: { match: Match; isPast: bo
       href={`/admin/partite/${match.id}`}
       className="group flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-surface-muted sm:px-5"
     >
-      <span className="w-11 shrink-0 text-center">
-        <span className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+      <span className="w-12 shrink-0 rounded-xl bg-surface-muted py-1.5 text-center transition-transform group-hover:scale-[1.04]">
+        <span className="block text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
           {format(date, "EEE", { locale: it })}
         </span>
-        <span className="display-wide tabular block text-[1.375rem] leading-7 text-foreground">{format(date, "d")}</span>
-        <span className="block text-[10px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+        <span className="display-wide tabular block text-[1.375rem] leading-6 text-foreground">{format(date, "d")}</span>
+        <span className="block text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
           {format(date, "MMM", { locale: it })}
         </span>
       </span>

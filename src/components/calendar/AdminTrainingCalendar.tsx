@@ -142,18 +142,22 @@ export function AdminTrainingCalendar({
                   key={dateStr}
                   className={cn("flex gap-3 border-b border-border px-3 py-2.5 last:border-b-0", today && "bg-primary-soft/60")}
                 >
-                  <div className={cn("w-11 shrink-0 pt-2 text-center", past && "opacity-55")}>
+                  <div
+                    className={cn(
+                      "my-0.5 w-12 shrink-0 self-start rounded-xl py-1.5 text-center",
+                      today ? "bg-primary text-primary-foreground shadow-sm" : "bg-surface-muted",
+                      past && "opacity-55",
+                    )}
+                  >
                     <p
                       className={cn(
-                        "text-[11px] font-semibold uppercase tracking-[0.06em]",
-                        today ? "text-primary" : "text-muted-foreground",
+                        "text-[10px] font-bold uppercase tracking-[0.08em]",
+                        today ? "text-primary-foreground/85" : "text-muted-foreground",
                       )}
                     >
                       {today ? "Oggi" : format(date, "EEE", { locale: it })}
                     </p>
-                    <p className={cn("display-wide tabular text-[1.375rem] leading-7", today ? "text-primary" : "text-foreground")}>
-                      {format(date, "d")}
-                    </p>
+                    <p className="display-wide tabular text-[1.375rem] leading-6">{format(date, "d")}</p>
                   </div>
                   <div className="min-w-0 flex-1 divide-y divide-border/70">
                     {events.map((event) => {
