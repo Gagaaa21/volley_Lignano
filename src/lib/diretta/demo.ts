@@ -76,6 +76,13 @@ const LINEUPS: PublicLineup[] = [
     libero: player("1", "Riva"),
   },
 ];
+/** L'avversaria in prova: solo numeri di maglia, come nella partita vera (i suoi nomi non si mettono). */
+const num = (number: string): PublicPlayer => ({ number });
+const AWAY_LINEUPS: PublicLineup[] = [
+  { set: 1, positions: [num("5"), num("11"), num("2"), num("8"), num("14"), num("6")], libero: num("3") },
+  { set: 2, positions: [num("6"), num("5"), num("9"), num("2"), num("8"), num("14")], libero: num("3") },
+  { set: 3, positions: [num("11"), num("2"), num("8"), num("14"), num("6"), num("5")], libero: num("3") },
+];
 const SUBS: Record<"sub" | "double-sub", { in: PublicPlayer; out: PublicPlayer }[]> = {
   sub: [{ in: player("10", "Costa"), out: player("12", "Bianchi") }],
   "double-sub": [
@@ -149,6 +156,7 @@ export function demoScript(): (PublicLiveScore | null)[] {
     timeouts: { home: 0, away: 0 },
     finished: false,
     lineup: LINEUPS[0],
+    awayLineup: AWAY_LINEUPS[0],
     notStarted: true,
   };
   for (const pregame of ["cover", "warmup", "officialWarmup"] as const) {
@@ -206,6 +214,7 @@ export function demoScript(): (PublicLiveScore | null)[] {
         ...(run && run.points >= RUN_MIN ? { run: { ...run } } : {}),
         ...(subs.length > 0 ? { subs: subs.map((sub) => ({ ...sub })) } : {}),
         lineup: LINEUPS[index],
+        awayLineup: AWAY_LINEUPS[index],
       };
       frames.push(current);
       if (stepIndex === 0) for (let i = 0; i < hold; i++) frames.push(current);

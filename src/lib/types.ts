@@ -814,6 +814,11 @@ export interface PublicLiveScore {
   subs?: PublicSubstitution[];
   /** La nostra formazione del set in corso, quando lo Scout la conosce. */
   lineup?: PublicLineup;
+  /**
+   * La formazione dell'avversaria del set in corso, solo se lo Scout ha i suoi numeri di maglia: SOLO numeri, mai nomi (i nomi
+   * dell'avversaria non si mettono). Per la presentazione delle formazioni della diretta video.
+   */
+  awayLineup?: PublicLineup;
   /** Data, palazzetto, casa/trasferta (presentazione della partita). Solo dallo Scout. */
   info?: PublicMatchInfo;
   /** Punteggio live acceso ma ancora nessun punto: 0–0. Solo la grafica della diretta video lo riceve (con `?prima=1`), per

@@ -150,7 +150,7 @@ export function diffLive(prev: PublicLiveScore | null, next: PublicLiveScore | n
 export type FullCard =
   | { kind: "cover"; startedAt: number; until: number }
   | { kind: "intro"; startedAt: number; until: number }
-  | { kind: "lineup"; lineup: PublicLineup; startedAt: number; until: number }
+  | { kind: "lineup"; lineup: PublicLineup; awayLineup?: PublicLineup; startedAt: number; until: number }
   | { kind: "set"; n: number; home: number; away: number; recap?: PublicSetRecap; startedAt: number; until: number }
   | {
       kind: "final";
@@ -235,6 +235,9 @@ function stale(card: FullCard, live: PublicLiveScore | null): boolean {
   return false;
 }
 
+/** La formazione dell'avversaria, quando c'è: sta nella grafica accanto alla nostra (solo numeri). */
+const withAway = (live: PublicLiveScore | null): { awayLineup?: PublicLineup } => (live?.awayLineup ? { awayLineup: live.awayLineup } : {});
+
 /** Fa avanzare le code: chiude le grafiche scadute e manda in onda le prossime. */
 function advance(feed: Feed, now: number): Feed {
   let { full, fullQueue, timeout, sub, subQueue, moment } = feed;
@@ -243,7 +246,7 @@ function advance(feed: Feed, now: number): Feed {
     const [next, ...rest] = fullQueue;
     fullQueue = rest;
     // Una formazione in coda va in onda con le correzioni fatte nel frattempo.
-    if (!stale(next, feed.live)) full = onAir(next.kind === "lineup" && feed.live?.lineup ? { ...next, lineup: feed.live.lineup } : next, now);
+    if (!stale(next, feed.live)) full = onAir(next.kind === "lineup" && feed.live?.lineup ? { ...next, lineup: feed.live.lineup, ...withAway(feed.live) } : next, now);
   }
   if (timeout && now >= timeout.until) timeout = null;
   if (moment && now >= moment.until) moment = null;
@@ -293,7 +296,7 @@ export function feedReducer(feed: Feed, action: FeedAction): Feed {
   }
 
   // La formazione in onda segue le correzioni fatte nel frattempo (stesso set, ancora a 0–0).
-  if (full?.kind === "lineup" && live.lineup?.set === full.lineup.set && atZero(live)) full = { ...full, lineup: live.lineup };
+  if (full?.kind === "lineup" && live.lineup?.set === full.lineup.set && atZero(live)) full = { ...full, lineup: live.lineup, awayLineup: live.awayLineup };
   // Una grafica in onda che non serve più (la presentazione o la formazione quando si comincia a giocare) esce subito, con la
   // sua transizione: non copre il primo scambio.
   if (full && full.kind !== "final" && stale(full, live) && full.until > now + FULL_EXIT_MS) full = { ...full, until: now + FULL_EXIT_MS };
@@ -329,7 +332,7 @@ export function feedReducer(feed: Feed, action: FeedAction): Feed {
       const recap = live.recap && live.recap.n === change.setEnded.n ? live.recap : undefined;
       queued.push({ kind: "set", ...change.setEnded, ...(recap ? { recap } : {}), startedAt: 0, until: 0 });
     }
-    if (change.lineup) queued.push({ kind: "lineup", lineup: change.lineup, startedAt: 0, until: 0 });
+    if (change.lineup) queued.push({ kind: "lineup", lineup: change.lineup, ...withAway(live), startedAt: 0, until: 0 });
     for (const card of queued) fullQueue = enqueue(fullQueue, card);
 
     // In basso a sinistra: il time-out subito (il conto alla rovescia non aspetta), i cambi in coda tra loro.

@@ -6,11 +6,11 @@ import { CalendarDays, MapPin, PartyPopper, Trophy, Volleyball } from "lucide-re
 import crest from "@/assets/lignano-crest.png";
 import { cn } from "@/lib/cn";
 import { FULL_EXIT_MS, type FullCard, type Side } from "@/lib/diretta/overlayEvents";
-import { teamShortName } from "@/lib/liveScore";
+import { readableTextColor, teamShortName } from "@/lib/liveScore";
 import type { PublicLineup, PublicLiveScore, PublicPlayer, PublicSetRecapTeam } from "@/lib/types";
 import { Confetti } from "./Effects";
 import { AZURE, cutRight, DEEP, DROP, EDGE, GLASS, GLASS_DARK, GOLD, INK, ORANGE, OUT_RED, SUN, SUNSET, tag } from "./theme";
-import { TeamMark, tone } from "./TeamMark";
+import { accent, TeamMark, tone } from "./TeamMark";
 
 /**
  * Le grafiche a schermo intero della diretta video, come nelle pause delle partite di Serie A: la copertina prima del
@@ -124,6 +124,12 @@ function Frame({ card, now, live, children, party = false, word }: { card: FullC
         <div className="absolute inset-x-0 top-0 h-[0.45rem]" style={{ background: GOLD }} />
         {party && <Confetti seed={(card.startedAt % 97) + 1} />}
         <div className="relative flex h-full flex-col items-center justify-center px-[6rem] pb-[5rem] text-white">{children}</div>
+        {/* Un filo d'oro sopra la fascia in basso: stacca il contenuto dal club e «Diretta». */}
+        <div
+          className="absolute inset-x-0 bottom-[6.7rem] h-[0.14rem]"
+          style={{ background: "linear-gradient(90deg, rgba(255,210,63,0) 0%, rgba(255,210,63,0.6) 18%, rgba(255,210,63,0.16) 70%, rgba(255,210,63,0) 100%)", animation: "grafica-wipe-in 800ms ease-out 600ms both" }}
+          aria-hidden
+        />
         <Footer live={live} />
       </div>
       {(entering || leaving) && <Stinger phase={leaving ? "out" : "in"} />}
@@ -255,34 +261,44 @@ function Intro({ live, title = "Oggi in campo!" }: { live: PublicLiveScore; titl
   );
 }
 
-/** Una maglia con il numero (e il nome sotto, se c'è): il disegno della formazione. */
+/** Una maglia con il numero (e il nome sotto, se c'è): il disegno della formazione. `fill` è il colore della maglia (la nostra è blu). */
 function Jersey({
   player,
   libero = false,
   serving = false,
   position,
   delay = 0,
+  fill = "#1d43b0",
+  ink = "#ffffff",
+  compact = false,
 }: {
   player: PublicPlayer | null;
   libero?: boolean;
   serving?: boolean;
   position?: number;
   delay?: number;
+  fill?: string;
+  ink?: string;
+  compact?: boolean;
 }) {
   return (
     <div
-      className="flex w-[13rem] flex-col items-center gap-[0.5rem]"
+      className={cn("flex flex-col items-center gap-[0.5rem]", compact ? "w-[12rem]" : "w-[13rem]")}
       style={{ animation: `grafica-bounce-in 560ms cubic-bezier(.2,.8,.2,1) ${delay}ms both` }}
       data-grafica-lineup-spot={libero ? "libero" : position}
     >
-      <div className="relative h-[8.4rem] w-[8.4rem]">
+      <div className={cn("relative", compact ? "h-[7.6rem] w-[7.6rem]" : "h-[8.4rem] w-[8.4rem]")}>
         <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full drop-shadow-[0_0.5rem_0.9rem_rgba(2,6,24,0.5)]" aria-hidden>
-          <path d="M31 6 L43 2 Q50 11 57 2 L69 6 L94 21 L84 41 L73 35 L73 97 L27 97 L27 35 L16 41 L6 21 Z" fill={libero ? SUN : "#1d43b0"} stroke="#ffffff" strokeWidth="2.5" />
+          <path d="M31 6 L43 2 Q50 11 57 2 L69 6 L94 21 L84 41 L73 35 L73 97 L27 97 L27 35 L16 41 L6 21 Z" fill={libero ? SUN : fill} stroke="#ffffff" strokeWidth="2.5" />
           <path d="M27 88 L73 88" stroke={libero ? ORANGE : SUN} strokeWidth="5" />
           {/* La luce sulla spalla sinistra. */}
           <path d="M31 6 L43 2 Q50 11 57 2 L50 30 L27 35 L16 41 L6 21 Z" fill="#ffffff" opacity="0.12" />
         </svg>
-        <span className="grafica-type absolute inset-0 grid place-items-center pb-[0.4rem] text-[3.4rem] tabular-nums" style={{ color: libero ? INK : "#ffffff" }} data-grafica-lineup-number>
+        <span
+          className={cn("grafica-type absolute inset-0 grid place-items-center pb-[0.4rem] tabular-nums", compact ? "text-[3.1rem]" : "text-[3.4rem]")}
+          style={{ color: libero ? INK : ink }}
+          data-grafica-lineup-number
+        >
           {player?.number ?? "–"}
         </span>
         {serving && (
@@ -293,62 +309,167 @@ function Jersey({
           />
         )}
       </div>
-      {player?.name && (
-        <span className="grafica-type max-w-full truncate px-[1rem] py-[0.25rem] text-[1.35rem] tracking-[0.04em] text-white" style={{ background: GLASS_DARK, clipPath: tag("0.4rem") }} data-grafica-lineup-name>
-          {player.name}
-        </span>
-      )}
+      {/* Con le due formazioni affiancate lo spazio del nome c'è sempre (anche per l'avversaria, che non ha nomi): i campi restano alti uguali. */}
+      <span className={cn("flex max-w-full justify-center", compact && "min-h-[2.2rem]")}>
+        {player?.name && (
+          <span className="grafica-type max-w-full truncate px-[1rem] py-[0.25rem] text-[1.35rem] tracking-[0.04em] text-white" style={{ background: GLASS_DARK, clipPath: tag("0.4rem") }} data-grafica-lineup-name>
+            {player.name}
+          </span>
+        )}
+      </span>
     </div>
   );
 }
 
-/** Le posizioni come si vedono dalla nostra metà campo: davanti 4-3-2, dietro 5-6-1. */
+/** Le posizioni come si vedono dalla metà campo di ognuna: davanti 4-3-2, dietro 5-6-1. */
 const ROWS = [
   [4, 3, 2],
   [5, 6, 1],
 ] as const;
 
 /**
- * La nostra formazione: il campo, e accanto, in colonna, la squadra e la libero. Il pallone sulla posizione 1 solo se batte
- * Lignano: prima del via non si sa ancora, e a un set nuovo può battere l'avversaria.
+ * Il campo di una squadra come in palestra, un po' inclinato: arancio con le righe bianche, la rete in alto e le sei maglie.
+ * Il pallone sulla posizione 1 solo se batte quella squadra: prima del via non si sa ancora, e a un set nuovo può battere l'altra.
  */
-function Lineup({ live, lineup }: { live: PublicLiveScore; lineup: PublicLineup }) {
-  const weServe = live.serving === "home";
+function LineupCourt({
+  lineup,
+  serving,
+  fill,
+  ink,
+  compact,
+  delay = 0,
+}: {
+  lineup: PublicLineup;
+  serving: boolean;
+  fill?: string;
+  ink?: string;
+  compact: boolean;
+  delay?: number;
+}) {
+  return (
+    <div style={{ filter: DROP, transform: "perspective(80rem) rotateX(12deg)", transformOrigin: "50% 100%", animation: `grafica-rise 600ms ease-out ${450 + delay}ms both` }}>
+      <div className={cn("relative p-[1rem]", compact ? "w-[46rem]" : "w-[52rem]")} style={{ background: GLASS, boxShadow: EDGE }}>
+        <div
+          className="relative overflow-hidden border-[0.3rem] border-white px-[1.4rem] pb-[1.8rem] pt-[3.2rem]"
+          style={{
+            background:
+              "repeating-linear-gradient(90deg, rgba(255,255,255,0.05) 0 0.12rem, rgba(255,255,255,0) 0.12rem 3.4rem), linear-gradient(180deg, #ff9d47 0%, #f2741f 100%)",
+          }}
+        >
+          {/* La rete: le maglie e la fascia bianca in cima. */}
+          <span
+            className="grafica-type absolute inset-x-0 top-0 grid h-[1.9rem] place-items-center text-[1rem] tracking-[0.35em] text-white"
+            style={{
+              background:
+                "linear-gradient(180deg, #ffffff 0 0.3rem, rgba(0,0,0,0) 0.3rem), repeating-linear-gradient(90deg, rgba(255,255,255,0.4) 0 0.08rem, rgba(0,0,0,0) 0.08rem 0.55rem), #0b1b4d",
+            }}
+          >
+            Rete
+          </span>
+          <span className="absolute inset-x-0 top-[44%] h-[0.25rem] bg-white" aria-hidden />
+          {/* La luce dei riflettori sul parquet: più chiara davanti alla rete, scura ai bordi. */}
+          <span
+            className="pointer-events-none absolute inset-0"
+            style={{ background: "radial-gradient(ellipse at 50% 18%, rgba(255,255,255,0.26) 0%, rgba(255,255,255,0) 58%), radial-gradient(ellipse at 50% 55%, rgba(0,0,0,0) 60%, rgba(120,40,0,0.28) 100%)" }}
+            aria-hidden
+          />
+          {ROWS.map((row, i) => (
+            <div key={i} className={cn("relative flex justify-between", i === 0 ? "mb-[2.4rem]" : "")}>
+              {row.map((position, j) => (
+                <Jersey
+                  key={position}
+                  player={lineup.positions[position - 1] ?? null}
+                  serving={serving && position === 1}
+                  position={position}
+                  delay={650 + delay + (i * 3 + j) * 90}
+                  fill={fill}
+                  ink={ink}
+                  compact={compact}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** La testata di una squadra sopra il suo campo: stemma o logo, nome, e la striscia del suo colore. */
+function LineupHeader({ live, side, children, delay = 0 }: { live: PublicLiveScore; side: Side; children?: ReactNode; delay?: number }) {
+  const team = side === "home" ? live.home : live.away;
+  return (
+    <div className="relative mb-[1.6rem] flex items-center justify-between gap-[1.4rem]" style={{ animation: `grafica-wipe-in 600ms cubic-bezier(.2,.8,.2,1) ${500 + delay}ms both` }} data-grafica-lineup-team={side}>
+      <span className="flex min-w-0 items-center gap-[1.1rem]">
+        <TeamMark team={team} side={side} className="h-[4.6rem] w-[4.6rem] rounded-[0.8rem] shadow-[0_0.5rem_1.2rem_rgba(2,6,24,0.5)]" />
+        <span className="min-w-0">
+          <span className="grafica-type block truncate text-[2.6rem] leading-none tracking-[0.03em]">{team.name}</span>
+          <span className="mt-[0.5rem] block h-[0.38rem] w-[7rem]" style={{ background: tone(side, team.color), clipPath: tag("0.3rem") }} />
+        </span>
+      </span>
+      {children}
+    </div>
+  );
+}
+
+/** La libero, in una targhetta accanto al nome della squadra (due formazioni insieme) o in una colonna accanto al campo. */
+function LiberoTag({ player, delay = 0 }: { player: PublicPlayer; delay?: number }) {
+  return (
+    <span
+      className="flex shrink-0 items-center gap-[0.9rem] py-[0.5rem] pl-[1.6rem] pr-[1.2rem]"
+      style={{ background: GLASS_DARK, boxShadow: EDGE, clipPath: tag("0.6rem"), animation: `grafica-rise 600ms ease-out ${900 + delay}ms both` }}
+      data-grafica-lineup-spot="libero"
+    >
+      <span className="grafica-type px-[1rem] py-[0.3rem] text-[1.3rem] tracking-[0.16em]" style={{ background: GOLD, color: INK, clipPath: tag("0.4rem") }}>
+        Libero
+      </span>
+      <span className="grafica-type text-[3rem] leading-none tabular-nums" style={{ color: SUN }} data-grafica-lineup-number>
+        {player.number ?? "–"}
+      </span>
+      {player.name && (
+        <span className="grafica-type max-w-[11rem] truncate text-[1.4rem] tracking-[0.04em] text-white" data-grafica-lineup-name>
+          {player.name}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/**
+ * La formazione. Da sola (l'avversaria non ha i numeri nello Scout): il campo, e accanto, in colonna, la squadra e la libero.
+ * Con i numeri dell'avversaria (solo numeri, mai nomi): i due campi affiancati, ognuno con la sua testata e la sua libero.
+ */
+function Lineup({ live, lineup, awayLineup }: { live: PublicLiveScore; lineup: PublicLineup; awayLineup?: PublicLineup }) {
+  if (awayLineup) {
+    const awayColor = accent(live.away.color);
+    // I nomi dell'avversaria non si mettono mai: anche se per un errore ne arrivasse uno, qui si toglie.
+    const numbersOnly = (player: PublicPlayer | null): PublicPlayer | null => (player ? { number: player.number } : null);
+    awayLineup = { set: awayLineup.set, positions: awayLineup.positions.map(numbersOnly), libero: numbersOnly(awayLineup.libero) };
+    return (
+      <>
+        <Heading eyebrow={competition(live)} title={`Formazioni · ${lineup.set}° set`} />
+        <div className="flex items-start gap-[4rem]" data-grafica-lineup={lineup.set} data-grafica-lineup-both>
+          <div className="w-[46rem]">
+            <LineupHeader live={live} side="home">
+              {lineup.libero && <LiberoTag player={lineup.libero} />}
+            </LineupHeader>
+            <LineupCourt lineup={lineup} serving={live.serving === "home"} compact />
+          </div>
+          <div className="w-[46rem]" data-grafica-lineup-away>
+            <LineupHeader live={live} side="away" delay={150}>
+              {awayLineup.libero && <LiberoTag player={awayLineup.libero} delay={150} />}
+            </LineupHeader>
+            <LineupCourt lineup={awayLineup} serving={live.serving === "away"} fill={awayColor} ink={readableTextColor(awayColor)} compact delay={150} />
+          </div>
+        </div>
+      </>
+    );
+  }
   return (
     <>
       <Heading eyebrow={competition(live)} title={`Formazione · ${lineup.set}° set`} />
       <div className="flex items-center gap-[4rem]" data-grafica-lineup={lineup.set}>
-        {/* Il campo come in palestra, un po' inclinato: arancio con le righe bianche, la rete in alto. */}
-        <div style={{ filter: DROP, transform: "perspective(80rem) rotateX(12deg)", transformOrigin: "50% 100%", animation: "grafica-rise 600ms ease-out 450ms both" }}>
-          <div className="relative w-[52rem] p-[1rem]" style={{ background: GLASS, boxShadow: EDGE }}>
-            <div
-              className="relative overflow-hidden border-[0.3rem] border-white px-[1.6rem] pb-[1.8rem] pt-[3.2rem]"
-              style={{
-                background:
-                  "repeating-linear-gradient(90deg, rgba(255,255,255,0.05) 0 0.12rem, rgba(255,255,255,0) 0.12rem 3.4rem), linear-gradient(180deg, #ff9d47 0%, #f2741f 100%)",
-              }}
-            >
-              {/* La rete: le maglie e la fascia bianca in cima. */}
-              <span
-                className="grafica-type absolute inset-x-0 top-0 grid h-[1.9rem] place-items-center text-[1rem] tracking-[0.35em] text-white"
-                style={{
-                  background:
-                    "linear-gradient(180deg, #ffffff 0 0.3rem, rgba(0,0,0,0) 0.3rem), repeating-linear-gradient(90deg, rgba(255,255,255,0.4) 0 0.08rem, rgba(0,0,0,0) 0.08rem 0.55rem), #0b1b4d",
-                }}
-              >
-                Rete
-              </span>
-              <span className="absolute inset-x-0 top-[44%] h-[0.25rem] bg-white" aria-hidden />
-              {ROWS.map((row, i) => (
-                <div key={i} className={cn("relative flex justify-between", i === 0 ? "mb-[2.4rem]" : "")}>
-                  {row.map((position, j) => (
-                    <Jersey key={position} player={lineup.positions[position - 1] ?? null} serving={weServe && position === 1} position={position} delay={650 + (i * 3 + j) * 90} />
-                  ))}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+        <LineupCourt lineup={lineup} serving={live.serving === "home"} compact={false} />
         <div className="flex flex-col items-center gap-[2.6rem]">
           <span className="flex items-center gap-[1rem]" style={{ animation: "grafica-rise 500ms ease-out 700ms both" }} data-grafica-lineup-team>
             <TeamMark team={live.home} side="home" className="h-[4.4rem] w-[4.4rem] rounded-[0.8rem] shadow-[0_0.5rem_1.2rem_rgba(2,6,24,0.5)]" />
@@ -513,7 +634,7 @@ export function FullScreen({ card, live, now }: { card: FullCard; live: PublicLi
   if (card.kind === "lineup") {
     return (
       <Frame card={card} now={now} live={live}>
-        <Lineup live={live} lineup={card.lineup} />
+        <Lineup live={live} lineup={card.lineup} awayLineup={card.awayLineup} />
       </Frame>
     );
   }

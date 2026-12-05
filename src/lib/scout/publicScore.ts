@@ -102,6 +102,19 @@ function currentLineup(view: ScoutView, events: MatchScout["events"], roster: Sc
   return publicLineup(set.n, view.court.us, roster, names);
 }
 
+/**
+ * La formazione dell'avversaria, solo se lo Scout ha i suoi numeri di maglia (la squadra avversaria è seguita in campo). Sempre
+ * e solo numeri: i nomi dell'avversaria non si mettono mai, neanche con i nomi accesi per noi. Dal 2° set, solo dopo che per
+ * questo set lo staff ha scritto la loro formazione (quella del set prima potrebbe non essere più valida).
+ */
+function currentAwayLineup(view: ScoutView, events: MatchScout["events"], roster: ScoutPlayer[]): PublicLineup | null {
+  const set = view.current;
+  if (!set) return null;
+  if (set.rallies.length > 0) return set.lineups.opp ? publicLineup(set.n, set.lineups.opp, roster, false) : null;
+  if (!view.court.opp || (set.n > 1 && !lineupWrittenThisSet(events, "opp"))) return null;
+  return publicLineup(set.n, view.court.opp, roster, false);
+}
+
 const publicCounts = (counts: SetRecapCounts): PublicSetRecapTeam => ({ ...counts });
 
 /** I numeri di tutta la partita: la somma dei set giocati, con la serie più lunga. */
@@ -179,6 +192,7 @@ export function toPublicScoutScore(
   const names = scout.settings.publicNames === true;
   const info = matchInfo(match);
   const lineup = currentLineup(view, scout.events, roster, names);
+  const awayLineup = currentAwayLineup(view, scout.events, scout.roster?.opp ?? []);
   if (view.rallies.length === 0) {
     // Una partita chiusa a mano senza nemmeno un punto non ha niente da far vedere.
     if (scout.finished) return null;
@@ -193,6 +207,7 @@ export function toPublicScoutScore(
       finished: false,
       ...(subs.length > 0 ? { subs } : {}),
       ...(lineup ? { lineup } : {}),
+      ...(awayLineup ? { awayLineup } : {}),
       ...(info ? { info } : {}),
       notStarted: true,
       ...(scout.settings.warmupAt ? { warmupAt: new Date(scout.settings.warmupAt).toISOString() } : {}),
@@ -239,6 +254,7 @@ export function toPublicScoutScore(
     ...(run ? { run } : {}),
     ...(subs.length > 0 ? { subs } : {}),
     ...(!finished && lineup ? { lineup } : {}),
+    ...(!finished && awayLineup ? { awayLineup } : {}),
     ...(info ? { info } : {}),
     updatedAt: scout.updatedAt,
   };

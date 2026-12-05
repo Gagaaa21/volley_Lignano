@@ -261,7 +261,7 @@ test.describe("punteggio live dallo scout: la grafica della diretta video", () =
    */
   test("mai le statistiche di una singola atleta, neanche con i nomi accesi: solo totali di squadra", () => {
     const TOP_LEVEL = [
-      "away", "category", "finished", "home", "info", "lineup", "matchStats", "notStarted", "point", "pregame", "recap",
+      "away", "awayLineup", "category", "finished", "home", "info", "lineup", "matchStats", "notStarted", "point", "pregame", "recap",
       "run", "serving", "setRules", "setStats", "sets", "subs", "team", "timeouts", "updatedAt", "warmupAt",
     ];
     const TEAM_COUNTS = ["ace", "attack", "block", "gifts", "run", "timeouts"];
@@ -600,5 +600,59 @@ test.describe("punteggio live: set point e match point", () => {
     const done = closedSet(closedSet(on({ format: "bo3" }), 25, 20, 0, "end1"), 25, 20, 100, "end2");
     expect(live(done)?.finished).toBe(true);
     expect(live(done)).not.toHaveProperty("point");
+  });
+});
+
+test.describe("formazione dell'avversaria nella diretta (solo numeri)", () => {
+  const ROSTER_US = [
+    { id: "p7", name: "Anna Rossi", number: "7", libero: false },
+    { id: "p12", name: "Bea Bianchi", number: "12", libero: false },
+    { id: "p3", name: "Carla Verdi", number: "3", libero: false },
+    { id: "p9", name: "Dora Neri", number: "9", libero: false },
+    { id: "p15", name: "Eva Galli", number: "15", libero: false },
+    { id: "p4", name: "Fede Conti", number: "4", libero: false },
+    { id: "p1", name: "Gaia Riva", number: "1", libero: true },
+  ];
+  const DATED = { ...MATCH, isHome: true, location: "Palazzetto di Lignano", matchDate: "2026-10-17T18:00", isFriendly: false };
+  const OPP_NUMBERS = ["5", "11", "2", "8", "14", "6", "3"];
+
+  function prepared(names: boolean, opponent: boolean): ScoutData {
+    let data = newScoutData({ us: [], opp: [] }, { publicLive: true, publicNames: names });
+    for (const player of ROSTER_US) data = addPlayer(data, "us", player);
+    data = setLineup(data, "us", { positions: ["p7", "p12", "p3", "p9", "p15", "p4"], libero: "p1", hosts: ["p3", "p4"] }, T0, "l1");
+    if (opponent) {
+      for (const number of OPP_NUMBERS) data = addPlayer(data, "opp", opponentPlayer(number));
+      data = setLineup(data, "opp", { positions: ["opp-5", "opp-11", "opp-2", "opp-8", "opp-14", "opp-6"], libero: "opp-3", hosts: [null, null] }, T0 + 1, "l2");
+    }
+    return data;
+  }
+  const at = (data: ScoutData) => toPublicScoutScore({ ...data, updatedAt: "2026-10-17T09:30:00.000Z" }, DATED);
+
+  test("se lo Scout ha i numeri dell'avversaria, la formazione esce con i soli numeri, anche con i nomi accesi per noi", () => {
+    const result = at(prepared(true, true));
+    expect(result?.awayLineup).toEqual({
+      set: 1,
+      positions: [{ number: "5" }, { number: "11" }, { number: "2" }, { number: "8" }, { number: "14" }, { number: "6" }],
+      libero: { number: "3" },
+    });
+    // Nostri nomi sì (acceso), loro mai: né il «n. 5» del referto né un id.
+    expect(result?.lineup?.positions[0]).toEqual({ number: "7", name: "Anna Rossi" });
+    expect(JSON.stringify(result?.awayLineup)).not.toMatch(/name|n\. |opp-/);
+  });
+
+  test("senza i loro numeri, o senza la loro formazione, non esce niente per l'avversaria", () => {
+    expect(at(prepared(false, false))).not.toHaveProperty("awayLineup");
+    // Numeri in rosa ma nessuna formazione scritta: la loro formazione non si inventa.
+    let data = newScoutData({ us: [], opp: [] }, { publicLive: true });
+    for (const player of ROSTER_US) data = addPlayer(data, "us", player);
+    data = setLineup(data, "us", { positions: ["p7", "p12", "p3", "p9", "p15", "p4"], libero: "p1", hosts: ["p3", "p4"] }, T0, "l1");
+    for (const number of OPP_NUMBERS) data = addPlayer(data, "opp", opponentPlayer(number));
+    expect(at(data)).not.toHaveProperty("awayLineup");
+  });
+
+  test("la copia pubblica toglie un nome arrivato per sbaglio nella formazione avversaria", () => {
+    const result = at(prepared(false, true))!;
+    const tampered = { ...result, awayLineup: { ...result.awayLineup!, positions: result.awayLineup!.positions.map((p) => (p ? { ...p, name: "Zoe Rossi" } : null)) } };
+    expect(JSON.stringify(publicLiveScoreSchema.parse(tampered))).not.toMatch(/Zoe/);
   });
 });

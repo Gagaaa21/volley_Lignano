@@ -98,12 +98,12 @@ export function courtSpots(court: ScoutCourt, roster: ScoutPlayer[], eligible: S
   );
 }
 
-/** Dall'inizio del set in corso qualcuno ha già scritto una formazione (o fatto un cambio)? */
-export function lineupWrittenThisSet(events: ScoutData["events"]): boolean {
+/** Dall'inizio del set in corso qualcuno ha già scritto una formazione (o fatto un cambio)? Con `side`, solo per quella squadra. */
+export function lineupWrittenThisSet(events: ScoutData["events"], side?: "us" | "opp"): boolean {
   for (let i = events.length - 1; i >= 0; i--) {
-    const type = events[i].type;
-    if (type === "setEnd") return false;
-    if (type === "lineup" || type === "sub" || type === "rotate") return true;
+    const event = events[i];
+    if (event.type === "setEnd") return false;
+    if ((event.type === "lineup" || event.type === "sub" || event.type === "rotate") && (!side || event.side === side)) return true;
   }
   return false;
 }

@@ -33,6 +33,7 @@ type Live = {
   setRules?: { target: number; deciding: boolean };
   subs?: { id: string; in: Player; out: Player; score: { home: number; away: number } }[];
   lineup?: { set: number; positions: (Player | null)[]; libero: Player | null };
+  awayLineup?: { set: number; positions: (Player | null)[]; libero: Player | null };
   info?: { date: string; venue: string | null; home: boolean; friendly: boolean };
   updatedAt: string;
 };
@@ -177,6 +178,7 @@ test("prima del via: presentazione a schermo intero, poi la formazione; al primo
   // Prima del via la barra non c'è (arriva da 1 minuto prima o dal primo punto).
   await expect(page.locator("[data-grafica-bug]")).toHaveCount(0);
   await pass(page, 1_500);
+  await page.waitForTimeout(2_500);
   await checkerboard(page);
   await page.screenshot(shots("presentazione"));
 
@@ -208,6 +210,42 @@ test("prima del via: presentazione a schermo intero, poi la formazione; al primo
   await expect(page.locator('[data-grafica-flash="away"]')).toHaveCount(0);
   await expect(page.locator('[data-grafica-serving="home"]')).toBeVisible();
   await expect(page.locator("[data-grafica-card]")).toHaveCount(0);
+});
+
+test("formazioni di tutte e due le squadre se lo Scout ha i numeri dell'avversaria: i loro solo numeri, mai nomi", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.clock.install();
+  const away = {
+    set: 1,
+    positions: ["5", "11", "2", "8", "14", "6"].map((number) => ({ number, name: "Non deve vedersi" })),
+    libero: { number: "3", name: "Non deve vedersi" },
+  };
+  const source = await feed(page, live({ ...PRE, pregame: "protocol", lineup: LINEUP(1, true), awayLineup: away, info: INFO }));
+  await page.goto("/diretta/grafica");
+  await expect(page.locator('[data-grafica-full="intro"]')).toBeVisible();
+  await pass(page, 12_500);
+  const lineup = page.locator('[data-grafica-full="lineup"]');
+  await expect(lineup).toBeVisible();
+  await expect(lineup.locator("[data-grafica-full-title]")).toHaveText("Formazioni · 1° set");
+  const ours = lineup.locator("[data-grafica-lineup-both] > div").first();
+  const theirs = lineup.locator("[data-grafica-lineup-away]");
+  await expect(ours.locator('[data-grafica-lineup-spot="1"] [data-grafica-lineup-number]')).toHaveText("7");
+  await expect(ours.locator('[data-grafica-lineup-spot="1"] [data-grafica-lineup-name]')).toHaveText("Rossi");
+  await expect(theirs.locator('[data-grafica-lineup-spot="1"] [data-grafica-lineup-number]')).toHaveText("5");
+  await expect(theirs.locator('[data-grafica-lineup-spot="4"] [data-grafica-lineup-number]')).toHaveText("8");
+  await expect(theirs.locator('[data-grafica-lineup-spot="libero"] [data-grafica-lineup-number]')).toHaveText("3");
+  await expect(theirs.locator("[data-grafica-lineup-name]")).toHaveCount(0);
+  await expect(lineup).not.toContainText("Non deve vedersi");
+  await expect(theirs).toContainText("Pol. Esempio");
+  await pass(page, 1_500);
+  await page.waitForTimeout(2_500);
+  await checkerboard(page);
+  await page.screenshot(shots("formazioni-due-squadre"));
+
+  // Senza i loro numeri resta la formazione di sempre, da sola.
+  source.set(live({ ...PRE, pregame: "protocol", lineup: LINEUP(1), info: INFO }));
+  await pass(page, 14_000);
+  await expect(page.locator("[data-grafica-lineup-away]")).toHaveCount(0);
 });
 
 test("prima del via: copertina finché non parte il riscaldamento, poi i banner in alto senza punteggio, poi la presentazione", async ({ page }) => {
@@ -663,8 +701,9 @@ test("?prova=1 mostra la partita finta con tutte le grafiche; ?posizione e ?scal
   await pass(page, 14_000);
   await expect(page.locator("[data-grafica-bug]")).toBeVisible();
   const seen = new Set<string>();
-  for (let i = 0; i < 60 && seen.size < 5; i++) {
-    await page.clock.runFor(1_500);
+  // A mezzo passo: un momento lungo un passo solo (la serie) non deve cadere tra due letture.
+  for (let i = 0; i < 120 && seen.size < 5; i++) {
+    await page.clock.runFor(750);
     // L'orologio è finto ma il disegno della pagina no: senza questa attesa a volte si guardava ancora il passo di prima e
     // un momento lungo un passo solo (la serie in corso, prima del set point) poteva sfuggire.
     await page.waitForTimeout(150);

@@ -49,6 +49,14 @@ const lineupSchema = z.object({
   libero: playerSchema.nullable(),
 });
 
+/** L'avversaria: solo i numeri di maglia. Un nome eventualmente arrivato qui viene scartato, come ogni altro campo in più. */
+const awayPlayerSchema = z.object({ number: z.string().max(10).nullable() });
+const awayLineupSchema = z.object({
+  set: z.number().int().min(1).max(9),
+  positions: z.array(awayPlayerSchema.nullable()).max(6),
+  libero: awayPlayerSchema.nullable(),
+});
+
 const infoSchema = z.object({
   date: z.string().max(40),
   venue: z.string().max(300).nullable(),
@@ -91,6 +99,7 @@ export const publicLiveScoreSchema = z.object({
   run: z.object({ side: z.enum(["home", "away"]), points: z.number().int().min(1) }).optional(),
   subs: z.array(subSchema).max(20).optional(),
   lineup: lineupSchema.optional(),
+  awayLineup: awayLineupSchema.optional(),
   info: infoSchema.optional(),
 }) satisfies z.ZodType<PublicLiveScore>;
 
