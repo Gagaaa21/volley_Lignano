@@ -277,7 +277,7 @@ test("proposte dalla federazione: conferma, differenza con il risultato scritto 
   await expect(page.getByText(/Portale FIPAV, da sistemare/)).toHaveCount(0);
 
   // --- 5. Classifica pubblica. ---
-  await page.goto("/");
+  await page.goto("/?vista=classifica");
   const standings = page.getByRole("region", { name: "Classifica" });
   await expect(standings).toBeVisible();
   const ourRow = standings.locator('tr[aria-current="true"]');
@@ -316,7 +316,7 @@ test("proposte dalla federazione: conferma, differenza con il risultato scritto 
   // Factory Volley Faedis è scelto a mano (il portale non ne ha uno). ---
   await saveSource(page, `${portalOrigin}/non-iniziato`, "CDA VOLLEY LIGNANO");
   await expect(page.getByText(/Girone letto: 6 squadre, 30 gare/)).toBeVisible({ timeout: 30_000 });
-  await page.goto("/");
+  await page.goto("/?vista=classifica");
   const notStarted = page.getByRole("region", { name: "Classifica" });
   await expect(notStarted).toContainText("Il campionato inizia il 17 ottobre");
   await expect(notStarted.locator("li", { hasText: "FACTORY VOLLEY FAEDIS" }).locator("img")).toHaveAttribute(
@@ -339,6 +339,6 @@ test("proposte dalla federazione: conferma, differenza con il risultato scritto 
   // --- 6. Senza girone la categoria sparisce, senza errori. ---
   await saveSource(page, "", OUR_TEAM);
   await expect(page.getByText(/girone non ancora pubblicato/)).toBeVisible();
-  await page.goto("/");
+  await page.goto("/?vista=classifica");
   await expect(page.getByRole("region", { name: "Classifica" })).toHaveCount(0);
 });

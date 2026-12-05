@@ -1,10 +1,11 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { format } from "date-fns";
 import Image from "next/image";
-import { CalendarPlus, FileDown } from "lucide-react";
+import { BarChart3, CalendarPlus, FileDown, Trophy } from "lucide-react";
 import crest from "@/assets/lignano-crest.png";
 import { PublicHeader } from "@/components/layout/PublicHeader";
 import { PublicFooter } from "@/components/layout/PublicFooter";
+import { parseSiteTab, SiteTabs } from "@/components/layout/SiteTabs";
 import { PublicTour } from "@/components/tour/PublicTour";
 import { CalendarSection } from "@/components/calendar/CalendarSection";
 import { CategoryFilter } from "@/components/calendar/CategoryFilter";
@@ -40,6 +41,8 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const params = await searchParams;
   const monthParamRaw = typeof params.month === "string" ? params.month : undefined;
   const catParamRaw = typeof params.cat === "string" ? params.cat : undefined;
+  // La scheda del sito: Calendario (di partenza), Classifica o Bilancio. Si leggono solo i dati che servono alla scheda aperta.
+  const tab = parseSiteTab(typeof params.vista === "string" ? params.vista : undefined);
 
   const monthDate = parseMonthParam(monthParamRaw);
   const monthParam = formatMonthParam(monthDate);
@@ -62,14 +65,22 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const agendaStartStr = format(agendaStart, "yyyy-MM-dd");
   const agendaEndStr = format(agendaEnd, "yyyy-MM-dd");
 
+  const noCalendar: Awaited<ReturnType<typeof getPublicCalendarData>> = {
+    trainings: [],
+    matches: [],
+    occurrencePlans: [],
+    plans: [],
+    attendance: [],
+    callUpsByMatchId: {},
+  };
   const [
     { trainings, matches, occurrencePlans, plans, attendance, callUpsByMatchId },
     seasonRecord,
     standings,
   ] = await Promise.all([
-    getPublicCalendarData(startStr, endStr, activeCategory === "all" ? undefined : activeCategory),
-    getPublicSeasonRecord(),
-    getPublicStandings(),
+    tab === "calendario" ? getPublicCalendarData(startStr, endStr, activeCategory === "all" ? undefined : activeCategory) : noCalendar,
+    tab === "bilancio" ? getPublicSeasonRecord() : [],
+    tab === "classifica" ? getPublicStandings() : [],
   ]);
   // Rilettura delle classifiche dalla federazione in secondo piano, solo se
   // i dati hanno più di 2 ore (chi visita non aspetta mai il portale).
@@ -117,89 +128,142 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
     .filter((event) => event.date >= agendaStartStr && event.date <= agendaEndStr)
     .slice(0, 4);
 
+  const catForTabs = activeCategory === "all" ? undefined : activeCategory;
+  const standingsShown = standings.filter((entry) => activeCategory === "all" || entry.category === activeCategory);
+  const recordsShown = seasonRecord.filter((record) => activeCategory === "all" || record.category === activeCategory);
+
   return (
     <div className="flex min-h-screen flex-col">
-      <PublicHeader />
-      <PublicTour team="u14u15" />
+      <PublicHeader nav={<SiteTabs active={tab} cat={catForTabs} variant="header" />} />
+      {tab === "calendario" && <PublicTour team="u14u15" />}
       <LiveScoreBanner team="u14u15" />
 
-      <section className="auth-stage relative overflow-hidden border-b border-border">
-        <span aria-hidden className="hero-blob hero-blob-a" />
-        <span aria-hidden className="hero-blob hero-blob-b" />
-        <Image
-          src={crest}
-          alt=""
-          aria-hidden
-          loading="eager"
-          className="crest-float pointer-events-none absolute -left-28 -top-16 z-0 h-[24rem] w-[24rem] select-none object-contain opacity-[0.07] sm:-left-24 sm:h-[30rem] sm:w-[30rem]"
-        />
+      {tab === "calendario" ? (
+        <section className="auth-stage relative overflow-hidden border-b border-border">
+          <span aria-hidden className="hero-blob hero-blob-a" />
+          <span aria-hidden className="hero-blob hero-blob-b" />
+          <Image
+            src={crest}
+            alt=""
+            aria-hidden
+            loading="eager"
+            className="crest-float pointer-events-none absolute -left-28 -top-16 z-0 h-[24rem] w-[24rem] select-none object-contain opacity-[0.07] sm:-left-24 sm:h-[30rem] sm:w-[30rem]"
+          />
 
-        <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 pb-10 pt-10 sm:px-6 sm:pb-14 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:items-center lg:gap-14 lg:px-8">
-          <div>
-            <p className="eyebrow rise" style={{ "--i": 0 } as CSSProperties}>
-              Settore giovanile femminile
-            </p>
-            <h1 className="display-wide rise mt-3 text-[2.375rem] leading-[1.02] text-foreground sm:text-[3.25rem]" style={{ "--i": 1 } as CSSProperties}>
-              Calendario allenamenti &amp; <span className="text-shine">partite</span>
-            </h1>
-            <p className="rise mt-4 max-w-md text-[15px] leading-relaxed text-muted-foreground sm:text-base" style={{ "--i": 2 } as CSSProperties}>
-              Under 14 e Under 15 di Lignano Sabbiadoro: orari, luoghi, convocazioni e risultati, sempre
-              aggiornati dallo staff.
-            </p>
-            <div className="rise mt-6 flex flex-wrap items-center gap-3" style={{ "--i": 3 } as CSSProperties}>
-              <FileLink
-                href={activeCategory === "all" ? "/calendario.ics" : `/calendario.ics?cat=${activeCategory}`}
-                data-tour="public-ics-button"
-                data-public-ics
-                className={buttonVariants({ variant: "primary", size: "lg", className: "btn-shine" })}
-                sheetTitle={activeCategory === "all" ? "Calendario Volley Lignano" : `Calendario Volley Lignano ${CATEGORY_LABELS[activeCategory]}`}
+          <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 gap-5 px-4 pb-6 pt-6 sm:gap-8 sm:px-6 sm:pb-12 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:items-center lg:gap-14 lg:px-8">
+            <div>
+              <p className="eyebrow rise" style={{ "--i": 0 } as CSSProperties}>
+                Settore giovanile femminile
+              </p>
+              <h1
+                className="display-wide rise mt-2 text-[2rem] leading-[1.04] text-foreground sm:mt-3 sm:text-[3.25rem] sm:leading-[1.02]"
+                style={{ "--i": 1 } as CSSProperties}
               >
-                <CalendarPlus className="h-[18px] w-[18px]" />
-                Aggiungi al tuo calendario
-              </FileLink>
-              <FileLink
-                href={pdfHref}
-                data-public-matches-pdf
-                data-tour="public-pdf"
-                className={buttonVariants({ variant: "outline", size: "lg" })}
-                sheetTitle={pdfTitle}
-              >
-                <FileDown className="h-[18px] w-[18px]" />
-                Scarica le partite (PDF)
-              </FileLink>
+                Allenamenti &amp; <span className="text-shine">partite</span>
+              </h1>
+              <p className="rise mt-3 hidden max-w-md text-base leading-relaxed text-muted-foreground sm:block" style={{ "--i": 2 } as CSSProperties}>
+                Under 14 e Under 15 di Lignano Sabbiadoro: orari, luoghi, convocazioni e risultati, sempre aggiornati dallo staff.
+              </p>
+              <div className="rise mt-4 grid grid-cols-2 gap-2.5 sm:mt-6 sm:flex sm:flex-wrap sm:items-center sm:gap-3" style={{ "--i": 3 } as CSSProperties}>
+                <FileLink
+                  href={activeCategory === "all" ? "/calendario.ics" : `/calendario.ics?cat=${activeCategory}`}
+                  data-tour="public-ics-button"
+                  data-public-ics
+                  className={buttonVariants({ variant: "primary", size: "lg", className: "btn-shine h-11 px-3 text-sm sm:h-12 sm:px-6 sm:text-[15px]" })}
+                  sheetTitle={activeCategory === "all" ? "Calendario Volley Lignano" : `Calendario Volley Lignano ${CATEGORY_LABELS[activeCategory]}`}
+                >
+                  <CalendarPlus className="h-[18px] w-[18px]" />
+                  <span className="sm:hidden">Aggiungi</span>
+                  <span className="hidden sm:inline">Aggiungi al tuo calendario</span>
+                </FileLink>
+                <FileLink
+                  href={pdfHref}
+                  data-public-matches-pdf
+                  data-tour="public-pdf"
+                  className={buttonVariants({ variant: "outline", size: "lg", className: "h-11 px-3 text-sm sm:h-12 sm:px-6 sm:text-[15px]" })}
+                  sheetTitle={pdfTitle}
+                >
+                  <FileDown className="h-[18px] w-[18px]" />
+                  <span className="sm:hidden">PDF partite</span>
+                  <span className="hidden sm:inline">Scarica le partite (PDF)</span>
+                </FileLink>
+              </div>
+            </div>
+
+            <UpcomingPanel
+              className="rise"
+              style={{ "--i": 4 } as CSSProperties}
+              events={upcoming}
+              plansByEventId={plansByEventId}
+              attendanceByEventId={attendanceByEventId}
+              callUpsByEventId={callUpsByEventId}
+            />
+          </div>
+        </section>
+      ) : (
+        <section className="auth-stage relative overflow-hidden border-b border-border">
+          <span aria-hidden className="hero-blob hero-blob-a" />
+          <div className="relative z-10 mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-x-6 gap-y-3 px-4 pb-5 pt-6 sm:px-6 sm:pb-7 sm:pt-9 lg:px-8">
+            <div>
+              <p className="eyebrow rise" style={{ "--i": 0 } as CSSProperties}>
+                Settore giovanile femminile
+              </p>
+              <h1 className="display-wide rise mt-2 text-[2rem] leading-[1.04] text-foreground sm:text-[2.75rem]" style={{ "--i": 1 } as CSSProperties}>
+                {tab === "classifica" ? "Classifica" : "Bilancio stagione"}
+              </h1>
+              <p className="rise mt-2 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base" style={{ "--i": 2 } as CSSProperties}>
+                {tab === "classifica"
+                  ? "Il girone di campionato, con i dati ufficiali della federazione."
+                  : "Vinte e perse delle partite di campionato con il risultato registrato."}
+              </p>
+            </div>
+            <div className="rise w-full sm:w-72" style={{ "--i": 3 } as CSSProperties}>
+              <CategoryFilter active={activeCategory} vista={tab} />
             </div>
           </div>
+        </section>
+      )}
 
-          <UpcomingPanel
-            className="rise"
-            style={{ "--i": 4 } as CSSProperties}
-            events={upcoming}
+      <main key={tab} className="tab-panel mx-auto w-full max-w-6xl flex-1 px-4 pb-10 pt-5 sm:px-6 sm:pb-14 sm:pt-9 lg:px-8">
+        {tab === "calendario" && (
+          <CalendarSection
+            monthDate={monthDate}
+            eventsByDate={eventsByDate}
             plansByEventId={plansByEventId}
             attendanceByEventId={attendanceByEventId}
             callUpsByEventId={callUpsByEventId}
+            monthNav={<MonthNav monthDate={monthDate} cat={activeCategory === "all" ? undefined : activeCategory} />}
+            filters={<CategoryFilter active={activeCategory} month={monthParam} />}
           />
-        </div>
-      </section>
+        )}
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-14 pt-8 sm:px-6 sm:pt-10 lg:px-8">
-        <CalendarSection
-          monthDate={monthDate}
-          eventsByDate={eventsByDate}
-          plansByEventId={plansByEventId}
-          attendanceByEventId={attendanceByEventId}
-          callUpsByEventId={callUpsByEventId}
-          monthNav={<MonthNav monthDate={monthDate} cat={activeCategory === "all" ? undefined : activeCategory} />}
-          filters={<CategoryFilter active={activeCategory} month={monthParam} />}
-        />
+        {tab === "classifica" &&
+          (standingsShown.length > 0 ? (
+            <StandingsSection standings={standingsShown} />
+          ) : (
+            <EmptyTab icon={<Trophy className="h-5 w-5" />} text="La classifica non è ancora disponibile: compare appena la federazione pubblica il girone." />
+          ))}
 
-        <SeasonRecordSection records={seasonRecord} />
-
-        <StandingsSection
-          standings={standings.filter((entry) => activeCategory === "all" || entry.category === activeCategory)}
-        />
+        {tab === "bilancio" &&
+          (recordsShown.some((record) => record.played > 0) ? (
+            <SeasonRecordSection records={recordsShown} />
+          ) : (
+            <EmptyTab icon={<BarChart3 className="h-5 w-5" />} text="Il bilancio compare dopo le prime partite di campionato con il risultato registrato." />
+          ))}
       </main>
 
       <PublicFooter />
+      <SiteTabs active={tab} cat={catForTabs} variant="bar" />
+    </div>
+  );
+}
+
+/** La scheda senza niente da mostrare (ancora): una frase, non una pagina vuota. */
+function EmptyTab({ icon, text }: { icon: ReactNode; text: string }) {
+  return (
+    <div className="flex flex-col items-center rounded-2xl border border-dashed border-border-strong bg-surface/70 px-6 py-14 text-center">
+      <span className="icon-chip mb-3 h-11 w-11 rounded-2xl">{icon}</span>
+      <p className="max-w-sm text-sm font-medium text-muted-foreground">{text}</p>
     </div>
   );
 }

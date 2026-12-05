@@ -46,6 +46,7 @@ export function InstallButton({ className }: { className?: string }) {
         onClick={handleClick}
         title="Installa l'app"
         aria-label="Installa l'app"
+        data-header-tool
         className="grid h-9 w-9 place-items-center rounded-xl text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
       >
         <Download className="h-4 w-4" />

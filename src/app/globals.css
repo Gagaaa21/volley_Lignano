@@ -1698,3 +1698,53 @@
 @utility crest-float {
   animation: crest-float 16s ease-in-out infinite;
 }
+
+/* ───────────────────────────── Sito pubblico: intestazione e schede ───────────────────────────── */
+@keyframes tab-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Il contenuto di una scheda entra dal basso ogni volta che si cambia scheda (l'elemento ha come chiave la scheda). */
+@utility tab-panel {
+  animation: tab-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+/* L'intestazione del sito pubblico: fascia blu del club con un riflesso in alto a sinistra e una riga dorata sotto. Tiene conto
+   della barra di stato dell'iPhone quando il sito è installato. */
+@utility site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  color: #fff;
+  padding-top: env(safe-area-inset-top, 0px);
+  background:
+    radial-gradient(120% 240% at 0% 0%, color-mix(in oklab, var(--color-sea-400) 60%, transparent), transparent 58%),
+    linear-gradient(115deg, var(--color-sea-700), var(--color-sea-600) 58%, var(--color-sea-500));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 12px 30px -16px rgba(12, 29, 54, 0.6);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--color-sand-400), var(--color-sand-300) 38%, transparent 86%);
+    pointer-events: none;
+  }
+}
+/* Gli strumenti dell'intestazione (tema, installa) sono pensati per il fondo chiaro: sul blu diventano bianchi. */
+.site-header [data-theme-popover],
+.site-header [data-header-tool] {
+  color: rgba(255, 255, 255, 0.9);
+}
+.site-header [data-theme-popover]:hover,
+.site-header [data-header-tool]:hover,
+.site-header [data-theme-popover][aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}

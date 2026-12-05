@@ -6,7 +6,6 @@ import { cn } from "@/lib/cn";
 import { isOurTeam } from "@/lib/federation/matching";
 import { manualLogoFor } from "@/components/calendar/manualTeamLogos";
 import { TeamLogo } from "@/components/calendar/TeamLogo";
-import { SectionHeading } from "@/components/ui/PageHeader";
 import type { PublicStandings } from "@/lib/publicCalendarData";
 
 function formatMoment(iso: string): string {
@@ -39,11 +38,7 @@ export function StandingsSection({ standings }: { standings: PublicStandings[] }
   if (standings.length === 0) return null;
 
   return (
-    <section className="reveal mt-12" aria-label="Classifica">
-      <SectionHeading
-        title="Classifica"
-        description="Il girone di campionato, con i dati ufficiali della federazione."
-      />
+    <section aria-label="Classifica">
       <div className={cn("grid gap-4", standings.length > 1 && "lg:grid-cols-2")}>
         {standings.map((entry) => {
           const stale = entry.stale;

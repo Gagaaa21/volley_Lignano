@@ -8,7 +8,16 @@ const OPTIONS: { value: "all" | Category; label: string }[] = [
   { value: "U15", label: CATEGORY_LABELS.U15 },
 ];
 
-export function CategoryFilter({ active, month }: { active: "all" | Category; month: string }) {
+/** `vista`: la scheda del sito su cui si sta (Classifica, Bilancio); senza, il calendario del mese `month`. */
+export function CategoryFilter({ active, month, vista }: { active: "all" | Category; month?: string; vista?: string }) {
+  const href = (cat?: Category) => {
+    const params = new URLSearchParams();
+    if (vista) params.set("vista", vista);
+    else if (month) params.set("month", month);
+    if (cat) params.set("cat", cat);
+    const query = params.toString();
+    return query ? `/?${query}` : "/";
+  };
   return (
     <SegmentedLinks
       ariaLabel="Filtra per categoria"
@@ -16,7 +25,7 @@ export function CategoryFilter({ active, month }: { active: "all" | Category; mo
       stretch
       transitionName="seg-pill"
       items={OPTIONS.map((opt) => ({
-        href: opt.value === "all" ? `/?month=${month}` : `/?month=${month}&cat=${opt.value}`,
+        href: opt.value === "all" ? href() : href(opt.value),
         label: opt.label,
         active: active === opt.value,
       }))}
