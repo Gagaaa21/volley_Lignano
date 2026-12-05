@@ -50,7 +50,9 @@ Per ordine del proprietario il Minivolley «non si tocca» (CLAUDE.md) finché n
 
 Il `README.md` nella radice del codice ha l'elenco completo e aggiornato. In breve:
 
-- **Sito pubblico** (`/`): calendario di allenamenti e partite (griglia mensile + agenda), filtro U14/U15, feed `.ics`
+- **Sito pubblico** (`/`): intestazione blu del club (`site-header`, `src/components/layout/PublicHeader.tsx`) e **schede** nell'indirizzo
+  (`?vista=classifica|bilancio`, il calendario è la pagina di partenza; da computer nell'intestazione, da telefono in una barra fissa in
+  basso: `src/components/layout/SiteTabs.tsx`); calendario di allenamenti e partite (griglia mensile + agenda), filtro U14/U15, feed `.ics`
   (`/calendario.ics`, `?cat=`, `?solo=partite`), PDF delle partite, classifiche del girone, bilancio stagionale, banner
   «in diretta», notifiche push, `/diretta` (pagina del video con punteggio), `/minivolley` (sito gemello), `/notifiche`.
 - **Area tecnici** (`/login` → `/admin`): ruoli **Developer** (`dev`, account iniziale `Gaga`) e **Admin**; permessi per pagina e
