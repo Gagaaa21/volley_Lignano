@@ -393,20 +393,28 @@ function TeamPanel({
         <p className="line-clamp-2 break-words font-display text-[5.2vmin] font-extrabold uppercase leading-[1.1] tracking-[0.02em]">{team.name}</p>
       </div>
 
-      <div className="relative grid min-h-0 flex-1 place-items-center">
+      {/* Con un time-out in corso il conto dei secondi diventa il numero grande (si legge dal fondo della palestra) e il punteggio
+          si rimpicciolisce sotto, senza sparire. */}
+      <div className={cn("relative min-h-0 flex-1", timeoutLeft !== null ? "flex flex-col items-center justify-center gap-[1.4vmin]" : "grid place-items-center")}>
         {timeoutLeft !== null && (
           <p
             className={cn(
-              "tabular absolute top-[1vmin] rounded-full px-[2.6vmin] py-[0.8vmin] text-[4.2vmin] font-extrabold uppercase leading-none tracking-[0.06em]",
+              "tabular flex flex-col items-center rounded-[3vmin] px-[5vmin] py-[1.2vmin] text-center font-extrabold uppercase leading-none",
               timeoutLeft <= 10 ? "bg-[#dc2626] text-white" : "bg-[#facc15] text-black",
             )}
             data-board-timeout-alert={side}
           >
-            Time-out {timeoutLeft}
+            <span className="text-[4.6vmin] tracking-[0.1em] portrait:text-[3.6vmin]">Time-out </span>
+            <span className="font-display text-[min(30vh,26vw)] leading-[0.95] portrait:text-[min(11vh,32vw)]">{timeoutLeft}</span>
           </p>
         )}
         <p
-          className="tabular font-display font-extrabold leading-none text-[min(42vh,24vw)] portrait:text-[min(26vh,46vw)]"
+          className={cn(
+            "tabular font-display font-extrabold leading-none",
+            timeoutLeft !== null
+              ? "text-[min(16vh,13vw)] portrait:text-[min(8vh,22vw)]"
+              : "text-[min(42vh,24vw)] portrait:text-[min(26vh,46vw)]",
+          )}
           aria-label={finished ? `Set vinti ${team.sets}` : `Punti ${team.score}`}
           data-board-points={side}
         >
