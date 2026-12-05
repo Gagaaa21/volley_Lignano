@@ -145,7 +145,11 @@ test("dal telefono: il Live score (anche con quattro formule) e la scheda «Dire
   await expect(page.locator("[data-diretta-card]")).toBeVisible();
   await expectNoSideScroll(page);
   // Lo stato della diretta sta accanto al titolo: la descrizione ha tutta la larghezza della scheda.
-  const card = await page.locator("[data-diretta-card] summary").boundingBox();
-  const status = await page.locator("[data-diretta-status]").boundingBox();
-  expect(status!.y - card!.y).toBeLessThan(60);
+  // Le due misure si prendono nello stesso istante: la pagina sopra la scheda può ancora assestarsi e spostarla.
+  const gap = await page.evaluate(() => {
+    const summary = document.querySelector("[data-diretta-card] summary")!.getBoundingClientRect();
+    const status = document.querySelector("[data-diretta-status]")!.getBoundingClientRect();
+    return status.y - summary.y;
+  });
+  expect(gap).toBeLessThan(60);
 });

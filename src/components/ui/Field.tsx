@@ -4,7 +4,7 @@ import { cn } from "@/lib/cn";
 
 // text-base su mobile: sotto i 16px Safari iOS zooma la pagina al focus.
 const controlClass =
-  "w-full rounded-xl border border-input bg-surface px-3.5 py-2 text-base leading-6 text-foreground shadow-xs placeholder:text-foreground/35 transition-[border-color,box-shadow] duration-150 hover:border-border-strong focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/12 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm";
+  "min-h-12 w-full rounded-xl border border-input bg-surface px-3.5 py-2 text-base leading-6 text-foreground shadow-xs placeholder:text-foreground/35 transition-[border-color,box-shadow] duration-150 hover:border-border-strong focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/12 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 sm:text-sm";
 
 export function Label({ className, ...props }: LabelHTMLAttributes<HTMLLabelElement>) {
   return (
@@ -26,7 +26,7 @@ export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElem
 }
 
 export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea className={cn(controlClass, "min-h-24 resize-y", className)} {...props} />;
+  return <textarea className={cn(controlClass, "min-h-24 resize-y sm:min-h-24", className)} {...props} />;
 }
 
 export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
@@ -110,12 +110,13 @@ export function FormSection({
 }
 
 /** Barra finale di un form: azioni allineate a destra (pulsante principale
- * per ultimo), a tutta larghezza su mobile. */
+ * per ultimo), a tutta larghezza su mobile. Sul telefono resta in vista in fondo allo schermo, sopra la barra delle schede
+ * (e l'area sicura dell'iPhone): in un modulo lungo «Salva» non va cercato scorrendo fino in fondo. */
 export function FormActions({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div
       className={cn(
-        "flex flex-col-reverse gap-2 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-end [&>*]:w-full sm:[&>*]:w-auto",
+        "flex flex-col-reverse gap-2 border-t border-border pt-5 max-lg:sticky max-lg:bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] max-lg:z-30 max-lg:-mx-4 max-lg:border-t-0 max-lg:bg-[linear-gradient(to_top,var(--color-background)_72%,transparent)] max-lg:px-4 max-lg:pb-3 max-lg:pt-6 sm:flex-row sm:items-center sm:justify-end [&>*]:w-full sm:[&>*]:w-auto",
         className,
       )}
     >
@@ -148,7 +149,7 @@ export function RadioSegment<T extends string>({
           key={opt.value}
           // «relative»: il pallino nascosto (sr-only) resta dentro il suo pulsante, e non in un punto qualunque della pagina
           // (lì riceverebbe il tocco e il fuoco sbagliati).
-          className="relative flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-center text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-[:checked]:bg-surface has-[:checked]:text-foreground has-[:checked]:shadow-[0_1px_2px_rgba(15,30,50,0.1),0_0_0_1px_rgba(15,30,50,0.04)] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/40"
+          className="relative flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-3 text-center text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground sm:py-2 has-[:checked]:bg-surface has-[:checked]:text-foreground has-[:checked]:shadow-[0_1px_2px_rgba(15,30,50,0.1),0_0_0_1px_rgba(15,30,50,0.04)] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/40"
         >
           <input
             type="radio"

@@ -5,9 +5,12 @@ import { useFormStatus } from "react-dom";
 import { BellOff, BellRing, Save } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input, Label, Textarea, FieldError, FieldHint, FormActions, FormSection, RadioSegment, Toggle } from "@/components/ui/Field";
+import { QuickChips } from "@/components/forms/QuickChips";
 import { TimeField } from "@/components/ui/TimeField";
 import { CATEGORY_LABELS } from "@/lib/category";
 import { clockTimeMinusMinutes, parseClockTime } from "@/lib/clockTime";
+import { quickDates, withDatePart, withTimePart } from "@/lib/quickDates";
+import { todayIso } from "@/lib/today";
 import { matchChangeNotice, newMatchNotice, type MatchNotice } from "@/lib/matchNotices";
 import { saveMatchAction, type MatchFormState } from "./actions";
 import type { Match, TrainingTeam } from "@/lib/types";
@@ -85,6 +88,9 @@ function NoticePreview({ notice, notify, editing }: { notice: MatchNotice | null
   );
 }
 
+/** Orari di partita più comuni, da proporre con un tocco. */
+const MATCH_TIMES = ["10:00", "15:00", "16:30", "18:00", "20:30"];
+
 /** Orari di ritrovo che si propongono con un tocco, contati dall'ora della partita. */
 const MEETING_OFFSETS = [
   { label: "1 ora", minutes: 60 },
@@ -97,8 +103,8 @@ export function MatchForm({ match, team = "u14u15" }: { match?: Match; team?: Tr
   // Dopo un errore i campi tornano com'erano stati scritti (React altrimenti li riporterebbe ai valori salvati).
   const values = state.values;
   const [isTournament, setIsTournament] = useState(match?.isTournament ?? false);
-  const [matchDate, setMatchDate] = useState(match?.matchDate ?? "");
-  const [meetingTime, setMeetingTime] = useState(match?.meetingTime ?? "");
+  const [matchDate, setMatchDate] = useState(values?.matchDate ?? match?.matchDate ?? "");
+  const [meetingTime, setMeetingTime] = useState(values?.meetingTime ?? match?.meetingTime ?? "");
   const effectiveTeam = match?.team ?? team;
   const formRef = useRef<HTMLFormElement>(null);
   // I dettagli come sono scritti adesso (null finché non si tocca niente): servono all'anteprima della notifica.
@@ -114,6 +120,13 @@ export function MatchForm({ match, team = "u14u15" }: { match?: Match; team?: Tr
     : facts && facts.opponent && facts.location && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(facts.matchDate)
       ? newMatchNotice(facts)
       : null;
+  const today = todayIso();
+  const dayChips = quickDates(today);
+  // Un tocco sulle scelte rapide scrive nel campo e aggiorna anche l'anteprima della notifica, come se si fosse scritto a mano.
+  const pickMatchDate = (value: string) => {
+    setMatchDate(value);
+    refresh({ matchDate: value });
+  };
   const meetingSuggestions = MEETING_OFFSETS.flatMap(({ label, minutes }) => {
     const time = clockTimeMinusMinutes(matchDate.slice(11, 16), minutes);
     return time ? [{ label, time }] : [];
@@ -203,9 +216,23 @@ export function MatchForm({ match, team = "u14u15" }: { match?: Match; team?: Tr
             id="matchDate"
             name="matchDate"
             type="datetime-local"
-            defaultValue={values?.matchDate ?? match?.matchDate}
+            value={matchDate}
             onChange={(e) => setMatchDate(e.target.value)}
             required
+          />
+          <QuickChips
+            name="matchDate"
+            label="Giorno"
+            chips={dayChips.map(({ label, date }) => ({ key: date, label }))}
+            selectedKey={matchDate.slice(0, 10)}
+            onPick={(date) => pickMatchDate(withDatePart(matchDate, date, "18:00"))}
+          />
+          <QuickChips
+            name="matchTime"
+            label="Ora"
+            chips={MATCH_TIMES.map((time) => ({ key: time, label: time }))}
+            selectedKey={matchDate.slice(11, 16)}
+            onPick={(time) => pickMatchDate(withTimePart(matchDate, time, today))}
           />
         </div>
 

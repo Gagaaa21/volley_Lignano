@@ -5,11 +5,13 @@ import { useFormStatus } from "react-dom";
 import { Check, Save } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input, Label, Textarea, FieldError, FieldHint, FormActions, FormSection, RadioSegment, Toggle } from "@/components/ui/Field";
+import { QuickChips } from "@/components/forms/QuickChips";
 import { WeekdayPicker } from "@/components/forms/WeekdayPicker";
 import { cn } from "@/lib/cn";
 import { trainingDotClass, TRAINING_COLOR_LABELS } from "@/lib/category";
 import { saveTrainingAction, type TrainingFormState } from "./actions";
 import { DEFAULT_TRAINING_COLOR, TRAINING_COLORS, type TrainingColor, type TrainingRepeat, type TrainingRule, type TrainingTeam } from "@/lib/types";
+import { clockTimePlusMinutes, minutesBetween, quickDates } from "@/lib/quickDates";
 import { todayIso } from "@/lib/today";
 
 const initialState: TrainingFormState = {};
@@ -23,6 +25,14 @@ function SubmitButton() {
     </Button>
   );
 }
+
+/** Orari di inizio e durate più comuni, da proporre con un tocco. */
+const START_TIMES = ["17:00", "17:30", "18:00", "18:30", "19:00"];
+const DURATIONS = [
+  { key: "60", label: "1 ora" },
+  { key: "90", label: "1 ora e mezza" },
+  { key: "120", label: "2 ore" },
+];
 
 export function TrainingForm({
   training,
@@ -46,6 +56,18 @@ export function TrainingForm({
     (values?.color as TrainingColor | undefined) ?? training?.color ?? DEFAULT_TRAINING_COLOR,
   );
   const todayStr = todayIso();
+  // Orari e data sono campi veri (si possono scrivere a mano); le scelte rapide li cambiano. Dopo un errore tornano com'erano.
+  const [startTime, setStartTime] = useState(values?.startTime || training?.startTime || "18:30");
+  const [endTime, setEndTime] = useState(values?.endTime || training?.endTime || "20:30");
+  const [startDate, setStartDate] = useState(values?.startDate || training?.startDate || todayStr);
+  const duration = minutesBetween(startTime, endTime);
+  // Cambiando l'inizio la fine si sposta con lui (la durata resta): chi ha scelto «1 ora e mezza» non deve rifare il conto.
+  const pickStart = (time: string) => {
+    const length = duration ?? 120;
+    setStartTime(time);
+    const end = clockTimePlusMinutes(time, length);
+    if (end) setEndTime(end);
+  };
 
   return (
     <form action={formAction} noValidate>
@@ -127,7 +149,8 @@ export function TrainingForm({
               id="startTime"
               name="startTime"
               type="time"
-              defaultValue={values?.startTime || training?.startTime || "18:30"}
+              value={startTime}
+              onChange={(e) => setStartTime(e.target.value)}
               required
             />
           </div>
@@ -137,10 +160,30 @@ export function TrainingForm({
               id="endTime"
               name="endTime"
               type="time"
-              defaultValue={values?.endTime || training?.endTime || "20:30"}
+              value={endTime}
+              onChange={(e) => setEndTime(e.target.value)}
               required
             />
           </div>
+        </div>
+        <div>
+          <QuickChips
+            name="startTime"
+            label="Inizio"
+            chips={START_TIMES.map((time) => ({ key: time, label: time }))}
+            selectedKey={startTime}
+            onPick={pickStart}
+          />
+          <QuickChips
+            name="duration"
+            label="Durata"
+            chips={DURATIONS}
+            selectedKey={duration === null ? null : String(duration)}
+            onPick={(minutes) => {
+              const end = clockTimePlusMinutes(startTime, Number(minutes));
+              if (end) setEndTime(end);
+            }}
+          />
         </div>
 
         {repeat === "once" ? (
@@ -150,8 +193,16 @@ export function TrainingForm({
               id="startDate"
               name="startDate"
               type="date"
-              defaultValue={values?.startDate || training?.startDate || todayStr}
+              value={startDate}
+              onChange={(e) => setStartDate(e.target.value)}
               required
+            />
+            <QuickChips
+              name="startDate"
+              label="Giorno"
+              chips={quickDates(todayStr).map(({ label, date }) => ({ key: date, label }))}
+              selectedKey={startDate}
+              onPick={setStartDate}
             />
           </div>
         ) : (
@@ -162,7 +213,8 @@ export function TrainingForm({
                 id="startDate"
                 name="startDate"
                 type="date"
-                defaultValue={values?.startDate || training?.startDate || todayStr}
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
                 required
               />
             </div>
