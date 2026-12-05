@@ -8,6 +8,7 @@ import { DEMO_STEP_MS, demoScript } from "@/lib/diretta/demo";
 import {
   BOARD_RETRY_MS,
   BOARD_STALE_MS,
+  boardHomeOnRight,
   boardPollDelay,
   boardSetLabel,
   boardTimeoutSeconds,
@@ -37,14 +38,14 @@ interface BoardState {
  * Una scelta che resta su questo tablet (memoria del browser); senza memoria vale finché la pagina resta aperta. Letta con
  * useSyncExternalStore: niente stato copiato in un effetto.
  */
-function localChoice<T extends string>(key: string, fallback: T, allowed: readonly T[]) {
+function localChoice<T extends string>(key: string, fallback: T, allowed?: readonly T[]) {
   let memory = fallback;
   const listeners = new Set<() => void>();
   return {
     read(): T {
       try {
         const stored = localStorage.getItem(key);
-        if (stored !== null && (allowed as readonly string[]).includes(stored)) return stored as T;
+        if (stored !== null && (!allowed || (allowed as readonly string[]).includes(stored))) return stored as T;
       } catch {
         // Memoria del browser non disponibile.
       }
@@ -70,8 +71,11 @@ function localChoice<T extends string>(key: string, fallback: T, allowed: readon
   };
 }
 
-/** Lignano a sinistra («normale») o a destra («scambiati»). */
-const sidesChoice = localChoice("vl-tabellone-lati", "normale", ["normale", "scambiati"] as const);
+/**
+ * La correzione a mano dei lati («Scambia lati»): vale per la partita in cui è stata fatta (ne ricorda l'avversaria e la data) e si
+ * somma ai lati che il tabellone decide da solo (vedi boardHomeOnRight). Vuota = nessuna correzione.
+ */
+const flipChoice = localChoice<string>("vl-tabellone-inverti", "");
 /** Il tema: scuro di partenza (si legge meglio da lontano), chiaro per una palestra molto luminosa. */
 const themeChoice = localChoice("vl-tabellone-tema", "scuro", ["scuro", "chiaro"] as const);
 type BoardTheme = ReturnType<typeof themeChoice.read>;
@@ -122,7 +126,7 @@ export function TabelloneClient({ chiave }: { chiave: string }) {
   const demo = params.get("prova") === "1";
   const [state, setState] = useState<BoardState>({ loaded: false, invalid: false, live: null, timeout: null, okAt: null, failedAt: null });
   const [now, setNow] = useState<number | null>(null);
-  const swapped = useSyncExternalStore(sidesChoice.subscribe, sidesChoice.read, () => "normale") === "scambiati";
+  const flipped = useSyncExternalStore(flipChoice.subscribe, flipChoice.read, () => "");
   const theme = useSyncExternalStore(themeChoice.subscribe, themeChoice.read, () => "scuro" as const);
   const [fullscreen, setFullscreen] = useState<{ can: boolean; on: boolean }>({ can: false, on: false });
 
@@ -259,6 +263,10 @@ export function TabelloneClient({ chiave }: { chiave: string }) {
   };
 
   const { live, okAt, loaded, invalid, failedAt } = state;
+  // Lignano a destra nel 1° set, poi i lati si invertono come da regolamento; la correzione a mano si somma (e finisce con la partita).
+  const matchKey = live ? `${live.away.name}|${live.info?.date ?? ""}` : "";
+  const manualFlip = live !== null && flipped === matchKey;
+  const swapped = live ? boardHomeOnRight(live) !== manualFlip : false;
   // Senza letture riuscite da un po' (o mai riuscite): l'avviso arancione in basso.
   const lastGood = okAt ?? failedAt;
   const stale = !demo && !invalid && now !== null && lastGood !== null && now - lastGood > BOARD_STALE_MS;
@@ -321,7 +329,7 @@ export function TabelloneClient({ chiave }: { chiave: string }) {
 
       <footer className="flex shrink-0 items-center justify-between gap-[2vmin] px-[3vmin] pb-[2vmin] text-[2.2vmin] text-[var(--b-faint)]">
         <div className="flex items-center gap-[1vmin]">
-          <button type="button" onClick={() => sidesChoice.write(swapped ? "normale" : "scambiati")} className={footerButton} data-board-swap>
+          <button type="button" onClick={() => flipChoice.write(manualFlip ? "" : matchKey)} className={footerButton} data-board-swap>
             <ArrowLeftRight className="h-[2.8vmin] w-[2.8vmin]" aria-hidden />
             Scambia lati
           </button>

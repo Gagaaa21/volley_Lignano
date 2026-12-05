@@ -1,5 +1,6 @@
 import { TIMEOUT_MS } from "@/lib/timeoutClock";
 import type { PublicLiveScore } from "@/lib/types";
+import { SETS_PER_SIDE_CHANGE, SIDE_CHANGE_POINTS } from "@/lib/volleyRules";
 
 /**
  * Il tabellone per la palestra (/tabellone/<chiave>): un tablet che fa da tabellone segnapunti, con il punteggio dello Scout. Non
@@ -79,4 +80,32 @@ export function boardSetLabel(live: PublicLiveScore): string {
   if (live.notStarted) return "Si comincia";
   if (live.setRules?.deciding) return "Tie-break";
   return `${live.sets.length + 1}° set`;
+}
+
+/**
+ * Da che parte sta Lignano sul tabellone, secondo il regolamento (vedi sidesChangeAfterSet in volleyRules): il 1° set a destra,
+ * poi si cambia campo ogni SETS_PER_SIDE_CHANGE set (oggi 2: dopo il 2°, dopo il 4°…). Il set decisivo ha il suo sorteggio di campo: all'inizio i lati restano
+ * quelli del set prima (poi si corregge a mano con «Scambia lati»), e quando una squadra arriva a 8 punti si cambia campo.
+ * Vero = Lignano a destra. Non tiene conto della correzione a mano, che si somma a questa.
+ */
+export function boardHomeOnRight(live: PublicLiveScore): boolean {
+  const played = live.sets.length;
+  // Il set di cui si parla: quello in corso, o l'ultimo giocato a partita finita.
+  const set = live.finished ? Math.max(played, 1) : played + 1;
+  // Il set decisivo: lo dice lo Scout mentre si gioca; a partita finita lo si riconosce dai set prima in parità.
+  let deciding = live.setRules?.deciding === true;
+  if (live.finished && played >= 3 && played % 2 === 1) {
+    const before = live.sets.slice(0, -1);
+    const homeWon = before.filter((result) => result.home > result.away).length;
+    deciding = homeWon === before.length - homeWon;
+  }
+  // Cambi di campo già fatti prima di questo set: uno ogni 2 set chiusi, tranne quello prima del set decisivo (c'è il sorteggio).
+  let changes = Math.floor((set - 1) / SETS_PER_SIDE_CHANGE);
+  if (deciding && (set - 1) % SETS_PER_SIDE_CHANGE === 0) changes -= 1;
+  // A metà del set decisivo, a 8 punti, si cambia campo.
+  if (deciding) {
+    const current = live.finished ? live.sets[played - 1] : { home: live.home.score, away: live.away.score };
+    if (current && Math.max(current.home, current.away) >= SIDE_CHANGE_POINTS) changes += 1;
+  }
+  return changes % 2 === 0;
 }

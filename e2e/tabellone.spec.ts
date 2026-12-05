@@ -143,7 +143,9 @@ test("senza rete resta l'ultimo punteggio con l'avviso; «Scambia lati» e il te
   await page.goto(link);
   await expect(points(page, "home")).toHaveText("7");
   const left = async (side: "home" | "away") => (await page.locator(`[data-board-team="${side}"]`).boundingBox())!.x;
-  expect(await left("home")).toBeLessThan(await left("away"));
+  // Il 1° set Lignano gioca a destra (poi i lati cambiano da soli, come da regolamento).
+  expect(await left("home")).toBeGreaterThan(await left("away"));
+  await expect(board(page)).toHaveAttribute("data-tabellone-swapped", "true");
 
   score.fail(true);
   await expect(page.locator("[data-board-stale]")).toBeVisible({ timeout: 15_000 });
@@ -154,13 +156,28 @@ test("senza rete resta l'ultimo punteggio con l'avviso; «Scambia lati» e il te
   await expect(points(page, "home")).toHaveText("8", { timeout: 5_000 });
   await expect(page.locator("[data-board-stale]")).toHaveCount(0);
 
+  // «Scambia lati» corregge a mano, e la correzione resta anche ricaricando la pagina.
   await page.locator("[data-board-swap]").click();
-  await expect(board(page)).toHaveAttribute("data-tabellone-swapped", "true");
-  expect(await left("home")).toBeGreaterThan(await left("away"));
+  await expect(board(page)).not.toHaveAttribute("data-tabellone-swapped", "true");
+  expect(await left("home")).toBeLessThan(await left("away"));
   await page.reload();
   await expect(points(page, "home")).toHaveText("8");
-  await expect(board(page)).toHaveAttribute("data-tabellone-swapped", "true");
+  await expect(board(page)).not.toHaveAttribute("data-tabellone-swapped", "true");
+  expect(await left("home")).toBeLessThan(await left("away"));
+  // Un altro set: i lati seguono il regolamento, con la correzione a mano sopra (2° set: nessun cambio, resta com'era).
+  score.set(live(1, 0, { sets: [{ home: 25, away: 20 }], home: { name: "Volley Lignano", color: "#1c5bae", score: 1, sets: 1 } }));
+  await expect(points(page, "home")).toHaveText("1", { timeout: 5_000 });
+  expect(await left("home")).toBeLessThan(await left("away"));
+  // 3° set: dopo il 2° si cambia campo (e la correzione a mano, fatta per questa partita, resta sopra).
+  score.set(live(0, 0, { sets: [{ home: 25, away: 20 }, { home: 20, away: 25 }] }));
+  await expect(points(page, "home")).toHaveText("0", { timeout: 5_000 });
   expect(await left("home")).toBeGreaterThan(await left("away"));
+  // Un'altra partita (altra avversaria): la correzione non si porta dietro, il 1° set torna a destra.
+  score.set(live(2, 1, { away: { name: "Altra Squadra", color: "#e11d48", score: 1, sets: 0 }, home: { name: "Volley Lignano", color: "#1c5bae", score: 2, sets: 0 } }));
+  await expect(points(page, "home")).toHaveText("2", { timeout: 5_000 });
+  expect(await left("home")).toBeGreaterThan(await left("away"));
+  score.set(live(8, 5));
+  await expect(points(page, "home")).toHaveText("8", { timeout: 5_000 });
   // Il tema: scuro di partenza, chiaro con un tocco, e resta.
   const background = () => board(page).evaluate((element) => getComputedStyle(element).backgroundColor);
   await expect(board(page)).toHaveAttribute("data-tabellone-theme", "scuro");
