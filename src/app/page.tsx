@@ -13,12 +13,13 @@ import { LiveScoreBanner } from "@/components/calendar/LiveScoreBanner";
 import { MonthNav } from "@/components/calendar/MonthNav";
 import { SeasonRecordSection } from "@/components/calendar/SeasonRecordSection";
 import { StandingsSection } from "@/components/calendar/StandingsSection";
+import { RecentResults } from "@/components/calendar/RecentResults";
 import { scheduleFederationRefresh } from "@/lib/federation/auto";
 import { UpcomingPanel } from "@/components/calendar/UpcomingPanel";
 import { FileLink } from "@/components/files/FileLink";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { CATEGORY_LABELS } from "@/lib/category";
-import { getPublicCalendarData, getPublicSeasonRecord, getPublicStandings } from "@/lib/publicCalendarData";
+import { getPublicCalendarData, getPublicRecentResults, getPublicSeasonRecord, getPublicStandings } from "@/lib/publicCalendarData";
 import {
   expandTrainings,
   getMonthGridRange,
@@ -77,10 +78,12 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
     { trainings, matches, occurrencePlans, plans, attendance, callUpsByMatchId },
     seasonRecord,
     standings,
+    results,
   ] = await Promise.all([
     tab === "calendario" ? getPublicCalendarData(startStr, endStr, activeCategory === "all" ? undefined : activeCategory) : noCalendar,
     tab === "bilancio" ? getPublicSeasonRecord() : [],
     tab === "classifica" ? getPublicStandings() : [],
+    tab === "calendario" ? getPublicRecentResults(activeCategory === "all" ? undefined : activeCategory) : [],
   ]);
   // Rilettura delle classifiche dalla federazione in secondo piano, solo se
   // i dati hanno più di 2 ore (chi visita non aspetta mai il portale).
@@ -225,6 +228,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       )}
 
       <main key={tab} className="tab-panel mx-auto w-full max-w-6xl flex-1 px-4 pb-10 pt-5 sm:px-6 sm:pb-14 sm:pt-9 lg:px-8">
+        {tab === "calendario" && <RecentResults results={results} />}
         {tab === "calendario" && (
           <CalendarSection
             monthDate={monthDate}

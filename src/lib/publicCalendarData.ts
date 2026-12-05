@@ -258,3 +258,48 @@ export const getPublicStandings = unstable_cache(
   ["public-standings"],
   { revalidate: 300, tags: [PUBLIC_CALENDAR_TAG] },
 );
+
+/** Una partita giocata con il risultato registrato, per la striscia «Ultimi risultati»: solo totali di squadra. */
+export interface PublicRecentResult {
+  id: string;
+  date: string;
+  time: string;
+  opponent: string;
+  isHome: boolean;
+  resultSetsWon: number;
+  resultSetsLost: number;
+}
+
+/**
+ * Le ultime partite di campionato o amichevoli con il risultato registrato (tornei esclusi), indipendenti dal mese sfogliato nel
+ * calendario. Stessa cache e stesso tag del resto: poche righe, nessuna lettura in più a ogni visita.
+ */
+export const getPublicRecentResults = unstable_cache(
+  async (category?: Category): Promise<PublicRecentResult[]> => {
+    const repo = await getRepo();
+    const to = new Date();
+    const from = new Date(to.getTime() - 150 * 24 * 60 * 60 * 1000);
+    const day = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    const matches = await repo.listMatches({ team: "u14u15", from: day(from), to: day(to), category });
+    return matches
+      .flatMap((match) =>
+        !match.isTournament && match.resultSetsWon !== null && match.resultSetsLost !== null
+          ? [
+              {
+                id: match.id,
+                date: match.matchDate.slice(0, 10),
+                time: match.matchDate.slice(11, 16),
+                opponent: match.opponent,
+                isHome: match.isHome,
+                resultSetsWon: match.resultSetsWon,
+                resultSetsLost: match.resultSetsLost,
+              },
+            ]
+          : [],
+      )
+      .sort((a, b) => (a.date === b.date ? b.time.localeCompare(a.time) : b.date.localeCompare(a.date)))
+      .slice(0, 4);
+  },
+  ["public-recent-results"],
+  { revalidate: 300, tags: [PUBLIC_CALENDAR_TAG] },
+);
