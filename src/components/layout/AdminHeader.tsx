@@ -116,7 +116,7 @@ function TeamSwitcher({
 
   return (
     <div
-      className="inline-flex shrink-0 items-center gap-0.5 rounded-xl bg-muted p-1"
+      className="inline-flex shrink-0 items-center gap-0.5 rounded-xl bg-white/14 p-1 ring-1 ring-white/15"
       role="group"
       aria-label="Squadra attiva"
       data-tour="team-switcher"
@@ -133,8 +133,8 @@ function TeamSwitcher({
               className={cn(
                 "hit-area relative rounded-lg px-2.5 py-1.5 text-xs font-bold tracking-[0.01em] transition-colors sm:px-3",
                 active
-                  ? "bg-surface text-primary shadow-[0_1px_2px_rgba(15,30,50,0.1),0_0_0_1px_rgba(15,30,50,0.04)]"
-                  : "text-muted-foreground hover:text-foreground",
+                  ? "bg-white text-sea-700 shadow-[0_2px_8px_rgba(12,29,54,0.25)]"
+                  : "text-white/80 hover:text-white",
               )}
             >
               {option.label}
@@ -146,20 +146,60 @@ function TeamSwitcher({
   );
 }
 
-/** «Tutte le sezioni»: un pannello con tutte le voci raggruppate, per chi sul telefono non vede la barra intera. Si chiude toccando fuori, con Esc o scegliendo. */
-function SectionsMenu({ items, pathname }: { items: typeof NAV_ITEMS; pathname: string }) {
-  // Aperto «su questa pagina»: cambiando pagina il pannello si chiude da solo.
-  const [openAt, setOpenAt] = useState<string | null>(null);
-  const open = openAt === pathname;
-  const ref = useRef<HTMLDivElement>(null);
+type NavItem = (typeof NAV_ITEMS)[number];
 
+/** Le voci raggruppate per quello che si fa (vedi NAV_GROUPS), solo quelle che l'account può vedere. */
+function groupedItems(items: NavItem[]) {
+  return NAV_GROUPS.map((group) => ({
+    title: group.title,
+    items: group.hrefs.map((href) => items.find((item) => item.href === href)).filter((item): item is NavItem => Boolean(item)),
+  })).filter((group) => group.items.length > 0);
+}
+
+/** Le voci del pannello «Tutte le sezioni», raggruppate: le stesse nel pannello dell'intestazione e in quello della barra in basso. */
+function SectionGroups({ items, pathname }: { items: NavItem[]; pathname: string }) {
+  return (
+    <>
+      {groupedItems(items).map((group) => (
+        <div key={group.title}>
+          <p className="mb-1.5 px-1 text-[11px] font-bold uppercase tracking-[0.09em] text-muted-foreground">{group.title}</p>
+          <div className="grid grid-cols-2 gap-1.5">
+            {group.items.map((item) => {
+              const Icon = item.icon;
+              const active = isActive(pathname, item.href, item.exact);
+              return (
+                <Link
+                  prefetch={false}
+                  key={item.href}
+                  href={item.href}
+                  data-tour={item.tourId}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "press flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors",
+                    active ? "bg-primary-soft text-primary" : "text-foreground hover:bg-muted",
+                  )}
+                >
+                  <Icon className={cn("h-4 w-4 shrink-0", active ? "text-primary" : "text-muted-foreground")} aria-hidden />
+                  {item.label}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </>
+  );
+}
+
+/** Chiude un pannello con Esc o con un tocco fuori da `ref`. */
+function useDismiss(open: boolean, ref: React.RefObject<HTMLElement | null>, close: () => void) {
   useEffect(() => {
     if (!open) return;
     const onPointer = (event: PointerEvent) => {
-      if (ref.current && !ref.current.contains(event.target as Node)) setOpenAt(null);
+      if (ref.current && !ref.current.contains(event.target as Node)) close();
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpenAt(null);
+      if (event.key === "Escape") close();
     };
     document.addEventListener("pointerdown", onPointer);
     document.addEventListener("keydown", onKey);
@@ -167,12 +207,20 @@ function SectionsMenu({ items, pathname }: { items: typeof NAV_ITEMS; pathname: 
       document.removeEventListener("pointerdown", onPointer);
       document.removeEventListener("keydown", onKey);
     };
-  }, [open]);
+  }, [open, ref, close]);
+}
 
-  const groups = NAV_GROUPS.map((group) => ({
-    title: group.title,
-    items: group.hrefs.map((href) => items.find((item) => item.href === href)).filter((item): item is (typeof NAV_ITEMS)[number] => Boolean(item)),
-  })).filter((group) => group.items.length > 0);
+/**
+ * «Tutte le sezioni», nell'intestazione: un pannello con tutte le voci raggruppate. Serve solo nelle pagine senza la barra in
+ * basso (lo Scout durante la partita, il Live score), dove su telefono e iPad la barra delle sezioni scorre di lato. Si chiude
+ * toccando fuori, con Esc o scegliendo.
+ */
+function SectionsMenu({ items, pathname }: { items: NavItem[]; pathname: string }) {
+  // Aperto «su questa pagina»: cambiando pagina il pannello si chiude da solo.
+  const [openAt, setOpenAt] = useState<string | null>(null);
+  const open = openAt === pathname;
+  const ref = useRef<HTMLDivElement>(null);
+  useDismiss(open, ref, () => setOpenAt(null));
 
   return (
     <div ref={ref} className="relative flex shrink-0 items-stretch lg:hidden" data-sections-menu>
@@ -182,7 +230,7 @@ function SectionsMenu({ items, pathname }: { items: typeof NAV_ITEMS; pathname: 
         aria-expanded={open}
         aria-haspopup="true"
         aria-label="Tutte le sezioni"
-        className="hit-area relative mb-2 mt-0.5 inline-flex items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground"
+        className="hit-area relative mb-2 mt-0.5 inline-flex items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold text-white/80 hover:bg-white/15 hover:text-white"
         data-sections-toggle
       >
         <LayoutGrid className="h-4 w-4" aria-hidden />
@@ -190,36 +238,88 @@ function SectionsMenu({ items, pathname }: { items: typeof NAV_ITEMS; pathname: 
       </button>
       {open && (
         <div
-          className="absolute left-0 top-full z-50 mt-1 w-[min(92vw,22rem)] space-y-3 rounded-2xl border border-border bg-popover p-3 shadow-pop"
+          className="absolute left-0 top-full z-50 mt-1 w-[min(92vw,22rem)] space-y-3 rounded-2xl border border-border bg-popover p-3 text-foreground shadow-pop"
           data-sections-panel
         >
-          {groups.map((group) => (
-            <div key={group.title}>
-              <p className="mb-1.5 px-1 text-[11px] font-bold uppercase tracking-[0.09em] text-muted-foreground">{group.title}</p>
-              <div className="grid grid-cols-2 gap-1.5">
-                {group.items.map((item) => {
-                  const Icon = item.icon;
-                  const active = isActive(pathname, item.href, item.exact);
-                  return (
-                    <Link prefetch={false}
-                      key={item.href}
-                      href={item.href}
-                      aria-current={active ? "page" : undefined}
-                      className={cn(
-                        "flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors",
-                        active ? "bg-primary-soft text-primary" : "text-foreground hover:bg-muted",
-                      )}
-                    >
-                      <Icon className={cn("h-4 w-4 shrink-0", active ? "text-primary" : "text-muted-foreground")} aria-hidden />
-                      {item.label}
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
+          <SectionGroups items={items} pathname={pathname} />
         </div>
       )}
+    </div>
+  );
+}
+
+/** Le sezioni che stanno nella barra in basso (le prime quattro che l'account può vedere); le altre sono sotto «Altro». */
+const TAB_BAR_PRIORITY = ["/admin", "/admin/partite", "/admin/scout", "/admin/presenze", "/admin/allenamenti", "/admin/livescore"];
+
+/**
+ * La barra in basso c'è dove si naviga, non dove si lavora a partita in corso: lo Scout con una partita aperta, la pulsantiera e
+ * il Live score usano tutto lo schermo (la barra coprirebbe i pulsanti del punteggio) e lì l'intestazione tiene il suo menu.
+ */
+export function isTabBarPage(pathname: string): boolean {
+  return !(/^\/admin\/scout\/[^/]+/.test(pathname) || pathname.startsWith("/admin/livescore"));
+}
+
+/** Da telefono e iPad in verticale: le sezioni principali in una barra fissa in basso e «Altro» per tutte le altre. */
+function AdminTabBar({ items, pathname }: { items: NavItem[]; pathname: string }) {
+  const [openAt, setOpenAt] = useState<string | null>(null);
+  const open = openAt === pathname;
+  const ref = useRef<HTMLDivElement>(null);
+  useDismiss(open, ref, () => setOpenAt(null));
+  const main = TAB_BAR_PRIORITY.map((href) => items.find((item) => item.href === href)).filter((item): item is NavItem => Boolean(item)).slice(0, 4);
+
+  return (
+    <div ref={ref} className="lg:hidden" data-admin-tabs>
+      {open && (
+        <div
+          className="fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] z-50 mx-auto max-h-[68vh] w-[min(94vw,26rem)] animate-[sheet-up_260ms_cubic-bezier(0.2,0.8,0.2,1)] space-y-3 overflow-y-auto rounded-3xl border border-border bg-popover p-3.5 text-foreground shadow-pop"
+          data-sections-panel
+        >
+          <SectionGroups items={items} pathname={pathname} />
+        </div>
+      )}
+      <nav
+        aria-label="Sezioni principali"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/92 pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-10px_30px_-14px_rgba(12,29,54,0.35)] backdrop-blur-[16px] backdrop-saturate-150"
+      >
+        <ul className="mx-auto grid max-w-lg grid-cols-5 gap-1 px-2 pb-1.5 pt-1.5">
+          {main.map((item) => {
+            const Icon = item.icon;
+            const active = isActive(pathname, item.href, item.exact);
+            return (
+              <li key={item.href}>
+                <Link
+                  prefetch={false}
+                  href={item.href}
+                  data-tour={item.tourId}
+                  aria-current={active ? "page" : undefined}
+                  className={cn("press flex flex-col items-center gap-0.5 rounded-2xl px-1 py-1.5 text-[11px] font-bold tracking-[0.01em] transition-colors", active ? "text-primary" : "text-muted-foreground")}
+                >
+                  <span className={cn("grid h-8 w-14 place-items-center rounded-full transition-[background-color,transform] duration-300", active ? "scale-100 bg-primary-soft" : "scale-95 bg-transparent")}>
+                    <Icon className={cn("h-[22px] w-[22px] transition-transform duration-300", active && "-translate-y-px scale-110")} aria-hidden strokeWidth={active ? 2.4 : 2} />
+                  </span>
+                  {item.label}
+                </Link>
+              </li>
+            );
+          })}
+          <li>
+            <button
+              type="button"
+              onClick={() => setOpenAt(open ? null : pathname)}
+              aria-expanded={open}
+              aria-haspopup="true"
+              aria-label="Tutte le sezioni"
+              data-sections-toggle
+              className={cn("press flex w-full flex-col items-center gap-0.5 rounded-2xl px-1 py-1.5 text-[11px] font-bold tracking-[0.01em] transition-colors", open ? "text-primary" : "text-muted-foreground")}
+            >
+              <span className={cn("grid h-8 w-14 place-items-center rounded-full transition-[background-color,transform] duration-300", open ? "scale-100 bg-primary-soft" : "scale-95 bg-transparent")}>
+                <LayoutGrid className="h-[22px] w-[22px]" aria-hidden strokeWidth={open ? 2.4 : 2} />
+              </span>
+              Altro
+            </button>
+          </li>
+        </ul>
+      </nav>
     </div>
   );
 }
@@ -265,16 +365,16 @@ function UserMenu({ session, activeTeam }: { session: SessionPayload; activeTeam
         aria-label="Menu account"
         data-tour="dev-menu-toggle"
         className={cn(
-          "flex items-center gap-2 rounded-full py-1 pl-1 pr-1 transition-colors hover:bg-muted sm:pr-2.5",
-          (open || devActive) && "bg-muted",
+          "flex items-center gap-2 rounded-full py-1 pl-1 pr-1 transition-colors hover:bg-white/15 sm:pr-2.5",
+          (open || devActive) && "bg-white/15",
         )}
       >
         <Avatar name={session.fullName} size="sm" tone={isDev ? "gold" : "primary"} />
-        <span className="hidden max-w-[9rem] truncate text-sm font-semibold text-foreground sm:block">
+        <span className="hidden max-w-[9rem] truncate text-sm font-semibold text-white sm:block">
           {session.fullName}
         </span>
         <ChevronDown
-          className={cn("hidden h-4 w-4 text-muted-foreground transition-transform sm:block", open && "rotate-180")}
+          className={cn("hidden h-4 w-4 text-white/75 transition-transform sm:block", open && "rotate-180")}
         />
       </button>
 
@@ -371,6 +471,7 @@ export function AdminHeader({
   activeTeam: TrainingTeam;
 }) {
   const pathname = usePathname();
+  const showBar = isTabBarPage(pathname);
   const navRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const visibleNavItems = NAV_ITEMS.filter((item) => {
@@ -404,17 +505,18 @@ export function AdminHeader({
   }, []);
 
   return (
-    <header ref={headerRef} className="page-header">
+    <>
+    <header ref={headerRef} className="site-header">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
         <Link prefetch={false} href="/admin" className="flex min-w-0 items-center gap-3">
-          <span className="brand-chip h-10 w-10 shrink-0">
+          <span className="brand-chip h-10 w-10 shrink-0 transition-transform duration-200 hover:-rotate-3">
             <Image src={crest} alt="Stemma Volley Lignano" className="h-full w-full object-contain p-0.5" loading="eager" />
           </span>
           <span className="hidden min-w-0 leading-tight min-[480px]:block">
-            <span className="block truncate font-display text-[15px] font-extrabold tracking-[-0.01em] text-foreground">
+            <span className="block truncate font-display text-[15px] font-extrabold tracking-[-0.01em] text-white">
               Volley Lignano
             </span>
-            <span className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+            <span className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-sand-200">
               Area tecnici
             </span>
           </span>
@@ -427,8 +529,8 @@ export function AdminHeader({
         </div>
       </div>
 
-      <div className="mx-auto flex max-w-6xl items-stretch px-2 sm:px-4">
-        <SectionsMenu items={visibleNavItems} pathname={pathname} />
+      <div className={cn("mx-auto max-w-6xl items-stretch px-2 sm:px-4", showBar ? "hidden lg:flex" : "flex")}>
+        {!showBar && <SectionsMenu items={visibleNavItems} pathname={pathname} />}
         <nav
           ref={navRef}
           aria-label="Sezioni area tecnici"
@@ -445,16 +547,16 @@ export function AdminHeader({
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "group relative flex shrink-0 items-center gap-2 px-3 pb-3 pt-1.5 text-sm font-semibold transition-colors",
-                  active ? "text-primary" : "text-muted-foreground hover:text-foreground",
+                  active ? "text-white" : "text-white/75 hover:text-white",
                 )}
               >
-                <Icon className={cn("h-4 w-4", active ? "text-primary" : "text-muted-foreground group-hover:text-foreground/70")} />
+                <Icon className={cn("h-4 w-4", active ? "text-sand-200" : "text-white/70 group-hover:text-white")} />
                 {item.label}
                 <span
                   aria-hidden
                   className={cn(
                     "absolute inset-x-2 bottom-0 h-[3px] rounded-t-full transition-colors",
-                    active ? "bg-primary" : "bg-transparent group-hover:bg-border-strong",
+                    active ? "bg-sand-300" : "bg-transparent group-hover:bg-white/40",
                   )}
                 />
               </Link>
@@ -463,5 +565,7 @@ export function AdminHeader({
         </nav>
       </div>
     </header>
+    {showBar && <AdminTabBar items={visibleNavItems} pathname={pathname} />}
+    </>
   );
 }

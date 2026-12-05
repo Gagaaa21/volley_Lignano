@@ -1644,10 +1644,6 @@
 
 /* Passare da una pagina all'altra del sito pubblico: dissolvenza con un piccolo scivolamento. L'intestazione resta ferma e la
    pastiglia del filtro scivola da una voce all'altra (ogni pagina pubblica dichiara @view-transition in PublicHeader). */
-.page-header {
-  view-transition-name: site-header;
-}
-::view-transition-group(site-header),
 ::view-transition-group(seg-pill) {
   animation-duration: 320ms;
   animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -1662,6 +1658,7 @@
 @media (prefers-reduced-motion: reduce) {
   .rise,
   .reveal,
+  .tab-panel,
   .btn-shine::after,
   .hero-blob,
   .crest-float {
@@ -1681,7 +1678,7 @@
 @keyframes tab-in {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.992);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -1690,7 +1687,7 @@
 }
 /* Il contenuto di una scheda entra dal basso ogni volta che si cambia scheda (l'elemento ha come chiave la scheda). */
 @utility tab-panel {
-  animation: tab-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: tab-in 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 /* L'intestazione del sito pubblico: fascia blu del club con un riflesso in alto a sinistra e una riga dorata sotto. Tiene conto
    della barra di stato dell'iPhone quando il sito è installato. */

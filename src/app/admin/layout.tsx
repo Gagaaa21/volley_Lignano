@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { FlaskConical, LogOut } from "lucide-react";
 import { requireStaff, activeTeam, getOwnStaff } from "@/lib/auth/guard";
 import { AdminHeader } from "@/components/layout/AdminHeader";
+import { AdminMain } from "@/components/layout/AdminMain";
 import { Tour } from "@/components/tour/Tour";
 import { isDemoMode } from "@/lib/db";
 import { exitTestModeAction } from "@/app/admin/test-mode/actions";
@@ -52,7 +53,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           Modalità demo: dati salvati solo in memoria. Configura Supabase per l&apos;uso reale.
         </div>
       )}
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-6 sm:px-6 sm:pt-9">{children}</main>
+      <AdminMain>{children}</AdminMain>
     </div>
   );
 }
