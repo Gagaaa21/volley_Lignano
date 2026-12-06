@@ -1,8 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { format } from "date-fns";
-import Image from "next/image";
 import { BarChart3, CalendarPlus, FileDown, Trophy } from "lucide-react";
-import crest from "@/assets/lignano-crest.png";
 import { PublicHeader } from "@/components/layout/PublicHeader";
 import { PublicFooter } from "@/components/layout/PublicFooter";
 import { parseSiteTab, SiteTabs } from "@/components/layout/SiteTabs";
@@ -142,37 +140,28 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       <LiveScoreBanner team="u14u15" />
 
       {tab === "calendario" ? (
-        <section className="auth-stage relative overflow-hidden border-b border-border">
-          <span aria-hidden className="hero-blob hero-blob-a" />
-          <span aria-hidden className="hero-blob hero-blob-b" />
-          <Image
-            src={crest}
-            alt=""
-            aria-hidden
-            loading="eager"
-            className="crest-float pointer-events-none absolute -left-28 -top-16 z-0 h-[24rem] w-[24rem] select-none object-contain opacity-[0.07] sm:-left-24 sm:h-[30rem] sm:w-[30rem]"
-          />
-
-          <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 gap-5 px-4 pb-6 pt-6 sm:gap-8 sm:px-6 sm:pb-12 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:items-center lg:gap-14 lg:px-8">
+        <section className="court-stage">
+          <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 pb-16 pt-7 sm:gap-8 sm:px-6 sm:pb-24 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:items-center lg:gap-14 lg:px-8">
             <div>
-              <p className="eyebrow rise" style={{ "--i": 0 } as CSSProperties}>
+              <p className="eyebrow rise text-sm normal-case tracking-normal text-sand-300" style={{ "--i": 0 } as CSSProperties}>
                 Settore giovanile femminile
               </p>
               <h1
-                className="display-wide rise mt-2 text-[2rem] leading-[1.04] text-foreground sm:mt-3 sm:text-[3.25rem] sm:leading-[1.02]"
+                className="display-wide rise mt-2 break-words text-[2.6rem] leading-[0.98] text-white sm:mt-3 sm:text-[4.25rem] sm:leading-[0.96]"
                 style={{ "--i": 1 } as CSSProperties}
               >
-                Allenamenti &amp; <span className="text-primary">partite</span>
+                Allenamenti <span className="text-sand-300">&amp;</span> partite
               </h1>
-              <p className="rise mt-3 hidden max-w-md text-base leading-relaxed text-muted-foreground sm:block" style={{ "--i": 2 } as CSSProperties}>
+              <p className="rise mt-3 hidden max-w-md text-base leading-relaxed text-white/80 sm:block" style={{ "--i": 2 } as CSSProperties}>
                 Under 14 e Under 15 di Lignano Sabbiadoro: orari, luoghi, convocazioni e risultati, sempre aggiornati dallo staff.
               </p>
               <div className="rise mt-4 grid grid-cols-2 gap-2.5 sm:mt-6 sm:flex sm:flex-wrap sm:items-center sm:gap-3" style={{ "--i": 3 } as CSSProperties}>
                 <FileLink
                   href={activeCategory === "all" ? "/calendario.ics" : `/calendario.ics?cat=${activeCategory}`}
+                  aria-label="Aggiungi al tuo calendario"
                   data-tour="public-ics-button"
                   data-public-ics
-                  className={buttonVariants({ variant: "primary", size: "lg", className: "btn-shine h-11 px-3 text-sm sm:h-12 sm:px-6 sm:text-[15px]" })}
+                  className={buttonVariants({ variant: "secondary", size: "lg", className: "btn-shine h-11 px-3 text-sm focus-visible:ring-white focus-visible:ring-offset-sea-950 sm:h-12 sm:px-6 sm:text-[15px]" })}
                   sheetTitle={activeCategory === "all" ? "Calendario Volley Lignano" : `Calendario Volley Lignano ${CATEGORY_LABELS[activeCategory]}`}
                 >
                   <CalendarPlus className="h-[18px] w-[18px]" />
@@ -183,7 +172,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
                   href={pdfHref}
                   data-public-matches-pdf
                   data-tour="public-pdf"
-                  className={buttonVariants({ variant: "outline", size: "lg", className: "h-11 px-3 text-sm sm:h-12 sm:px-6 sm:text-[15px]" })}
+                  className={buttonVariants({ variant: "onDark", size: "lg", className: "h-11 px-3 text-sm focus-visible:ring-white focus-visible:ring-offset-sea-950 sm:h-12 sm:px-6 sm:text-[15px]" })}
                   sheetTitle={pdfTitle}
                 >
                   <FileDown className="h-[18px] w-[18px]" />

@@ -35,7 +35,7 @@ export function SiteTabs({ active, cat, variant }: { active: SiteTab; cat?: stri
   const label = "Sezioni del sito";
   if (variant === "header") {
     return (
-      <nav aria-label={label} data-site-tabs="header" className="hidden items-center gap-1 rounded-2xl bg-white/12 p-1 ring-1 ring-white/15 md:flex">
+      <nav aria-label={label} data-site-tabs="header" className="hidden items-center gap-0.5 rounded-full bg-muted/80 p-1 shadow-[inset_0_1px_3px_rgba(15,35,70,0.14)] ring-1 ring-black/[0.04] md:flex">
         {ITEMS.map((item) => {
           const Icon = item.icon;
           const current = item.id === active;
@@ -46,8 +46,10 @@ export function SiteTabs({ active, cat, variant }: { active: SiteTab; cat?: stri
               href={item.id === "diretta" ? "/diretta" : siteTabHref(item.id, { cat })}
               aria-current={current ? "page" : undefined}
               className={cn(
-                "press inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-sm font-semibold transition-colors",
-                current ? "bg-white text-sea-700 shadow-[0_2px_8px_rgba(12,29,54,0.25)]" : "text-white/85 hover:bg-white/15 hover:text-white",
+                "press inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors",
+                current
+                  ? "bg-white text-foreground shadow-[inset_0_1px_0_#fff,0_3px_8px_-2px_rgba(15,35,70,0.3),0_0_0_0.5px_rgba(15,35,70,0.08)] [:root[data-color-scheme='dark']_&]:bg-white/20 [:root[data-color-scheme='dark']_&]:shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_3px_8px_-2px_rgba(0,0,0,0.6)]"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               <Icon className="h-4 w-4" aria-hidden />

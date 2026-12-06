@@ -3,7 +3,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { differenceInCalendarDays, format, parseISO } from "date-fns";
 import { it } from "date-fns/locale";
-import { CalendarCheck2, ChevronRight, Clock, Home, MapPin, Plane, Volleyball } from "lucide-react";
+import { CalendarCheck2, ChevronRight, Clock, Home, MapPin, Plane } from "lucide-react";
 import { matchTitle } from "@/lib/calendar";
 import { categoryDotClass, trainingDotClass } from "@/lib/category";
 import { cn } from "@/lib/cn";
@@ -53,7 +53,7 @@ function WhenPill({ relative, at, className }: { relative: string; at: string | 
     const timer = setInterval(tick, 30_000);
     return () => clearInterval(timer);
   }, [at, relative]);
-  return <span className={cn(className, !text.startsWith("Tra") && text !== "Domani" && "animate-[pill-pulse_2.2s_ease-out_infinite]")}>{text}</span>;
+  return <span className={cn(className, !text.startsWith("Tra") && text !== "Domani" && "animate-[pill-pulse_2.2s_ease-out_3] motion-reduce:animate-none")}>{text}</span>;
 }
 
 /**
@@ -103,27 +103,25 @@ export function UpcomingPanel({
     <div
       className={cn(
         "overflow-hidden rounded-3xl",
-        match ? "hero-card" : "border border-border bg-card shadow-raised",
+        match ? "court-ticket" : "border border-border bg-card shadow-raised",
         className,
       )}
       style={style}
       data-upcoming-first={first.kind}
     >
-      {match ? (
-        <Volleyball className="pointer-events-none absolute -bottom-12 -right-10 -z-10 h-60 w-60 text-white/[0.07]" aria-hidden />
-      ) : (
+      {!match && (
         /* Una fascia con i colori del club in cima al riquadro. */
         <div aria-hidden className="h-1.5 bg-[linear-gradient(90deg,var(--color-sea-600),var(--color-sea-400),var(--color-sand-400))]" />
       )}
-      <div className="flex items-center justify-between gap-3 px-5 pt-4 sm:px-6">
-        <p className={cn("eyebrow", match && "!text-sand-300")}>Prossimo appuntamento</p>
+      <div className={cn("flex items-center justify-between gap-3 px-5 pt-4 sm:px-6", match && "pb-3")}>
+        <p className={cn("eyebrow", match && "!text-sea-900")}>Prossimo appuntamento</p>
         <WhenPill
           relative={relative}
           at={match ? `${first.date}T${first.time}` : null}
           className={cn(
             "rounded-full px-2.5 py-0.5 text-xs font-bold",
             match
-              ? "bg-white text-sea-700 shadow-sm"
+              ? "bg-sea-950 text-sand-200 shadow-sm"
               : relative === "Oggi"
                 ? "bg-primary text-primary-foreground"
                 : "bg-accent text-accent-foreground",
@@ -134,24 +132,34 @@ export function UpcomingPanel({
       <button
         type="button"
         onClick={() => setSelectedEvent(first)}
-        className="press group flex w-full items-center gap-4 px-5 pb-5 pt-4 text-left sm:gap-5 sm:px-6"
+        className={cn(
+          "press group flex w-full items-center gap-4 px-5 pb-5 pt-4 text-left sm:gap-5 sm:px-6",
+          match && "focus-visible:outline-sea-950 focus-visible:-outline-offset-4",
+        )}
       >
-        <span className="w-[4.5rem] shrink-0 overflow-hidden rounded-2xl border border-border bg-card text-center shadow-card transition-transform duration-300 ease-out group-hover:-rotate-2 group-hover:scale-105">
-          <span className="block bg-primary py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-primary-foreground">
+        <span
+          className={cn(
+            "shrink-0 text-center transition-transform duration-300 ease-out",
+            match
+              ? "w-[5.5rem] group-hover:-rotate-1 group-hover:scale-[1.03]"
+              : "w-[4.5rem] overflow-hidden rounded-2xl border border-border bg-card shadow-card group-hover:-rotate-2 group-hover:scale-105",
+          )}
+        >
+          <span className={cn("block text-[11px] font-bold uppercase tracking-[0.1em]", match ? "text-sea-900" : "bg-primary py-1 text-primary-foreground")}>
             {format(date, "EEE", { locale: it })}
           </span>
-          <span className="display-wide tabular block pt-1.5 text-[2rem] leading-none text-foreground">
+          <span className={cn("display-wide tabular block", match ? "text-[3.5rem] leading-[0.9] text-sea-950" : "pt-1.5 text-[2rem] leading-none text-foreground")}>
             {format(date, "d")}
           </span>
-          <span className="block pb-1.5 pt-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+          <span className={cn("block text-[11px] font-semibold uppercase tracking-[0.08em]", match ? "pt-1 text-sea-900" : "pb-1.5 pt-0.5 text-muted-foreground")}>
             {format(date, "MMM", { locale: it })}
           </span>
         </span>
         <span className="min-w-0 flex-1">
-          <span className={cn("flex items-center gap-2 text-[13px] font-semibold", match ? "text-white/80" : "text-muted-foreground")}>
+          <span className={cn("flex items-center gap-2 text-[13px] font-semibold", match ? "text-sea-900" : "text-muted-foreground")}>
             <CategoryMarker event={first} size="sm" long />
             {first.kind === "match" && !first.isTournament ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/14 px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] ring-1 ring-white/20">
+              <span className="inline-flex items-center gap-1 text-[12px] font-bold text-sea-900">
                 {first.isHome ? <Home className="h-3 w-3" /> : <Plane className="h-3 w-3" />}
                 {first.isHome ? "Casa" : "Trasferta"}
               </span>
@@ -161,22 +169,22 @@ export function UpcomingPanel({
           </span>
           <span
             className={cn(
-              "display-wide mt-1 block text-[1.375rem] leading-tight transition-colors sm:text-2xl",
-              match ? "text-white sm:text-[1.75rem]" : "text-foreground group-hover:text-primary",
+              "display-wide mt-1 block break-words text-[1.375rem] leading-tight transition-colors sm:text-2xl",
+              match ? "text-sea-950 sm:text-[1.75rem]" : "text-foreground group-hover:text-primary",
             )}
           >
             {eventLabel(first)}
           </span>
-          <span className={cn("mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm", match ? "text-white/80" : "text-muted-foreground")}>
+          <span className={cn("mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm", match ? "text-sea-900" : "text-muted-foreground")}>
             <span className="inline-flex items-center gap-1.5">
               <Clock className="h-4 w-4" />
-              <span className={cn("tabular font-semibold", match ? "text-sand-300" : "text-foreground/80")}>
+              <span className={cn("tabular font-semibold", match ? "text-sea-950" : "text-foreground/80")}>
                 {first.kind === "training" ? `${first.startTime}–${first.endTime}` : first.time}
               </span>
             </span>
-            <span className="inline-flex min-w-0 items-center gap-1.5">
-              <MapPin className="h-4 w-4 shrink-0" />
-              <span className="truncate">{first.location}</span>
+            <span className="inline-flex min-w-0 items-start gap-1.5">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0" />
+              <span className="line-clamp-2">{first.location}</span>
             </span>
             {first.kind === "training" && first.usual && (
               <span className="rounded-full bg-warning-soft px-2 py-px text-[12px] font-semibold text-warning">
@@ -185,29 +193,29 @@ export function UpcomingPanel({
             )}
           </span>
         </span>
-        <ChevronRight className={cn("hidden h-5 w-5 shrink-0 transition-transform group-hover:translate-x-0.5 sm:block", match ? "text-white/60" : "text-muted-foreground/60")} />
+        <ChevronRight className={cn("hidden h-5 w-5 shrink-0 transition-transform group-hover:translate-x-0.5 sm:block", match ? "text-sea-900/60" : "text-muted-foreground/60")} />
       </button>
 
       {rest.length > 0 && (
-        <div className={cn("border-t py-1.5", match ? "border-white/15 bg-black/15 text-white" : "border-border bg-surface-muted/70")}>
+        <div className={cn("border-t py-1.5", match ? "border-sea-950/20 bg-sea-950/10 text-sea-950" : "border-border bg-surface-muted/70")}>
           <ul>
             {rest.map((event) => (
               <li key={event.id}>
                 <button
                   type="button"
                   onClick={() => setSelectedEvent(event)}
-                  className={cn("press group flex w-full items-center gap-3 px-5 py-2.5 text-left transition-colors sm:px-6", match ? "hover:bg-white/10" : "hover:bg-muted/70")}
+                  className={cn("press group flex w-full items-center gap-3 px-5 py-2.5 text-left transition-colors sm:px-6", match ? "hover:bg-sea-950/10" : "hover:bg-muted/70")}
                 >
-                  <span className={cn("w-14 shrink-0 text-[12px] font-semibold uppercase tracking-[0.04em] sm:w-[4.5rem]", match ? "text-white/70" : "text-muted-foreground")}>
+                  <span className={cn("w-14 shrink-0 text-[12px] font-semibold uppercase tracking-[0.04em] sm:w-[4.5rem]", match ? "text-sea-900" : "text-muted-foreground")}>
                     {format(parseISO(event.date), "EEE d", { locale: it })}
                   </span>
                   <span className="flex w-9 shrink-0 justify-center">
                     <CategoryMarker event={event} size="xs" />
                   </span>
-                  <span className={cn("line-clamp-2 min-w-0 flex-1 text-sm font-semibold leading-snug", match ? "text-white" : "text-foreground group-hover:text-primary")}>
+                  <span className={cn("line-clamp-2 min-w-0 flex-1 text-sm font-semibold leading-snug", match ? "text-sea-950" : "text-foreground group-hover:text-primary")}>
                     {eventLabel(event)}
                   </span>
-                  <span className={cn("tabular shrink-0 text-sm", match ? "text-white/70" : "text-muted-foreground")}>
+                  <span className={cn("tabular shrink-0 text-sm", match ? "text-sea-900" : "text-muted-foreground")}>
                     {event.kind === "training" ? event.startTime : event.time}
                   </span>
                 </button>

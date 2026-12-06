@@ -116,7 +116,7 @@ function TeamSwitcher({
 
   return (
     <div
-      className="inline-flex shrink-0 items-center gap-0.5 rounded-xl bg-white/14 p-1 ring-1 ring-white/15"
+      className="inline-flex shrink-0 items-center gap-0.5 rounded-xl bg-muted/80 p-1 shadow-[inset_0_1px_3px_rgba(15,35,70,0.14)] ring-1 ring-black/[0.04]"
       role="group"
       aria-label="Squadra attiva"
       data-tour="team-switcher"
@@ -133,8 +133,8 @@ function TeamSwitcher({
               className={cn(
                 "hit-area relative rounded-lg px-2.5 py-1.5 text-xs font-bold tracking-[0.01em] transition-colors sm:px-3",
                 active
-                  ? "bg-white text-sea-700 shadow-[0_2px_8px_rgba(12,29,54,0.25)]"
-                  : "text-white/80 hover:text-white",
+                  ? "bg-white text-foreground shadow-[inset_0_1px_0_#fff,0_3px_8px_-2px_rgba(15,35,70,0.3),0_0_0_0.5px_rgba(15,35,70,0.08)] [:root[data-color-scheme='dark']_&]:bg-white/20 [:root[data-color-scheme='dark']_&]:shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_3px_8px_-2px_rgba(0,0,0,0.6)]"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               {option.label}
@@ -230,7 +230,7 @@ function SectionsMenu({ items, pathname }: { items: NavItem[]; pathname: string 
         aria-expanded={open}
         aria-haspopup="true"
         aria-label="Tutte le sezioni"
-        className="hit-area relative mb-2 mt-0.5 inline-flex items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold text-white/80 hover:bg-white/15 hover:text-white"
+        className="hit-area relative mb-2 mt-0.5 inline-flex items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground"
         data-sections-toggle
       >
         <LayoutGrid className="h-4 w-4" aria-hidden />
@@ -365,16 +365,16 @@ function UserMenu({ session, activeTeam }: { session: SessionPayload; activeTeam
         aria-label="Menu account"
         data-tour="dev-menu-toggle"
         className={cn(
-          "flex items-center gap-2 rounded-full py-1 pl-1 pr-1 transition-colors hover:bg-white/15 sm:pr-2.5",
-          (open || devActive) && "bg-white/15",
+          "flex items-center gap-2 rounded-full py-1 pl-1 pr-1 transition-colors hover:bg-muted sm:pr-2.5",
+          (open || devActive) && "bg-muted",
         )}
       >
         <Avatar name={session.fullName} size="sm" tone={isDev ? "gold" : "primary"} />
-        <span className="hidden max-w-[9rem] truncate text-sm font-semibold text-white sm:block">
+        <span className="hidden max-w-[9rem] truncate text-sm font-semibold text-foreground sm:block">
           {session.fullName}
         </span>
         <ChevronDown
-          className={cn("hidden h-4 w-4 text-white/75 transition-transform sm:block", open && "rotate-180")}
+          className={cn("hidden h-4 w-4 text-muted-foreground transition-transform sm:block", open && "rotate-180")}
         />
       </button>
 
@@ -506,17 +506,17 @@ export function AdminHeader({
 
   return (
     <>
-    <header ref={headerRef} className="site-header">
+    <header ref={headerRef} className="page-header">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
         <Link prefetch={false} href="/admin" className="flex min-w-0 items-center gap-3">
           <span className="brand-chip h-10 w-10 shrink-0 transition-transform duration-200 hover:-rotate-3">
             <Image src={crest} alt="Stemma Volley Lignano" className="h-full w-full object-contain p-0.5" loading="eager" />
           </span>
           <span className="hidden min-w-0 leading-tight min-[480px]:block">
-            <span className="block truncate font-display text-[15px] font-extrabold tracking-[-0.01em] text-white">
+            <span className="block truncate font-display text-[15px] font-extrabold tracking-[-0.01em] text-foreground">
               Volley Lignano
             </span>
-            <span className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-sand-200">
+            <span className="block text-[11px] font-semibold uppercase tracking-[0.08em] logo-subtitle">
               Area tecnici
             </span>
           </span>
@@ -547,16 +547,16 @@ export function AdminHeader({
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "group relative flex shrink-0 items-center gap-2 px-3 pb-3 pt-1.5 text-sm font-semibold transition-colors",
-                  active ? "text-white" : "text-white/75 hover:text-white",
+                  active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                <Icon className={cn("h-4 w-4", active ? "text-sand-200" : "text-white/70 group-hover:text-white")} />
+                <Icon className={cn("h-4 w-4", active ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
                 {item.label}
                 <span
                   aria-hidden
                   className={cn(
                     "absolute inset-x-2 bottom-0 h-[3px] rounded-t-full transition-colors",
-                    active ? "bg-sand-300" : "bg-transparent group-hover:bg-white/40",
+                    active ? "bg-primary" : "bg-transparent group-hover:bg-foreground/20",
                   )}
                 />
               </Link>
