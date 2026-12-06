@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import { seedDemo } from "@/lib/db/demoSeed";
 import { ADMIN_PAGES, CATEGORIES, LIVE_SCORE_TTL_MS, TEAMS } from "@/lib/types";
 import type {
   Athlete,
@@ -124,8 +125,15 @@ export function createEmptyStore(): MemoryStore {
 
 const globalForMemoryDb = globalThis as unknown as { __volleyMemoryStore?: MemoryStore };
 
+function createDemoStore(): MemoryStore {
+  const store = createEmptyStore();
+  // Solo per guardare il sito in locale: `VL_DEMO_SEED=1 npm run dev` (vedi demoSeed.ts). Mai in produzione.
+  if (process.env.VL_DEMO_SEED === "1") seedDemo(store);
+  return store;
+}
+
 const demoStore: MemoryStore =
-  globalForMemoryDb.__volleyMemoryStore ?? (globalForMemoryDb.__volleyMemoryStore = createEmptyStore());
+  globalForMemoryDb.__volleyMemoryStore ?? (globalForMemoryDb.__volleyMemoryStore = createDemoStore());
 
 function uid() {
   return crypto.randomUUID();
