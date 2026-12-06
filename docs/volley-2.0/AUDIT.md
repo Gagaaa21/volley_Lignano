@@ -100,16 +100,14 @@ Si ricostruisce **l'aspetto e l'organizzazione delle pagine** (layout, component
 Blu navy principale, blu secondario, azzurro chiaro, bianco, grigio chiaro; tipografia sportiva moderna (titoli condensati/geometrici + testo leggibile); card raffinate, icone lucide coerenti, animazioni leggere con `prefers-reduced-motion`; modalità scura; 320 px come minimo. Token in `@theme`, componenti: Button, Card, Badge, Tabs, Dialog, Sheet, Table→Cards su mobile, Form fields, Stat tile, Timeline, Avatar numero maglia.
 
 ### 5.3 Area pubblica (nuova)
-Home con identità forte (hero, prossimo match, live se in corso) · Il club · Squadre U14/U15 · Calendario · Classifica · Risultati · Statistiche **di squadra** della stagione · Diretta · **Galleria** · **News** (solo se pubblicate) · Contatti.
+Quattro schede, una cosa per schermata: Oggi (prossimo appuntamento, risultati, squadre) · Calendario · Classifica e bilancio · Diretta. Niente galleria né news (escluse dal proprietario).
 
 ### 5.4 Area admin (nuova)
-Dashboard · Squadre · Atlete · Staff · Calendario · Allenamenti · Partite · Risultati/Classifica · Statistiche · **Contenuti** (news, pagine club) · **Immagini** (libreria) · Utenti, ruoli e permessi · Sistema (backup, centro controllo). Tutte le voci attuali (presenze, schede, test fisici, certificati, scout, trasferte, pronostici…) restano, riorganizzate per aree.
+Dashboard · Squadre · Atlete · Staff · Calendario · Allenamenti · Partite · Risultati/Classifica · Statistiche · Utenti, ruoli e permessi · Sistema (backup, centro controllo). Barra in basso adattata ai permessi di ciascun account, come oggi. Tutte le voci attuali (presenze, schede, test fisici, certificati, scout, trasferte, pronostici…) restano, riorganizzate per aree.
 
 ### 5.5 Cambiamenti al database (solo additivi, **da approvare**)
-- `news_posts` (titolo, testo, immagine, stato bozza/pubblicato, date, autore) — nuova
-- `media_assets` + bucket Storage `site-media` (galleria/immagini) — nuovi
-- `club_pages` o voci in `app_settings` per presentazione club — nuova/e
-- Ruoli ulteriori: estensione compatibile di `staff` (nessuna colonna rimossa)
+- ~~News, galleria foto, gestione immagini~~ — **esclusi per decisione del proprietario (6 dicembre 2026)**: nessuna nuova tabella né bucket.
+- Ruoli ulteriori: estensione compatibile di `staff` (nessuna colonna rimossa) — ancora da decidere, solo alla fase database.
 Tutto con migrazione controllata, riportata in `supabase/schema.sql`, RLS attiva, **nessun dato esistente toccato o cancellato**.
 
 ---
@@ -141,3 +139,10 @@ Tutto con migrazione controllata, riportata in `supabase/schema.sql`, RLS attiva
 5. **Libertà sul design**: ok per un cambio totale (colori, tipografia, navigazione) mantenendo solo i dati e le funzioni?
 
 Attendo il tuo via libera: **nessuna modifica strutturale, migrazione o pubblicazione verrà fatta prima**.
+
+---
+
+## 8. Aggiornamento del 6 dicembre 2026 (dopo la prima anteprima)
+- Direzione cambiata: **stile iOS** (titoli grandi, elenchi raggruppati, barra in basso di vetro, interruttori, pannelli), **telefono prima di tutto**, uso semplice: una cosa per schermata. La prima anteprima «da tabellone sportivo» è stata scartata.
+- Fuori ambito: foto, galleria, news, gestione immagini.
+- Minivolley incluso.
