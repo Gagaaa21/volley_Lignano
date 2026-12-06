@@ -554,6 +554,12 @@
   mask-image: linear-gradient(to right, black calc(100% - 24px), transparent);
 }
 
+/* Sfumatura su tutti e due i bordi di una striscia che scorre (la barra in basso a vetro): quello che esce si dissolve. */
+@utility scroll-fade-x-both {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 14px, black calc(100% - 14px), transparent);
+  mask-image: linear-gradient(to right, transparent, black 14px, black calc(100% - 14px), transparent);
+}
+
 /* Zona da toccare di almeno 44×44 sul telefono, senza cambiare l'aspetto: un
    riquadro trasparente centrato sul controllo (che dev'essere relative o
    absolute). Solo con il dito (pointer: coarse): col mouse non cambia niente.

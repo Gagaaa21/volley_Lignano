@@ -251,8 +251,10 @@ function SectionsMenu({ items, pathname }: { items: NavItem[]; pathname: string 
   );
 }
 
-/** Le sezioni che stanno nella barra in basso (le prime quattro che l'account può vedere); le altre sono sotto «Altro». */
+/** Le sezioni che si mettono per prime nella barra in basso (le altre seguono, nell'ordine del menu). */
 const TAB_BAR_PRIORITY = ["/admin", "/admin/partite", "/admin/scout", "/admin/presenze", "/admin/allenamenti", "/admin/livescore"];
+/** Fino a tante sezioni la barra le mostra tutte, ferme; oltre, scorre di lato e compare «Altro» con l'elenco raggruppato. */
+const TAB_BAR_FIT = 5;
 
 /**
  * La barra in basso c'è dove si naviga, non dove si lavora a partita in corso: lo Scout con una partita aperta, la pulsantiera e
@@ -262,16 +264,37 @@ export function isTabBarPage(pathname: string): boolean {
   return !(/^\/admin\/scout\/[^/]+/.test(pathname) || pathname.startsWith("/admin/livescore"));
 }
 
-/** Da telefono e iPad in verticale: le sezioni principali in una barra fissa in basso e «Altro» per tutte le altre. */
+/** La pastiglia di vetro dietro l'icona della voce attiva. */
+const GLASS_PILL =
+  "scale-100 bg-white/65 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_5px_12px_-5px_rgba(15,35,70,0.35)] [:root[data-color-scheme='dark']_&]:bg-white/16 [:root[data-color-scheme='dark']_&]:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_5px_12px_-5px_rgba(0,0,0,0.6)]";
+
+/**
+ * Da telefono e iPad in verticale: una capsula di vetro fluttuante con le sezioni che l'account può usare. Con poche sezioni sono
+ * tutte lì, ferme, e la capsula si stringe attorno a loro (anche una sola o due). Con tante la capsula scorre di lato come la barra
+ * di iOS (scorrimento morbido, voci che si agganciano, bordi che sfumano) e «Altro» apre l'elenco raggruppato. La voce attiva si
+ * porta da sola al centro.
+ */
 function AdminTabBar({ items, pathname }: { items: NavItem[]; pathname: string }) {
   const [openAt, setOpenAt] = useState<string | null>(null);
   const open = openAt === pathname;
   const ref = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLUListElement>(null);
   useDismiss(open, ref, () => setOpenAt(null));
-  const main = TAB_BAR_PRIORITY.map((href) => items.find((item) => item.href === href)).filter((item): item is NavItem => Boolean(item)).slice(0, 4);
+
+  const priority = TAB_BAR_PRIORITY.flatMap((href) => items.filter((item) => item.href === href));
+  const ordered = [...priority, ...items.filter((item) => !priority.includes(item))];
+  const scrolls = ordered.length > TAB_BAR_FIT;
+
+  // La voce attiva al centro della capsula, con una scorrimento morbido (se la capsula scorre).
+  useEffect(() => {
+    const list = scroller.current;
+    const active = list?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!list || !active || !scrolls) return;
+    list.scrollTo({ left: active.offsetLeft - (list.clientWidth - active.clientWidth) / 2, behavior: "smooth" });
+  }, [pathname, scrolls]);
 
   return (
-    <div ref={ref} className="lg:hidden" data-admin-tabs>
+    <div ref={ref} className="lg:hidden" data-admin-tabs data-admin-tabs-count={ordered.length}>
       {open && (
         <div
           className="fixed inset-x-0 bottom-[calc(5.9rem+env(safe-area-inset-bottom,0px))] z-50 mx-auto max-h-[64vh] w-[min(94vw,26rem)] animate-[sheet-up_260ms_cubic-bezier(0.2,0.8,0.2,1)] space-y-3 overflow-y-auto rounded-[2rem] glass p-3.5 text-foreground"
@@ -282,14 +305,29 @@ function AdminTabBar({ items, pathname }: { items: NavItem[]; pathname: string }
       )}
       <nav
         aria-label="Sezioni principali"
-        className="glass fixed inset-x-3 bottom-[calc(0.65rem+env(safe-area-inset-bottom,0px))] z-40 mx-auto max-w-lg rounded-[2rem]"
+        className={cn(
+          "glass fixed inset-x-3 bottom-[calc(0.65rem+env(safe-area-inset-bottom,0px))] z-40 mx-auto flex max-w-lg items-center rounded-[2rem]",
+          // Poche voci: la capsula si stringe attorno a loro invece di allargarsi per tutta la riga.
+          !scrolls && ordered.length < 4 && "w-fit",
+        )}
       >
-        <ul className="grid grid-cols-5 gap-1 p-1.5">
-          {main.map((item) => {
+        <ul
+          ref={scroller}
+          className={cn(
+            "flex min-w-0 gap-1",
+            scrolls
+              ? "no-scrollbar scroll-fade-x-both flex-1 snap-x snap-proximity overflow-x-auto overscroll-x-contain scroll-smooth px-3 py-1.5"
+              : ordered.length < 4
+                ? "p-1.5"
+                : "flex-1 p-1.5",
+          )}
+          data-admin-tabs-scroll={scrolls ? "true" : undefined}
+        >
+          {ordered.map((item) => {
             const Icon = item.icon;
             const active = isActive(pathname, item.href, item.exact);
             return (
-              <li key={item.href}>
+              <li key={item.href} className={cn("snap-center", scrolls ? "w-[4.6rem] shrink-0" : "min-w-[4.6rem] flex-1")}>
                 <Link
                   prefetch={false}
                   href={item.href}
@@ -297,15 +335,18 @@ function AdminTabBar({ items, pathname }: { items: NavItem[]; pathname: string }
                   aria-current={active ? "page" : undefined}
                   className={cn("press flex flex-col items-center gap-0.5 rounded-2xl px-1 py-1.5 text-[11px] font-bold tracking-[0.01em] transition-colors", active ? "text-primary" : "text-muted-foreground")}
                 >
-                  <span className={cn("grid h-8 w-14 place-items-center rounded-full transition-[background-color,transform] duration-300", active ? "scale-100 bg-white/65 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_5px_12px_-5px_rgba(15,35,70,0.35)] [:root[data-color-scheme='dark']_&]:bg-white/16 [:root[data-color-scheme='dark']_&]:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_5px_12px_-5px_rgba(0,0,0,0.6)]" : "scale-95 bg-transparent")}>
+                  <span className={cn("grid h-8 w-14 place-items-center rounded-full transition-[background-color,transform] duration-300", active ? GLASS_PILL : "scale-95 bg-transparent")}>
                     <Icon className={cn("h-[22px] w-[22px] transition-transform duration-300", active && "-translate-y-px scale-110")} aria-hidden strokeWidth={active ? 2.4 : 2} />
                   </span>
-                  {item.label}
+                  <span className="max-w-full truncate">{item.label}</span>
                 </Link>
               </li>
             );
           })}
-          <li>
+        </ul>
+        {scrolls && (
+          <>
+            <span className="h-8 w-px shrink-0 bg-foreground/10" aria-hidden />
             <button
               type="button"
               onClick={() => setOpenAt(open ? null : pathname)}
@@ -313,15 +354,15 @@ function AdminTabBar({ items, pathname }: { items: NavItem[]; pathname: string }
               aria-haspopup="true"
               aria-label="Tutte le sezioni"
               data-sections-toggle
-              className={cn("press flex w-full flex-col items-center gap-0.5 rounded-2xl px-1 py-1.5 text-[11px] font-bold tracking-[0.01em] transition-colors", open ? "text-primary" : "text-muted-foreground")}
+              className={cn("press mx-1.5 flex w-[4.2rem] shrink-0 flex-col items-center gap-0.5 rounded-2xl px-1 py-1.5 text-[11px] font-bold tracking-[0.01em] transition-colors", open ? "text-primary" : "text-muted-foreground")}
             >
-              <span className={cn("grid h-8 w-14 place-items-center rounded-full transition-[background-color,transform] duration-300", open ? "scale-100 bg-white/65 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_5px_12px_-5px_rgba(15,35,70,0.35)] [:root[data-color-scheme='dark']_&]:bg-white/16 [:root[data-color-scheme='dark']_&]:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_5px_12px_-5px_rgba(0,0,0,0.6)]" : "scale-95 bg-transparent")}>
+              <span className={cn("grid h-8 w-14 place-items-center rounded-full transition-[background-color,transform] duration-300", open ? GLASS_PILL : "scale-95 bg-transparent")}>
                 <LayoutGrid className="h-[22px] w-[22px]" aria-hidden strokeWidth={open ? 2.4 : 2} />
               </span>
               Altro
             </button>
-          </li>
-        </ul>
+          </>
+        )}
       </nav>
     </div>
   );
