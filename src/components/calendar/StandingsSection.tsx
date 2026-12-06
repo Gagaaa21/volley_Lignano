@@ -42,6 +42,7 @@ export function StandingsSection({ standings }: { standings: PublicStandings[] }
       <div className={cn("grid gap-4", standings.length > 1 && "lg:grid-cols-2")}>
         {standings.map((entry) => {
           const stale = entry.stale;
+          const topPoints = Math.max(1, ...entry.rows.map((row) => row.points));
           return (
             <div
               key={entry.category}
@@ -106,7 +107,7 @@ export function StandingsSection({ standings }: { standings: PublicStandings[] }
                               className={cn(ours && "bg-primary-soft font-bold text-primary")}
                               aria-current={ours ? "true" : undefined}
                             >
-                              <td className="rounded-l-lg py-2 pl-1.5 text-left">
+                              <td className={cn("rounded-l-lg py-2 pl-1.5 text-left", ours && "shadow-[inset_3px_0_0_var(--color-primary)]")}>
                                 <span
                                   className={cn(
                                     "grid h-6 w-6 place-items-center rounded-full text-xs font-bold",
@@ -127,6 +128,17 @@ export function StandingsSection({ standings }: { standings: PublicStandings[] }
                                   />
                                   <div className="min-w-0 leading-tight">
                                     <p className="text-[13px] font-semibold sm:text-sm">{row.team}</p>
+                                    {/* Sul telefono i set stanno sotto il nome (la colonna Set c'è solo da tablet in su). */}
+                                    <p className={cn("mt-0.5 text-[11px] font-medium sm:hidden", ours ? "text-primary/80" : "text-muted-foreground")}>
+                                      {row.setsFor}–{row.setsAgainst} set
+                                    </p>
+                                    {/* I punti in rapporto alla capolista: si vede a colpo d'occhio chi è vicino e chi no. */}
+                                    <span className="mt-1 block h-1 w-full max-w-[9rem] overflow-hidden rounded-full bg-muted" aria-hidden>
+                                      <span
+                                        className={cn("bar-grow block h-full rounded-full", ours ? "bg-primary" : "bg-foreground/30")}
+                                        style={{ width: `${Math.round((row.points / topPoints) * 100)}%` }}
+                                      />
+                                    </span>
                                     {row.penalty !== 0 && (
                                       <p className="mt-0.5 text-[11px] font-medium text-warning">
                                         Penalizzazione −{Math.abs(row.penalty)}
