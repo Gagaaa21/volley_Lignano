@@ -62,7 +62,9 @@ test.describe("Sito pubblico", () => {
       await expect(bar).toBeVisible();
       await expect(page.locator('[data-site-tabs="header"]')).toBeHidden();
       const box = (await bar.boundingBox())!;
-      expect(box.y + box.height).toBeGreaterThan(840);
+      // La barra è una capsula di vetro che fluttua appena sopra il bordo in basso.
+      expect(box.y + box.height).toBeGreaterThan(820);
+      expect(box.y + box.height).toBeLessThanOrEqual(844);
       await expect(bar.getByRole("link", { name: "Diretta" })).toHaveAttribute("href", "/diretta");
       await bar.getByRole("link", { name: "Classifica" }).click();
       await page.waitForURL(/vista=classifica/);
