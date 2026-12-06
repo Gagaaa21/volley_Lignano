@@ -2,6 +2,7 @@
 
 # Ordini del proprietario del sito
 
+- **[Ramo `claude/volley-2-0` — Volley Lignano 2.0] Il Minivolley è INCLUSO** (ordine del proprietario del 6 dicembre 2026): si ricostruisce anche lui, con lo stesso nuovo stile. La regola qui sotto vale solo per il ramo di produzione.
 - **Minivolley: da ignorare, fino a nuovo ordine.** Quando si fanno modifiche, valgono per U14/U15: il Minivolley non si tocca, non si prova e non si estende (se una pagina è in comune, il Minivolley segue da sé, ma non gli si dedica lavoro né test). Il proprietario dirà quando togliere questa regola.
 - **Usare le skill gratuite.** Ogni volta che serve, si usano tutte le skill gratuite che aiutano a finire il lavoro più in fretta e meglio (es. security-review, code-review, simplify, run).
 - **Supabase: interventi autorizzati in automatico.** Migrazioni SQL, controlli, correzioni di permessi, indici e impostazioni sul progetto Supabase si fanno senza chiedere; ogni modifica allo schema va riportata anche in `supabase/schema.sql`.
