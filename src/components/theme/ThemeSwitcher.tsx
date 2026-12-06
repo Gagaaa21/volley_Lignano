@@ -68,7 +68,7 @@ export function ThemeSync() {
 export function ThemeSegmented({ className }: { className?: string }) {
   const [preference, choose] = useThemePreference();
   return (
-    <div role="group" aria-label="Tema del sito" className={cn("flex gap-0.5 rounded-xl bg-muted p-1", className)} data-theme-switcher>
+    <div role="group" aria-label="Tema del sito" className={cn("flex gap-0.5 rounded-full bg-muted/80 p-1 shadow-[inset_0_1px_3px_rgba(15,35,70,0.14)] ring-1 ring-black/[0.04]", className)} data-theme-switcher>
       {OPTIONS.map(({ value, icon: Icon, short }) => {
         const active = preference === value;
         return (

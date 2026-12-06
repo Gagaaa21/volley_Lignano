@@ -316,8 +316,7 @@ export default async function AdminDashboardPage({
             <LinkButton
               href={`/admin/partite/${nextMatchRow.id}`}
               size="sm"
-              variant="outline"
-              className="border-white/0 bg-white text-sea-700 hover:bg-white/90 hover:text-sea-800"
+              variant="onDarkSolid"
               data-next-match-callups
             >
               <ShieldCheck className="h-4 w-4" />
@@ -327,8 +326,7 @@ export default async function AdminDashboardPage({
               <LinkButton
                 href={`/admin/assenze/partita/${nextMatchRow.id}`}
                 size="sm"
-                variant="outline"
-                className="border-white/25 bg-white/12 text-white hover:bg-white/20 hover:text-white"
+                variant="onDark"
                 data-next-match-absences
               >
                 <CalendarX2 className="h-4 w-4" />
@@ -339,8 +337,7 @@ export default async function AdminDashboardPage({
               <LinkButton
                 href={`/admin/trasferte/${nextMatchRow.id}`}
                 size="sm"
-                variant="outline"
-                className="border-white/25 bg-white/12 text-white hover:bg-white/20 hover:text-white"
+                variant="onDark"
                 data-next-match-trip
               >
                 <Car className="h-4 w-4" />
@@ -351,8 +348,7 @@ export default async function AdminDashboardPage({
               <LinkButton
                 href={`/admin/scout/${nextMatchRow.id}`}
                 size="sm"
-                variant="outline"
-                className="border-white/25 bg-white/12 text-white hover:bg-white/20 hover:text-white"
+                variant="onDark"
                 data-next-match-scout
               >
                 <Binoculars className="h-4 w-4" />

@@ -271,7 +271,7 @@ function AdminTabBar({ items, pathname }: { items: NavItem[]; pathname: string }
     <div ref={ref} className="lg:hidden" data-admin-tabs>
       {open && (
         <div
-          className="fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] z-50 mx-auto max-h-[68vh] w-[min(94vw,26rem)] animate-[sheet-up_260ms_cubic-bezier(0.2,0.8,0.2,1)] space-y-3 overflow-y-auto rounded-3xl border border-border bg-popover p-3.5 text-foreground shadow-pop"
+          className="fixed inset-x-0 bottom-[calc(5.9rem+env(safe-area-inset-bottom,0px))] z-50 mx-auto max-h-[64vh] w-[min(94vw,26rem)] animate-[sheet-up_260ms_cubic-bezier(0.2,0.8,0.2,1)] space-y-3 overflow-y-auto rounded-[2rem] glass p-3.5 text-foreground"
           data-sections-panel
         >
           <SectionGroups items={items} pathname={pathname} />
@@ -279,9 +279,9 @@ function AdminTabBar({ items, pathname }: { items: NavItem[]; pathname: string }
       )}
       <nav
         aria-label="Sezioni principali"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/92 pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-10px_30px_-14px_rgba(12,29,54,0.35)] backdrop-blur-[16px] backdrop-saturate-150"
+        className="glass fixed inset-x-3 bottom-[calc(0.65rem+env(safe-area-inset-bottom,0px))] z-40 mx-auto max-w-lg rounded-[2rem]"
       >
-        <ul className="mx-auto grid max-w-lg grid-cols-5 gap-1 px-2 pb-1.5 pt-1.5">
+        <ul className="grid grid-cols-5 gap-1 p-1.5">
           {main.map((item) => {
             const Icon = item.icon;
             const active = isActive(pathname, item.href, item.exact);
@@ -294,7 +294,7 @@ function AdminTabBar({ items, pathname }: { items: NavItem[]; pathname: string }
                   aria-current={active ? "page" : undefined}
                   className={cn("press flex flex-col items-center gap-0.5 rounded-2xl px-1 py-1.5 text-[11px] font-bold tracking-[0.01em] transition-colors", active ? "text-primary" : "text-muted-foreground")}
                 >
-                  <span className={cn("grid h-8 w-14 place-items-center rounded-full transition-[background-color,transform] duration-300", active ? "scale-100 bg-primary-soft" : "scale-95 bg-transparent")}>
+                  <span className={cn("grid h-8 w-14 place-items-center rounded-full transition-[background-color,transform] duration-300", active ? "scale-100 bg-white/65 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_5px_12px_-5px_rgba(15,35,70,0.35)] [:root[data-color-scheme='dark']_&]:bg-white/16 [:root[data-color-scheme='dark']_&]:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_5px_12px_-5px_rgba(0,0,0,0.6)]" : "scale-95 bg-transparent")}>
                     <Icon className={cn("h-[22px] w-[22px] transition-transform duration-300", active && "-translate-y-px scale-110")} aria-hidden strokeWidth={active ? 2.4 : 2} />
                   </span>
                   {item.label}
@@ -312,7 +312,7 @@ function AdminTabBar({ items, pathname }: { items: NavItem[]; pathname: string }
               data-sections-toggle
               className={cn("press flex w-full flex-col items-center gap-0.5 rounded-2xl px-1 py-1.5 text-[11px] font-bold tracking-[0.01em] transition-colors", open ? "text-primary" : "text-muted-foreground")}
             >
-              <span className={cn("grid h-8 w-14 place-items-center rounded-full transition-[background-color,transform] duration-300", open ? "scale-100 bg-primary-soft" : "scale-95 bg-transparent")}>
+              <span className={cn("grid h-8 w-14 place-items-center rounded-full transition-[background-color,transform] duration-300", open ? "scale-100 bg-white/65 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_5px_12px_-5px_rgba(15,35,70,0.35)] [:root[data-color-scheme='dark']_&]:bg-white/16 [:root[data-color-scheme='dark']_&]:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_5px_12px_-5px_rgba(0,0,0,0.6)]" : "scale-95 bg-transparent")}>
                 <LayoutGrid className="h-[22px] w-[22px]" aria-hidden strokeWidth={open ? 2.4 : 2} />
               </span>
               Altro

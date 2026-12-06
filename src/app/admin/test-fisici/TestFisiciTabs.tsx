@@ -10,7 +10,7 @@ export function TestFisiciTabs({ active }: { active: "atlete" | "riepilogo" }) {
       isActive ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground",
     );
   return (
-    <nav aria-label="Vista dei test fisici" className="mb-5 inline-flex rounded-xl bg-muted p-1">
+    <nav aria-label="Vista dei test fisici" className="mb-5 inline-flex rounded-full bg-muted/80 p-1 shadow-[inset_0_1px_3px_rgba(15,35,70,0.14)] ring-1 ring-black/[0.04]">
       <Link prefetch={false}
         href="/admin/test-fisici"
         className={tab(active === "atlete")}

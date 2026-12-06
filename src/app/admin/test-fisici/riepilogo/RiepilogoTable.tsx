@@ -203,7 +203,7 @@ export function RiepilogoTable({ athletes }: { athletes: OverviewAthlete[] }) {
   return (
     <div data-test-riepilogo>
       <div className="mb-4 flex flex-wrap items-end gap-3">
-        <div className="inline-flex rounded-xl bg-muted p-1" role="group" aria-label="Cosa mostrare">
+        <div className="inline-flex rounded-full bg-muted/80 p-1 shadow-[inset_0_1px_3px_rgba(15,35,70,0.14)] ring-1 ring-black/[0.04]" role="group" aria-label="Cosa mostrare">
           {(Object.keys(VIEW_LABELS) as View[]).map((v) => (
             <button
               key={v}

@@ -26,7 +26,7 @@ export function SegmentedLinks({
       aria-label={ariaLabel}
       data-tour={dataTour}
       className={cn(
-        "inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-xl bg-muted p-1 no-scrollbar",
+        "inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full bg-muted/80 p-1 shadow-[inset_0_1px_3px_rgba(15,35,70,0.14)] ring-1 ring-black/[0.04] no-scrollbar",
         stretch && "flex w-full sm:inline-flex sm:w-auto",
         className,
       )}
@@ -39,10 +39,10 @@ export function SegmentedLinks({
           scroll={false}
           style={item.active && transitionName ? { viewTransitionName: transitionName } : undefined}
           className={cn(
-            "press whitespace-nowrap rounded-lg px-3 py-1.5 text-center text-sm font-semibold transition-colors",
+            "press whitespace-nowrap rounded-full px-3 py-1.5 text-center text-sm font-semibold transition-colors",
             stretch && "flex-1 sm:flex-none",
             item.active
-              ? "bg-surface text-foreground shadow-[0_1px_2px_rgba(15,30,50,0.08),0_0_0_1px_rgba(15,30,50,0.04)]"
+              ? "bg-white text-foreground shadow-[inset_0_1px_0_#fff,0_3px_8px_-2px_rgba(15,35,70,0.3),0_0_0_0.5px_rgba(15,35,70,0.08)] [:root[data-color-scheme='dark']_&]:bg-white/20 [:root[data-color-scheme='dark']_&]:shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_3px_8px_-2px_rgba(0,0,0,0.6)]"
               : "text-muted-foreground hover:text-foreground",
           )}
         >
@@ -71,7 +71,7 @@ export function SegmentedButtons<T extends string>({
     <div
       role="group"
       aria-label={ariaLabel}
-      className={cn("inline-flex items-center gap-0.5 rounded-xl bg-muted p-1", className)}
+      className={cn("inline-flex items-center gap-0.5 rounded-full bg-muted/80 p-1 shadow-[inset_0_1px_3px_rgba(15,35,70,0.14)] ring-1 ring-black/[0.04]", className)}
     >
       {items.map((item) => {
         const active = item.value === value;
@@ -83,9 +83,9 @@ export function SegmentedButtons<T extends string>({
             aria-pressed={active}
             onClick={() => onChange(item.value)}
             className={cn(
-              "hit-area relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-semibold transition-colors",
+              "hit-area relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-semibold transition-colors",
               active
-                ? "bg-surface text-foreground shadow-[0_1px_2px_rgba(15,30,50,0.08),0_0_0_1px_rgba(15,30,50,0.04)]"
+                ? "bg-white text-foreground shadow-[inset_0_1px_0_#fff,0_3px_8px_-2px_rgba(15,35,70,0.3),0_0_0_0.5px_rgba(15,35,70,0.08)] [:root[data-color-scheme='dark']_&]:bg-white/20 [:root[data-color-scheme='dark']_&]:shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_3px_8px_-2px_rgba(0,0,0,0.6)]"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >

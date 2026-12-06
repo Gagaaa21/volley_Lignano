@@ -116,7 +116,7 @@ export function FormActions({ children, className }: { children: ReactNode; clas
   return (
     <div
       className={cn(
-        "flex flex-col-reverse gap-2 border-t border-border pt-5 max-lg:sticky max-lg:bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] max-lg:z-30 max-lg:-mx-4 max-lg:border-t-0 max-lg:bg-[linear-gradient(to_top,var(--color-background)_72%,transparent)] max-lg:px-4 max-lg:pb-3 max-lg:pt-6 sm:flex-row sm:items-center sm:justify-end [&>*]:w-full sm:[&>*]:w-auto",
+        "flex flex-col-reverse gap-2 border-t border-border pt-5 max-lg:sticky max-lg:bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] max-lg:z-30 max-lg:-mx-4 max-lg:border-t-0 max-lg:bg-[linear-gradient(to_top,var(--color-background)_72%,transparent)] max-lg:px-4 max-lg:pb-3 max-lg:pt-6 sm:flex-row sm:items-center sm:justify-end [&>*]:w-full sm:[&>*]:w-auto",
         className,
       )}
     >
@@ -143,13 +143,13 @@ export function RadioSegment<T extends string>({
   className?: string;
 }) {
   return (
-    <div className={cn("flex gap-1 rounded-xl bg-muted p-1", className)}>
+    <div className={cn("flex gap-1 rounded-full bg-muted/80 p-1 shadow-[inset_0_1px_3px_rgba(15,35,70,0.14)] ring-1 ring-black/[0.04]", className)}>
       {options.map((opt) => (
         <label
           key={opt.value}
           // «relative»: il pallino nascosto (sr-only) resta dentro il suo pulsante, e non in un punto qualunque della pagina
           // (lì riceverebbe il tocco e il fuoco sbagliati).
-          className="relative flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-3 text-center text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground sm:py-2 has-[:checked]:bg-surface has-[:checked]:text-foreground has-[:checked]:shadow-[0_1px_2px_rgba(15,30,50,0.1),0_0_0_1px_rgba(15,30,50,0.04)] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/40"
+          className="relative flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 py-3 text-center text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground sm:py-2 has-[:checked]:bg-white has-[:checked]:text-foreground has-[:checked]:shadow-[inset_0_1px_0_#fff,0_3px_8px_-2px_rgba(15,35,70,0.3),0_0_0_0.5px_rgba(15,35,70,0.08)] [:root[data-color-scheme='dark']_&]:has-[:checked]:bg-white/20 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/40"
         >
           <input
             type="radio"

@@ -61,13 +61,13 @@ export function SiteTabs({ active, cat, variant }: { active: SiteTab; cat?: stri
   return (
     <>
       {/* Lo spazio sotto la pagina, perché la barra fissa non copra il fondo. */}
-      <div aria-hidden className="h-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:hidden" />
+      <div aria-hidden className="h-[calc(5.6rem+env(safe-area-inset-bottom,0px))] md:hidden" />
       <nav
         aria-label={label}
         data-site-tabs="bar"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/92 pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-10px_30px_-14px_rgba(12,29,54,0.35)] backdrop-blur-[16px] backdrop-saturate-150 md:hidden"
+        className="glass fixed inset-x-3 bottom-[calc(0.65rem+env(safe-area-inset-bottom,0px))] z-40 mx-auto max-w-md rounded-[2rem] md:hidden"
       >
-        <ul className="mx-auto grid max-w-md grid-cols-4 gap-1 px-2 pt-1.5 pb-1.5">
+        <ul className="grid grid-cols-4 gap-1 p-1.5">
           {ITEMS.map((item) => {
             const Icon = item.icon;
             const current = item.id === active;
@@ -85,7 +85,7 @@ export function SiteTabs({ active, cat, variant }: { active: SiteTab; cat?: stri
                   <span
                     className={cn(
                       "grid h-8 w-14 place-items-center rounded-full transition-[background-color,transform] duration-300",
-                      current ? "bg-primary-soft scale-100" : "bg-transparent scale-95",
+                      current ? "scale-100 bg-white/65 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_5px_12px_-5px_rgba(15,35,70,0.35)] [:root[data-color-scheme='dark']_&]:bg-white/16 [:root[data-color-scheme='dark']_&]:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_5px_12px_-5px_rgba(0,0,0,0.6)]" : "bg-transparent scale-95",
                     )}
                   >
                     <Icon className={cn("h-[22px] w-[22px] transition-transform duration-300", current && "-translate-y-px scale-110")} aria-hidden strokeWidth={current ? 2.4 : 2} />

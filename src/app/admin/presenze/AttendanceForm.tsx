@@ -132,7 +132,7 @@ export function AttendanceForm({
                   </div>
                 </div>
                 {/* Nome a sinistra e scelta a destra, nella stessa riga: sul telefono i pulsanti hanno solo l'icona (✓ presente, ✕ assente). */}
-                <div className="flex shrink-0 gap-1 rounded-xl bg-muted p-1">
+                <div className="flex shrink-0 gap-1 rounded-full bg-muted/80 p-1 shadow-[inset_0_1px_3px_rgba(15,35,70,0.14)] ring-1 ring-black/[0.04]">
                   <SegmentButton active={isPresent} label="Presente" onClick={() => setStatus(athlete.id, "present")}>
                     <Check className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                     <span className="hidden sm:inline">Presente</span>
@@ -145,7 +145,7 @@ export function AttendanceForm({
               </div>
 
               {!isPresent && (
-                <div className="mt-2.5 flex gap-1 rounded-xl bg-muted p-1">
+                <div className="mt-2.5 flex gap-1 rounded-full bg-muted/80 p-1 shadow-[inset_0_1px_3px_rgba(15,35,70,0.14)] ring-1 ring-black/[0.04]">
                   <SegmentButton
                     active={status === "excused"}
                     tone="warning"

@@ -1747,3 +1747,117 @@
     z-index: 1;
   }
 }
+
+/* ───────── Vetro liquido (stile iOS) ─────────
+   Un materiale trasparente che sfoca e satura quello che ha dietro, con il filo di luce sul bordo in alto, un riflesso
+   morbido e l'ombra sotto. La sfocatura sta nelle classi di Tailwind (@apply) e non scritta a mano: nel CSS compilato la
+   regola a mano perdeva `backdrop-filter` (vedi page-header). Senza sfocatura (browser vecchi) resta un velo quasi pieno. */
+@utility glass {
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.32)),
+    color-mix(in oklab, var(--card) 28%, transparent);
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 0 0 0.5px rgba(15, 35, 70, 0.07),
+    0 12px 28px -14px rgba(15, 35, 70, 0.38),
+    0 2px 6px rgba(15, 35, 70, 0.08);
+  @apply backdrop-blur-[22px] backdrop-saturate-[1.8];
+}
+:root[data-color-scheme="dark"] .glass {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.05)),
+    rgba(18, 28, 48, 0.42);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    0 14px 30px -14px rgba(0, 0, 0, 0.7),
+    0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* Vetro colorato: il pulsante principale. `--tint` dà il colore (di partenza il blu d'azione). */
+@utility glass-tint {
+  position: relative;
+  isolation: isolate;
+  --tint: var(--primary);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.08) 48%, rgba(255, 255, 255, 0) 100%),
+    color-mix(in oklab, var(--tint) 90%, transparent);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -10px 16px -10px color-mix(in oklab, var(--tint) 55%, black),
+    0 12px 24px -12px color-mix(in oklab, var(--tint) 75%, transparent),
+    0 2px 5px rgba(15, 35, 70, 0.14);
+  @apply backdrop-blur-[14px] backdrop-saturate-[1.6];
+}
+
+/* Vetro sopra un fondo colorato o scuro (le carte blu): un velo bianco trasparente. */
+@utility glass-on-dark {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.08));
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 10px 22px -12px rgba(5, 15, 40, 0.55);
+  color: #fff;
+  @apply backdrop-blur-[16px] backdrop-saturate-[1.6];
+}
+@utility glass-on-dark-solid {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.82));
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 12px 24px -12px rgba(5, 15, 40, 0.6);
+  color: var(--color-sea-700);
+}
+
+/* Il fondo dietro al vetro: due aloni di colore molto leggeri, fermi mentre si scorre (come lo sfondo di iOS), perché il vetro
+   abbia qualcosa da sfocare. Sulla Dashboard e sulle altre pagine dell'area riservata e del sito. */
+@utility ambient {
+  background-image:
+    radial-gradient(60rem 38rem at 8% -6%, color-mix(in oklab, var(--color-sea-300) 26%, transparent), transparent 62%),
+    radial-gradient(52rem 34rem at 100% 12%, color-mix(in oklab, var(--color-sand-300) 22%, transparent), transparent 60%),
+    radial-gradient(46rem 30rem at 50% 108%, color-mix(in oklab, var(--color-sea-400) 16%, transparent), transparent 62%);
+  background-attachment: fixed;
+}
+:root[data-color-scheme="dark"] .ambient {
+  background-image:
+    radial-gradient(60rem 38rem at 8% -6%, color-mix(in oklab, var(--color-sea-500) 22%, transparent), transparent 62%),
+    radial-gradient(52rem 34rem at 100% 12%, color-mix(in oklab, var(--color-sand-400) 9%, transparent), transparent 60%),
+    radial-gradient(46rem 30rem at 50% 108%, color-mix(in oklab, var(--color-sea-600) 20%, transparent), transparent 62%);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-tint,
+  .glass-on-dark {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* Vetro per i fogli con molto testo (finestre dei dettagli): più opaco, così si legge, ma con lo stesso bordo di luce. */
+@utility glass-sheet {
+  position: relative;
+  isolation: isolate;
+  background: color-mix(in oklab, var(--card) 84%, transparent);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 30px 70px -30px rgba(10, 25, 55, 0.6);
+  @apply backdrop-blur-[28px] backdrop-saturate-[1.8];
+}
+:root[data-color-scheme="dark"] .glass-sheet {
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 30px 70px -30px rgba(0, 0, 0, 0.8);
+}

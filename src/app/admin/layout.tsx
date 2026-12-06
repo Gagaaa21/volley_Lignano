@@ -27,7 +27,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const team = allowedTeams.includes(requestedTeam) ? requestedTeam : (allowedTeams[0] ?? "u14u15");
 
   return (
-    <div className="app-surface flex min-h-screen flex-col">
+    <div className="app-surface ambient flex min-h-screen flex-col">
       <AdminHeader session={session} allowedPages={allowedPages} allowedTeams={allowedTeams} activeTeam={team} />
       <Tour session={session} allowedPages={allowedPages} allowedTeams={allowedTeams} activeTeam={team} />
       {session.testMode && (

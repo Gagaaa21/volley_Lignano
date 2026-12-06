@@ -136,7 +136,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const recordsShown = seasonRecord.filter((record) => activeCategory === "all" || record.category === activeCategory);
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="ambient flex min-h-screen flex-col">
       <PublicHeader nav={<SiteTabs active={tab} cat={catForTabs} variant="header" />} />
       {tab === "calendario" && <PublicTour team="u14u15" />}
       <LiveScoreBanner team="u14u15" />
