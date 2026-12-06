@@ -4,6 +4,7 @@ import { format, parseISO } from "date-fns";
 import { it } from "date-fns/locale";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { CATEGORY_LABELS } from "@/lib/category";
 import { GradeBar, GradeLegend } from "@/components/scout/GradeChart";
 import { TOUCH_SKILLS } from "@/lib/scout/touches";
 import { athleteRates, type AthleteMatchPoint, type AthleteProfile } from "@/lib/scout/athleteStats";
@@ -134,29 +135,66 @@ export function SplitBar({ parts, total }: { parts: { label: string; value: numb
   );
 }
 
-/** La scheda dell'atleta nell'elenco: numero, nome e i tre numeri che contano. */
-export function AthleteTile({ athlete, href }: { athlete: AthleteProfile; href: string }) {
-  const rates = athleteRates(athlete);
+/** La scheda dell'atleta nell'elenco: numero, nome e, a colpo d'occhio, certificato, presenze, punti e ultimo test. */
+export function AthleteTile({
+  href,
+  id,
+  number,
+  name,
+  category,
+  points,
+  matches,
+  attendancePct,
+  certificate,
+  lastTest,
+  note,
+}: {
+  href: string;
+  id: string;
+  number: string | null;
+  name: string;
+  category: "U14" | "U15" | null;
+  points: number | null;
+  matches: number;
+  attendancePct?: number | null;
+  certificate?: { badge: string; tone: "success" | "danger" | "warning" } | null;
+  lastTest?: string | null;
+  note?: string;
+}) {
   return (
     <Link
       prefetch={false}
       href={href}
-      data-athlete-tile={athlete.key}
-      className="stat-card press group flex items-center gap-3.5 p-4 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-raised"
+      data-athlete-tile={id}
+      className="stat-card press group flex flex-col gap-3 p-4 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-raised"
     >
-      <NumberBadge number={athlete.number} />
-      <span className="min-w-0 flex-1">
-        <span className="block truncate font-semibold text-foreground group-hover:text-primary">{athlete.name}</span>
-        <span className="text-[13px] text-muted-foreground">
-          {athlete.libero ? "Libero · " : ""}
-          {athlete.matches} {athlete.matches === 1 ? "partita" : "partite"}
-          {rates.pointsPerMatch !== null ? ` · ${String(rates.pointsPerMatch).replace(".", ",")} punti a partita` : ""}
+      <span className="flex items-center gap-3.5">
+        <NumberBadge number={number} />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-semibold text-foreground group-hover:text-primary">{name}</span>
+          <span className="text-[13px] text-muted-foreground">
+            {note ?? (category ? CATEGORY_LABELS[category] : "Atleta")}
+            {matches > 0 ? ` · ${matches} ${matches === 1 ? "partita" : "partite"}` : ""}
+          </span>
         </span>
+        {points !== null && (
+          <span className="shrink-0 text-right">
+            <span className="display-wide tabular block text-[1.5rem] leading-none text-foreground">{points}</span>
+            <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">punti</span>
+          </span>
+        )}
       </span>
-      <span className="shrink-0 text-right">
-        <span className="display-wide tabular block text-[1.5rem] leading-none text-foreground">{athlete.all.points}</span>
-        <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">punti</span>
-      </span>
+      {(certificate || attendancePct !== undefined || lastTest !== undefined) && (
+        <span className="flex flex-wrap items-center gap-1.5 border-t border-border pt-3">
+          {certificate && <StatusPill tone={certificate.tone}>{certificate.badge}</StatusPill>}
+          {attendancePct !== undefined && (
+            <StatusPill tone={attendancePct === null ? "neutral" : attendancePct >= 75 ? "success" : attendancePct >= 50 ? "warning" : "danger"} title="Allenamenti registrati in cui era presente">
+              {attendancePct === null ? "Presenze: –" : `Presenze ${attendancePct}%`}
+            </StatusPill>
+          )}
+          {lastTest !== undefined && <StatusPill tone="neutral">{lastTest ? `Test ${format(parseISO(lastTest), "d MMM", { locale: it })}` : "Nessun test"}</StatusPill>}
+        </span>
+      )}
     </Link>
   );
 }
@@ -211,6 +249,85 @@ export function ReceptionBlock({ athlete }: { athlete: AthleteProfile }) {
         <RateBar label="Positiva (# e +)" value={rates.receptionPositivePct} tone="success" />
         <RateBar label="Perfetta (#)" value={rates.receptionPerfectPct} tone="primary" />
         <RateBar label="Errori" value={rates.receptionErrorPct} tone="danger" />
+      </div>
+    </div>
+  );
+}
+
+/** Una pastiglia di stato (certificato, presenze…): tono e testo, come i bollini del resto del sito. */
+export function StatusPill({ tone, children, title }: { tone: "success" | "warning" | "danger" | "neutral"; children: ReactNode; title?: string }) {
+  const classes = {
+    success: "bg-success-soft text-success",
+    warning: "bg-warning-soft text-warning",
+    danger: "bg-destructive/10 text-destructive",
+    neutral: "bg-muted text-muted-foreground",
+  } as const;
+  return (
+    <span title={title} className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold", classes[tone])}>
+      {children}
+    </span>
+  );
+}
+
+const ATTENDANCE_DOT = { present: "bg-success", excused: "bg-warning", unexcused: "bg-destructive" } as const;
+const ATTENDANCE_NAME = { present: "Presente", excused: "Assente giustificata", unexcused: "Assente non giustificata" } as const;
+
+/** Una fila di pallini, uno per allenamento (dal più vecchio al più recente): verde presente, giallo giustificata, rosso no. */
+export function AttendanceStrip({ entries }: { entries: { date: string; title: string; status: "present" | "excused" | "unexcused" }[] }) {
+  const ordered = [...entries].reverse();
+  return (
+    <div data-attendance-strip>
+      <ul className="flex flex-wrap gap-1.5" aria-label="Ultimi allenamenti">
+        {ordered.map((entry) => (
+          <li
+            key={`${entry.date}-${entry.title}`}
+            title={`${format(parseISO(entry.date), "d MMM", { locale: it })} · ${entry.title}: ${ATTENDANCE_NAME[entry.status]}`}
+            className={cn("h-3.5 w-3.5 rounded-full", ATTENDANCE_DOT[entry.status])}
+          >
+            <span className="sr-only">
+              {format(parseISO(entry.date), "d MMM", { locale: it })}: {ATTENDANCE_NAME[entry.status]}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 flex flex-wrap gap-x-3 text-[11px] text-muted-foreground">
+        <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-success" aria-hidden />presente</span>
+        <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-warning" aria-hidden />giustificata</span>
+        <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-destructive" aria-hidden />non giustificata</span>
+      </p>
+    </div>
+  );
+}
+
+/** La barra della validità del certificato: dalla visita alla scadenza, con il segno di oggi e la parte rossa dell'ultimo mese. */
+export function CertificateBar({ today, warning, tone }: { today: number; warning: number; tone: "success" | "warning" | "danger" }) {
+  return (
+    <div className="relative h-2.5 overflow-hidden rounded-full bg-muted" role="img" aria-label={`Oggi a ${Math.round(today * 100)}% della validità`}>
+      <span className="absolute inset-y-0 right-0 bg-destructive/25" style={{ left: `${warning * 100}%` }} aria-hidden />
+      <span className={cn("bar-grow absolute inset-y-0 left-0 rounded-full", tone === "success" ? "bg-success" : tone === "warning" ? "bg-warning" : "bg-destructive")} style={{ width: `${today * 100}%` }} />
+    </div>
+  );
+}
+
+/** Piccole barre di un valore nel tempo (dal più vecchio): per vedere se un test migliora, senza assi. */
+export function SparkBars({ values, unit, labels }: { values: number[]; unit: string; labels: string[] }) {
+  const max = Math.max(...values, 0.0001);
+  return (
+    <div data-test-trend>
+      <div className="flex h-20 items-end gap-1.5" role="img" aria-label={`Andamento: ${values.map((value, i) => `${labels[i]} ${value} ${unit}`).join(", ")}`}>
+        {values.map((value, i) => (
+          <div key={`${labels[i]}-${i}`} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-1" title={`${labels[i]}: ${value} ${unit}`}>
+            <span className="tabular text-[10px] font-bold text-foreground">{String(Math.round(value * 10) / 10).replace(".", ",")}</span>
+            <span className="bar-grow w-full max-w-[1.75rem] rounded-t-md bg-[var(--color-u14-strong)]" style={{ height: `${Math.max(4, (value / max) * 52)}px` }} />
+          </div>
+        ))}
+      </div>
+      <div className="mt-1 flex gap-1.5" aria-hidden>
+        {labels.map((label, i) => (
+          <span key={`${label}-${i}`} className="min-w-0 flex-1 truncate text-center text-[10px] font-semibold text-muted-foreground">
+            {label}
+          </span>
+        ))}
       </div>
     </div>
   );
