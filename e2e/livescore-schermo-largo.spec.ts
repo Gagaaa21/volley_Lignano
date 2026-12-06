@@ -209,6 +209,8 @@ test("schermo largo: i punti ai lati del campo, il tabellone sopra, le azioni so
   await expect(pointLeft).toBeDisabled();
   await expect(pointRight).toBeDisabled();
   expect(await stageOverflow(page)).toBeLessThanOrEqual(1);
+  // La cifra «pulsa» per 320 ms a ogni punto: si misura a animazione finita, altrimenti la misura dipende dal momento.
+  await page.waitForTimeout(500);
   const shrunk = await box(page.locator("[data-livescore-digit]").first());
   const shrunkBoard = await box(page.locator("[data-livescore-scores]"));
   expect(shrunk.y).toBeGreaterThanOrEqual(shrunkBoard.y - 1);
