@@ -407,7 +407,7 @@ export default async function AdminDashboardPage({
           <SectionHeading
             title="Prossimi impegni"
             action={
-              <Link prefetch={false} href="/admin/allenamenti" className="text-sm font-semibold text-primary hover:underline">
+              <Link prefetch={false} href="/admin/allenamenti" className="hit-area relative inline-flex items-center text-sm font-semibold text-primary hover:underline">
                 Calendario
               </Link>
             }
