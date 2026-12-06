@@ -55,7 +55,7 @@ export function MonthGrid({
                     isCurrentDay
                       ? "bg-primary text-primary-foreground shadow-[0_2px_6px_-1px_color-mix(in_oklab,var(--primary)_55%,transparent)]"
                       : !inMonth
-                        ? "text-muted-foreground/45"
+                        ? "text-muted-foreground/80"
                         : isPast
                           ? "text-muted-foreground"
                           : "text-foreground",

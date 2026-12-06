@@ -70,7 +70,7 @@ export function Logo({
           </span>
           <span
             className={cn(
-              "text-[10.5px] font-semibold uppercase leading-none tracking-[0.14em]",
+              "text-[11px] font-semibold uppercase leading-none tracking-[0.14em]",
               inverted ? "text-sand-200" : "logo-subtitle",
             )}
           >
