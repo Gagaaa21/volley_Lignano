@@ -639,7 +639,7 @@ function normalizedName(name: string): string {
  * scritta a mano non ha un id che duri tra partite diverse, quindi si
  * riconosce dal nome.
  */
-function seasonKey(p: Pick<PlayerStats, "id" | "name">): string {
+export function seasonKey(p: Pick<PlayerStats, "id" | "name">): string {
   return isManualPlayer(p.id) ? `n:${normalizedName(p.name)}` : p.id;
 }
 

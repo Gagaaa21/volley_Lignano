@@ -25,6 +25,7 @@ import {
   Stethoscope,
   Swords,
   Target,
+  ChartNoAxesColumn,
   Users,
   Volleyball,
 } from "lucide-react";
@@ -77,6 +78,8 @@ const DEV_NAV_ITEMS: { href: string; label: string; icon: typeof LayoutDashboard
   { href: "/admin/manutenzione", label: "Manutenzione", icon: Gauge, tourId: "nav-manutenzione" },
   // Per il Developer i Pronostici stanno qui, nel menu dell'account, e non nella barra delle sezioni (gli Admin li hanno in barra).
   { href: "/admin/pronostici", label: "Pronostici", icon: Target, tourId: "nav-pronostici", page: "pronostici" },
+  // Statistiche delle atlete dagli Scout: per ora solo per il Developer (la pagina lo controlla da sé), come lo Scout solo U14/U15.
+  { href: "/admin/statistiche", label: "Statistiche atlete", icon: ChartNoAxesColumn, tourId: "nav-statistiche", page: "scout" },
 ];
 
 /** Le voci della barra che il Developer trova nel menu dell'account, non nella barra. */
