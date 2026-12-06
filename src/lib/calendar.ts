@@ -44,6 +44,27 @@ export function getUpcomingAgendaRange(today: Date = new Date()): { start: Date;
   return { start: today, end: addDays(today, 29) };
 }
 
+/** Una partita si considera ancora «in corso» per questo tempo dopo il fischio d'inizio, poi è passata. */
+export const MATCH_DURATION_MS = 3 * 60 * 60 * 1000;
+
+/** Una partita (data e ora «YYYY-MM-DDTHH:mm») è già finita, o quasi sicuramente? */
+export function matchHasPassed(matchDate: string, now: Date = new Date()): boolean {
+  const start = new Date(matchDate.slice(0, 16)).getTime();
+  return Number.isFinite(start) && start + MATCH_DURATION_MS <= now.getTime();
+}
+
+/**
+ * L'impegno è già passato? Di un giorno prima sì; di oggi un allenamento quando è finito (l'ora di fine) e una partita tre ore
+ * dopo l'inizio. Serve a «Prossimo appuntamento»: non deve mostrare l'allenamento di stasera alle 22.
+ */
+export function eventHasPassed(event: CalendarEvent, now: Date = new Date()): boolean {
+  const today = format(now, "yyyy-MM-dd");
+  if (event.date < today) return true;
+  if (event.date > today) return false;
+  if (event.kind === "training") return event.endTime <= format(now, "HH:mm");
+  return matchHasPassed(`${event.date}T${event.time}`, now);
+}
+
 export function groupEventsByDate(events: CalendarEvent[]): Map<string, CalendarEvent[]> {
   const map = new Map<string, CalendarEvent[]>();
   for (const event of sortEvents(events)) {

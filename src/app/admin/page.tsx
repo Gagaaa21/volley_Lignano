@@ -27,7 +27,7 @@ import { getActiveRepo } from "@/lib/db";
 import { requireStaff, resolveActiveTeam, getOwnStaff } from "@/lib/auth/guard";
 import { isAvailabilityTableMissing } from "@/lib/availability/missing";
 import { absentLabel } from "@/lib/availability/rules";
-import { expandTrainings, matchTitle, matchesToEvents, sortEvents } from "@/lib/calendar";
+import { eventHasPassed, expandTrainings, matchHasPassed, matchTitle, matchesToEvents, sortEvents } from "@/lib/calendar";
 import { categoryDotClass, MATCH_NO_CATEGORY_LABEL, trainingDotClass } from "@/lib/category";
 import { cn } from "@/lib/cn";
 import { CategoryTag } from "@/components/ui/CategoryTag";
@@ -142,11 +142,15 @@ export default async function AdminDashboardPage({
 
   const upcomingTrainingEvents = expandTrainings(trainings, today, addDays(today, 60));
   const upcomingMatchEvents = matchesToEvents(matches).filter((e) => e.date >= todayStr);
-  const upcomingEvents = sortEvents([...upcomingTrainingEvents, ...upcomingMatchEvents]).slice(0, 6);
-  const nextMatch = upcomingMatchEvents.length > 0 ? sortEvents(upcomingMatchEvents)[0] : null;
+  // «Prossimi impegni» e «Prossima partita» non mostrano quello che è già finito oggi (un allenamento di stamattina, una partita
+  // di tre ore fa); il blocco «Oggi» sì, perché serve a registrare le presenze.
+  const allUpcoming = sortEvents([...upcomingTrainingEvents, ...upcomingMatchEvents]);
+  const upcomingEvents = allUpcoming.filter((event) => !eventHasPassed(event, today)).slice(0, 6);
+  const nextMatchEvents = upcomingMatchEvents.filter((event) => !eventHasPassed(event, today));
+  const nextMatch = nextMatchEvents.length > 0 ? sortEvents(nextMatchEvents)[0] : null;
   // Quante atlete hanno risposto «Non ci sarà» per la prossima partita.
   const nextMatchRow = matches
-    .filter((match) => match.matchDate.slice(0, 10) >= todayStr)
+    .filter((match) => match.matchDate.slice(0, 10) >= todayStr && !matchHasPassed(match.matchDate, today))
     .sort((a, b) => a.matchDate.localeCompare(b.matchDate))[0];
   const nextMatchAbsent = nextMatchRow
     ? answers.filter((row) => row.matchId === nextMatchRow.id && row.status === "absent").length
@@ -168,7 +172,7 @@ export default async function AdminDashboardPage({
           (event) => event.kind === "training" && event.date === todayStr && !recordedKeys.has(`${event.ruleId}_${event.date}`) && event.startTime <= format(today, "HH:mm"),
         )
       : [];
-  const todayEvents = upcomingEvents.filter((event) => event.date === todayStr);
+  const todayEvents = allUpcoming.filter((event) => event.date === todayStr);
 
   const summary = showPresenze
     ? pendingOccurrences.length === 0

@@ -21,6 +21,7 @@ import { buttonVariants } from "@/components/ui/button-variants";
 import { CATEGORY_LABELS } from "@/lib/category";
 import { getPublicCalendarData, getPublicRecentResults, getPublicSeasonRecord, getPublicStandings } from "@/lib/publicCalendarData";
 import {
+  eventHasPassed,
   expandTrainings,
   getMonthGridRange,
   getUpcomingAgendaRange,
@@ -127,8 +128,9 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
 
   // "Prossimo appuntamento" sempre ancorato a oggi (finestra fissa di 30
   // giorni), qualunque sia il mese sfogliato nel calendario sotto.
+  const nowDate = new Date();
   const upcoming = monthEvents
-    .filter((event) => event.date >= agendaStartStr && event.date <= agendaEndStr)
+    .filter((event) => event.date >= agendaStartStr && event.date <= agendaEndStr && !eventHasPassed(event, nowDate))
     .slice(0, 4);
 
   const catForTabs = activeCategory === "all" ? undefined : activeCategory;
