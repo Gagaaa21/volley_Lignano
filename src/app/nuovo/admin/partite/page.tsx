@@ -1,6 +1,6 @@
+import { ChevronLeft, Download, Pencil } from "lucide-react";
 import Link from "next/link";
-import { Download, MapPin, Pencil } from "lucide-react";
-import { TopBar } from "../TopBar";
+import { Section } from "../../Parts";
 
 // Anteprima grafica: nomi e punteggi sono di ESEMPIO, non vengono dal database.
 const SETS = [
@@ -9,65 +9,82 @@ const SETS = [
   { us: 22, them: 25 },
   { us: 25, them: 17 },
 ];
-
 const ROSTER = [
-  { n: 1, name: "Atleta 1", role: "Palleggio", cert: "ok", called: true },
-  { n: 4, name: "Atleta 2", role: "Opposto", cert: "ok", called: true },
-  { n: 6, name: "Atleta 3", role: "Schiacciatrice", cert: "scade", called: true },
-  { n: 7, name: "Atleta 4", role: "Centrale", cert: "ok", called: true },
-  { n: 9, name: "Atleta 5", role: "Libero", cert: "ok", called: false },
-  { n: 11, name: "Atleta 6", role: "Schiacciatrice", cert: "scaduto", called: false },
-  { n: 12, name: "Atleta 7", role: "Centrale", cert: "ok", called: true },
-  { n: 14, name: "Atleta 8", role: "Palleggio", cert: "ok", called: true },
+  { n: 1, name: "Atleta 1", role: "Palleggio", called: true, cert: "ok" },
+  { n: 4, name: "Atleta 2", role: "Opposto", called: true, cert: "ok" },
+  { n: 6, name: "Atleta 3", role: "Schiacciatrice", called: true, cert: "scade" },
+  { n: 7, name: "Atleta 4", role: "Centrale", called: true, cert: "ok" },
+  { n: 9, name: "Atleta 5", role: "Libero", called: false, cert: "ok" },
+  { n: 11, name: "Atleta 6", role: "Schiacciatrice", called: false, cert: "scaduto" },
+  { n: 12, name: "Atleta 7", role: "Centrale", called: true, cert: "ok" },
+  { n: 14, name: "Atleta 8", role: "Palleggio", called: true, cert: "ok" },
 ];
 
-const CERT = {
-  ok: { label: "Valido", cls: "lg-pill--win" },
-  scade: { label: "In scadenza", cls: "lg-pill--volt" },
-  scaduto: { label: "Scaduto", cls: "lg-pill--loss" },
-} as const;
-
-export default function MatchDetailPreview() {
+export default function PartitaPreview() {
   const won = SETS.filter((s) => s.us > s.them).length;
   const lost = SETS.length - won;
   return (
-    <>
-      <TopBar title="Partita" />
-      <div className="lg-content">
-        <p className="lg-ribbon">Anteprima grafica · dati di esempio</p>
+    <main className="lg-col lg-page lg-stack" style={{ paddingTop: 12 }}>
+      <Link href="/nuovo/admin" className="lg-btn lg-btn--tinted" style={{ justifySelf: "start", minHeight: 40 }}>
+        <ChevronLeft size={18} aria-hidden /> Oggi
+      </Link>
+      <div className="lg-title">
+        <small>Campionato · Under 15 · Casa</small>
+        <h1>Lignano – Volley Delta</h1>
+      </div>
+      <p className="lg-note">Anteprima grafica · dati di esempio</p>
 
-        <section className="lg-spot" aria-label="Riepilogo">
-          <span className="lg-pill lg-pill--volt">Campionato · Under 15 · Casa</span>
-          <h2>
-            Lignano {won}–{lost} Volley Delta
-          </h2>
-          <p className="lg-spot-meta" style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-            Sabato 3 dicembre · 17:30 · <MapPin size={14} aria-hidden /> Palestra comunale
-          </p>
-          <div className="lg-spot-actions">
-            <Link href="#" className="lg-btn lg-btn--volt lg-btn--sm">
-              <Pencil size={16} aria-hidden /> Modifica
-            </Link>
-            <Link href="#" className="lg-btn lg-btn--ghost lg-btn--sm">
-              <Download size={16} aria-hidden /> Tabellino PDF
-            </Link>
-          </div>
-        </section>
+      <article className="lg-widget" aria-label="Risultato">
+        <div className="lg-widget-top">
+          <span className="lg-cap lg-cap--glass">Vinta</span>
+          <span className="lg-widget-count">Sabato 3 dicembre · 17:30</span>
+        </div>
+        <h2 style={{ fontSize: "3rem" }}>
+          {won}–{lost}
+        </h2>
+        <p className="lg-widget-meta">Palestra comunale</p>
+        <div className="lg-widget-actions">
+          <Link href="#" className="lg-btn lg-btn--white">
+            <Pencil size={18} aria-hidden /> Modifica
+          </Link>
+          <Link href="#" className="lg-btn lg-btn--glass">
+            <Download size={18} aria-hidden /> Tabellino
+          </Link>
+        </div>
+      </article>
 
-        <nav className="lg-tabs" aria-label="Sezioni della partita">
-          <a href="#" aria-current="true">
-            Panoramica
-          </a>
-          <a href="#">Convocate</a>
-          <a href="#">Scout</a>
-          <a href="#">Trasferta</a>
-          <a href="#">Pronostici</a>
-        </nav>
+      <nav className="lg-seg" aria-label="Sezioni della partita">
+        <a href="#" aria-current="true">
+          Convocate
+        </a>
+        <a href="#">Set</a>
+        <a href="#">Scout</a>
+      </nav>
 
-        <section className="lg-card lg-panel" aria-label="Set per set">
-          <header>
-            <h2>Set per set</h2>
-          </header>
+      <Section title={`Convocate · ${ROSTER.filter((r) => r.called).length} su ${ROSTER.length}`}>
+        <ul className="lg-list">
+          {ROSTER.map((r) => (
+            <li key={r.n} className="lg-row">
+              <span className="lg-lead lg-lead--match">
+                <b>{r.n}</b>
+              </span>
+              <span className="lg-body">
+                <b>{r.name}</b>
+                <span>
+                  {r.role}
+                  {r.cert === "scade" ? " · certificato in scadenza" : r.cert === "scaduto" ? " · certificato scaduto" : ""}
+                </span>
+              </span>
+              <label className="lg-trail">
+                <input type="checkbox" className="lg-switch" defaultChecked={r.called} aria-label={`Convoca ${r.name}`} />
+              </label>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section title="Set per set">
+        <div className="lg-list">
           <div className="lg-sets">
             {SETS.map((s, i) => (
               <div key={i} className={`lg-set ${s.us > s.them ? "lg-set--won" : "lg-set--lost"}`}>
@@ -78,45 +95,8 @@ export default function MatchDetailPreview() {
               </div>
             ))}
           </div>
-        </section>
-
-        <section className="lg-card lg-panel" aria-label="Convocate">
-          <header>
-            <h2>Convocate · {ROSTER.filter((r) => r.called).length} su {ROSTER.length}</h2>
-            <span className="lg-pill lg-pill--blue">Esempio</span>
-          </header>
-          <div className="lg-table-wrap">
-            <table className="lg-data">
-              <thead>
-                <tr>
-                  <th>Conv.</th>
-                  <th>N°</th>
-                  <th>Atleta</th>
-                  <th>Ruolo</th>
-                  <th>Certificato</th>
-                </tr>
-              </thead>
-              <tbody>
-                {ROSTER.map((r) => (
-                  <tr key={r.n}>
-                    <td>
-                      <input type="checkbox" className="lg-check" defaultChecked={r.called} aria-label={`Convoca ${r.name}`} />
-                    </td>
-                    <td>
-                      <span className="lg-jersey">{r.n}</span>
-                    </td>
-                    <td style={{ fontWeight: 700 }}>{r.name}</td>
-                    <td style={{ color: "var(--lg-ink-2)" }}>{r.role}</td>
-                    <td>
-                      <span className={`lg-pill ${CERT[r.cert as keyof typeof CERT].cls}`}>{CERT[r.cert as keyof typeof CERT].label}</span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      </div>
-    </>
+        </div>
+      </Section>
+    </main>
   );
 }

@@ -1,117 +1,64 @@
-import type { CSSProperties } from "react";
 import Link from "next/link";
 import { format, parseISO } from "date-fns";
 import { it } from "date-fns/locale";
 import { CalendarPlus, MapPin } from "lucide-react";
 import { Countdown } from "@/components/dashboard/Countdown";
-import { PublicFooter, PublicNav } from "../Chrome";
-import { eventHasPassed, expandTrainings, getUpcomingAgendaRange, sortEvents } from "@/lib/calendar";
-import { getPublicCalendarData } from "@/lib/publicCalendarData";
+import { PublicChrome } from "../Chrome";
+import { eventStart, loadUpcoming } from "../data";
+import { EventRow, rise, Section } from "../Parts";
 
 export const maxDuration = 60;
-const rise = (i: number) => ({ "--i": i }) as CSSProperties;
 
-export default async function NuovoMinivolley() {
-  const { start, end } = getUpcomingAgendaRange();
-  const { trainings } = await getPublicCalendarData(format(start, "yyyy-MM-dd"), format(end, "yyyy-MM-dd"), undefined, "minivolley");
-  const now = new Date();
-  const events = sortEvents(expandTrainings(trainings, start, end, new Map())).filter((e) => !eventHasPassed(e, now));
+export default async function OggiMinivolley() {
+  const events = await loadUpcoming("all", "minivolley");
   const hero = events[0];
-  const agenda = events.slice(0, 8);
-
   return (
     <div className="lg-mini">
-      <PublicNav mini />
-      <section className="lg-hero">
-        <div className="lg-wrap lg-hero-grid">
-          <div>
-            <p className="lg-eyebrow lg-rise" style={rise(0)}>
-              Per le più piccole · Lignano Sabbiadoro
-            </p>
-            <h1 className="lg-display lg-rise" style={rise(1)}>
-              Mini
-              <br />
-              <em>Volley</em>
-            </h1>
-            <p className="lg-hero-lead lg-rise" style={rise(2)}>
-              Allenamenti, tornei e presenze del Minivolley: tutto quello che serve alle famiglie, in un posto solo.
-            </p>
-            <div className="lg-rise" style={{ ...rise(3), display: "flex", flexWrap: "wrap", gap: 10, marginTop: 24 }}>
-              <Link href="/minivolley/presenze" className="lg-btn lg-btn--volt">
-                Vedi le presenze
-              </Link>
-              <Link href="/minivolley/calendario.ics" className="lg-btn lg-btn--ghost">
-                <CalendarPlus size={18} aria-hidden /> Aggiungi al calendario
-              </Link>
-            </div>
-          </div>
-          {hero ? (
-            <article className="lg-board lg-rise" style={rise(4)} aria-label="Prossimo appuntamento" data-nuovo-next>
-              <div className="lg-board-top">
-                <span className="lg-pill lg-pill--volt">{hero.kind === "training" && hero.isTournament ? "Prossimo torneo" : "Prossimo allenamento"}</span>
-                <Countdown at={`${hero.date}T${hero.kind === "match" ? hero.time : hero.startTime}`} className="lg-eyebrow" />
-              </div>
-              <div className="lg-board-teams" style={{ gridTemplateColumns: "1fr" }}>
-                <span className="lg-board-team">{hero.kind === "match" ? hero.opponent : hero.title}</span>
-              </div>
-              <div className="lg-board-meta">
-                <span>
-                  <strong>{format(parseISO(hero.date), "EEEE d MMMM", { locale: it })}</strong> · {hero.kind === "match" ? hero.time : `${hero.startTime}–${hero.endTime}`}
-                </span>
-                {hero.location && (
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-                    <MapPin size={14} aria-hidden /> {hero.location}
-                  </span>
-                )}
-              </div>
-            </article>
-          ) : null}
+      <PublicChrome mini />
+      <main className="lg-col lg-page lg-stack" style={{ paddingTop: 12 }}>
+        <div className="lg-title">
+          <small>{format(new Date(), "EEEE d MMMM", { locale: it })}</small>
+          <h1>Minivolley</h1>
         </div>
-      </section>
-
-      <section id="calendario" className="lg-section" style={{ paddingTop: 8 }}>
-        <div className="lg-wrap">
-          <div className="lg-section-head">
-            <div>
-              <p className="lg-eyebrow" style={{ color: "var(--lg-ink-3)" }}>
-                Prossimi 30 giorni
-              </p>
-              <h2>Calendario</h2>
+        {hero ? (
+          <article className="lg-widget lg-rise" style={rise(0)} aria-label="Prossimo appuntamento" data-nuovo-next>
+            <div className="lg-widget-top">
+              <span className="lg-cap lg-cap--glass">{hero.kind === "training" && hero.isTournament ? "Prossimo torneo" : "Prossimo allenamento"}</span>
+              <Countdown at={eventStart(hero)} className="lg-widget-count" />
             </div>
-          </div>
-          {agenda.length === 0 ? (
-            <p className="lg-card" style={{ padding: 22, color: "var(--lg-ink-2)" }}>
-              Nessun impegno in programma.
+            <h2>{hero.kind === "match" ? hero.opponent : hero.title}</h2>
+            <p className="lg-widget-meta">
+              {format(parseISO(hero.date), "EEEE d MMMM", { locale: it })} · {hero.kind === "match" ? hero.time : `${hero.startTime}–${hero.endTime}`}
             </p>
+            {hero.location && (
+              <p className="lg-widget-meta" style={{ display: "flex", alignItems: "center", gap: 5, marginTop: 4 }}>
+                <MapPin size={14} aria-hidden /> {hero.location}
+              </p>
+            )}
+            <div className="lg-widget-actions">
+              <Link href="/minivolley/presenze" className="lg-btn lg-btn--white">
+                Presenze
+              </Link>
+              <Link href="/minivolley/calendario.ics" className="lg-btn lg-btn--glass">
+                <CalendarPlus size={18} aria-hidden /> Aggiungi
+              </Link>
+            </div>
+          </article>
+        ) : null}
+        <Section title="Prossimi impegni">
+          {events.length === 0 ? (
+            <div className="lg-list">
+              <p className="lg-empty">Nessun impegno in programma.</p>
+            </div>
           ) : (
-            <ul className="lg-agenda">
-              {agenda.map((e) => {
-                const d = parseISO(e.date);
-                return (
-                  <li key={e.id + e.date} className="lg-card lg-event" data-nuovo-event>
-                    <div className={`lg-date ${e.kind === "training" && e.isTournament ? "lg-date--match" : ""}`}>
-                      <div>
-                        <b>{format(d, "d")}</b>
-                        <br />
-                        <span>{format(d, "EEE MMM", { locale: it })}</span>
-                      </div>
-                    </div>
-                    <div>
-                      <span className={`lg-pill ${e.kind === "training" && e.isTournament ? "lg-pill--volt" : ""}`}>
-                        {e.kind === "training" && e.isTournament ? "Torneo" : "Allenamento"}
-                      </span>
-                      <h3 style={{ marginTop: 6 }}>{e.kind === "match" ? e.opponent : e.title}</h3>
-                      <p>{e.location}</p>
-                    </div>
-                    <div className="lg-event-time">{e.kind === "match" ? e.time : e.startTime}</div>
-                  </li>
-                );
-              })}
+            <ul className="lg-list">
+              {events.slice(0, 8).map((e) => (
+                <EventRow key={e.id + e.date} e={e} />
+              ))}
             </ul>
           )}
-        </div>
-      </section>
-      <PublicFooter mini />
+        </Section>
+      </main>
     </div>
   );
 }
