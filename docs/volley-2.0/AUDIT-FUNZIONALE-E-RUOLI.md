@@ -137,7 +137,7 @@ Calendario pubblico/ICS/PDF · Allenamenti (regole, tornei, «modifica solo ques
 ### 6.1 Come funziona oggi (verificato nel codice)
 - Due **ruoli fissi:** `dev` e `admin`.
 - Per ogni Admin: un elenco di **pagine consentite** (12: allenamenti, partite, schede, presenze, test fisici, live score, scout, pronostici, trasferte, certificati, staff, guida) e un elenco di **squadre** (U14/U15, Minivolley). Un Admin può essere nascosto agli altri.
-- Controllo **lato server** con `requireStaffPage(pagina)`: **54 file** lo usano — i layout di sezione (13: allenamenti, partite, presenze, schede, test fisici, scout, live score, pronostici, trasferte, staff, guida…), le azioni (~16 file), le API di esportazione (7) e alcune pagine. Il Developer passa sempre. *Buona notizia per il porting: la protezione di pagina sta soprattutto nei layout di sezione, quindi si può cambiare in pochi punti.*
+- Controllo **lato server** con `requireStaffPage(pagina)`: **54 file lo nominano** (circa 50 lo usano davvero: uno è la sua definizione, uno lo cita solo in un commento) — **11 layout di sezione** (allenamenti, partite, presenze, schede, test fisici, scout, live score, pronostici, trasferte, staff, guida; **Assenze e Certificati** sono controllate nelle singole pagine), le azioni (~16 file), le API di esportazione (7), la scorciatoia `/tabellone` (permesso Scout) e alcune pagine. Il Developer passa sempre. *Buona notizia per il porting: la protezione di pagina sta soprattutto nei layout di sezione, quindi si può cambiare in pochi punti.*
 - **La squadra è controllata esplicitamente solo** nelle azioni di Allenamenti e Presenze (`requireTeam`). Per le altre sezioni la squadra è implicita (Partite, Test, Certificati, Trasferte sono solo U14/U15). **Da verificare** una per una prima di introdurre permessi per squadra (Schede, Pulsantiera, Live score).
 - **Limiti:** si dà «tutta la sezione» o niente (non c'è vedere / creare / modificare / eliminare / esportare); nessun ruolo con nome; «Assenze» non ha un permesso suo e dipende da «Partite»; i link dei genitori dipendono da «Partite» ma servono ai «Certificati».
 
@@ -153,7 +153,7 @@ Calendario pubblico/ICS/PDF · Allenamenti (regole, tornei, «modifica solo ques
 
 | Ruolo | Tipicamente può | Non può |
 |---|---|---|
-| **Presidente** | vedere tutto; esportare; gestire persone | modificare formazioni/scout |
+| **Presidente** | vedere (quasi) tutto; esportare. **Non** gestisce persone e ruoli: è solo del Developer | modificare formazioni/scout |
 | **Dirigente** | partite e allenamenti (vedere/creare/modificare), assenze, trasferte, notifiche, persone (vedere) | formazioni, scout, test fisici |
 | **Allenatore** (di una squadra) | convocazioni, formazioni, risultati, presenze, assenze, scout, live score, schede **della propria squadra** | test fisici e certificati di altre categorie |
 | **Viceallenatore** | come l'allenatore, senza eliminare | eliminare, notificare |
@@ -169,7 +169,7 @@ Calendario pubblico/ICS/PDF · Allenamenti (regole, tornei, «modifica solo ques
 - Interruttore di attivazione (`permessi v2`) per tornare indietro in un attimo.
 
 **Codice (cartelle protette → serve la tua approvazione):**
-- Un'unica funzione `can(utente, risorsa, azione, squadra)` in `src/lib/auth`, e `requirePermission(...)` al posto di `requireStaffPage(...)`: sostituzione meccanica nei 54 file che oggi usano `requireStaffPage` (13 layout di sezione, ~16 file di azioni, 7 API di esportazione, qualche pagina).
+- Un'unica funzione `can(utente, risorsa, azione, squadra)` in `src/lib/auth`, e `requirePermission(...)` al posto di `requireStaffPage(...)`: sostituzione meccanica nei circa 50 file che oggi usano `requireStaffPage` (11 layout di sezione, ~16 file di azioni, 7 API di esportazione, le pagine Assenze e Certificati, `/tabellone`, gli accessi di Scout e Trasferte).
 - La sessione (cookie da 14 giorni) **non** deve portarsi dietro i permessi: si leggono dal database a ogni richiesta (con cache breve), così una modifica vale subito.
 - Prove automatiche: una **matrice di test** (ruolo × risorsa × azione × squadra) e prove di accesso diretto via indirizzo.
 
@@ -180,7 +180,8 @@ Calendario pubblico/ICS/PDF · Allenamenti (regole, tornei, «modifica solo ques
 
 ---
 
-## 7. Dashboard di esempio per ruolo (solo blocchi che esistono)
+## 7. Dashboard di esempio per ruolo
+> **Superata:** la versione verificata (ricavata dall'anteprima su tutti i ruoli) è in `NAVIGAZIONE-E-DASHBOARD-PER-RUOLO.md`. Le righe qui sotto sono la prima bozza e contengono scorciatoie che oggi non esistono (ad es. «Nuovo test»).
 
 | Ruolo | Barra in basso | Cosa vede in «Oggi» |
 |---|---|---|

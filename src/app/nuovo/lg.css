@@ -1729,3 +1729,30 @@ button.lg-segbtn[aria-pressed="true"] {
     display: none;
   }
 }
+
+/* 320 px: niente elemento che si stringe sotto i 44 px */
+.lg-iconbtn {
+  flex: none;
+  min-width: 44px;
+}
+.lg-brand {
+  min-width: 44px;
+}
+.lg-widget-actions .lg-btn--glass {
+  min-height: 46px;
+}
+@media (max-width: 340px) {
+  .lg-col {
+    padding-inline: 10px;
+  }
+  .lg-month {
+    padding-inline: 2px;
+  }
+  .lg-days {
+    gap: 0;
+  }
+  .lg-tabs {
+    margin-inline: -10px;
+    padding-inline: 10px;
+  }
+}

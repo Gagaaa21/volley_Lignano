@@ -109,17 +109,19 @@ Niente statistiche o grafici nuovi: **solo** questi blocchi, con nuova disposizi
 ## 4. Esempi per ruolo (ciò che si vede nell'anteprima)
 *(ruoli = modelli iniziali, mai assegnati da soli; barra = «voci frequenti» di esempio)*
 
-| Ruolo | Barra in basso | Che cosa vede in «Oggi» |
-|---|---|---|
-| **Allenatore** (U15) | Oggi · Partite · Presenze · Allenam. · Altro | Prossima partita con **Convocazioni · Assenze (3) · Trasferta · Scout**; Crea: *Nuovo allenamento*, *Nuova scheda*; Oggi + **Registra**; Prossimi impegni; Da registrare; Numeri. **Niente** Certificati, Test fisici di altre categorie, Nuova partita |
-| **Viceallenatore** | come l'allenatore | stesso, senza «Nuova partita» e senza notifiche |
-| **Preparatore atletico** | Oggi · Test · Presenze · Schede · Altro | Oggi; Da registrare (solo vedere); Crea: *Nuova scheda*; Numeri (Allenamenti, Atlete, Presenze). **Niente** partite, Scout, certificati |
-| **Responsabile Minivolley** | Oggi · Allenam. · Presenze · Atlete · Altro | squadra Minivolley: **Prossimo torneo**, Crea: *Nuovo allenamento*, *Nuova scheda*; Oggi + Registra; Numeri (Allenamenti attivi 4, Atlete 36, Presenze da registrare). Nessuna voce delle sezioni che per il Minivolley non esistono |
-| **Segreteria** | Oggi · Atlete · Assenze · Certif. · Altro | Prossima partita con **Convocazioni · Assenze · Trasferta** (niente Scout); **avviso certificati**; Prossimi impegni; Numeri (Atlete, Partite, Allenamenti) |
-| **Dirigente** | Oggi · Partite · Trasf. · Allenam. · Altro | Prossima partita con Convocazioni (vedere), Assenze, Trasferta; Crea: *Nuovo allenamento*, *Nuova partita* (non «Nuova scheda»: ha solo «vedere» sulle schede); avviso certificati; Numeri |
-| **Presidente** | Oggi · Partite · Allenam. · Presenze · Altro | sola lettura: prossima partita (senza azioni di modifica), Prossimi impegni, Numeri |
-| **Collaboratore** | Oggi · Allenam. · Presenze · Partite · Altro | Oggi + **Registra** presenze; Prossimi impegni; Numeri limitati |
-| **Developer** | Oggi · Partite · Presenze · Allenam. · Altro | tutto, più Persone e ruoli, Centro di controllo, Manutenzione, Modalità prova |
+| Ruolo | Barra in basso | Pulsanti della prossima partita | Crea | Altri blocchi |
+|---|---|---|---|---|
+| **Allenatore** (U15) | Oggi · Partite · Presenze · Allenam. · Altro | Convocazioni · Assenze (3) · Trasferta · Scout | Nuovo allenamento · Nuova scheda | Oggi + Registra · Prossimi impegni · Da registrare · Numeri (4). **Niente** avviso certificati |
+| **Viceallenatore** | come l'allenatore | Convocazioni · Assenze (3) · Scout (niente Trasferta) | Nuovo allenamento · Nuova scheda | Oggi + Registra · Prossimi impegni · Da registrare · Numeri (4) |
+| **Preparatore atletico** | Oggi · Test · Presenze · Schede · Altro | *(nessuna: non vede le partite)* | Nuova scheda | Oggi (senza «Registra») · Prossimi impegni · Numeri (3: Allenamenti, Atlete, Presenze da registrare). **Niente** «Da registrare» (ha solo «vedere» sulle presenze) |
+| **Responsabile Minivolley** | Oggi · Allenam. · Presenze · Atlete · Altro | *(widget «Prossimo torneo»: nel Minivolley non ci sono partite)* | Nuovo allenamento · Nuova scheda | Oggi + Registra · Prossimi impegni · Da registrare · Numeri (3) |
+| **Segreteria** | Oggi · Atlete · Assenze · Certif. · Altro | Convocazioni · Assenze (3) · Trasferta | *(nessuna)* | **Avviso certificati** · Oggi (senza «Registra») · Prossimi impegni · Numeri (4) |
+| **Dirigente** | Oggi · Partite · Trasf. · Allenam. · Altro | Convocazioni · Assenze (3) · Trasferta | Nuovo allenamento · Nuova partita | **Avviso certificati** · Oggi (senza «Registra») · Prossimi impegni · Numeri (4) |
+| **Presidente** | Oggi · Partite · Allenam. · Presenze · Altro | Convocazioni · Assenze (3) · Trasferta · Scout *(sola lettura: aprono le pagine in visualizzazione)* | *(nessuna)* | **Avviso certificati** · Oggi (senza «Registra») · Prossimi impegni · Numeri (4) |
+| **Collaboratore** | Oggi · Allenam. · Presenze · Partite · Altro | Convocazioni · Assenze (3) | *(nessuna)* | Oggi + Registra · Prossimi impegni · Da registrare · Numeri (4) |
+| **Developer** | Oggi · Partite · Presenze · Allenam. · Altro | Convocazioni · Assenze (3) · Trasferta · Scout | Nuovo allenamento · Nuova partita · Nuova scheda | **Avviso certificati** · Oggi + Registra · Prossimi impegni · Da registrare · Numeri (4); in più Persone e ruoli, Sistema |
+
+*(Tabella ricavata **dall'anteprima stessa** con un controllo automatico su tutti e 9 i ruoli, non a mano. Il pulsante «Trasferta» compare solo per una partita fuori casa: la partita d'esempio lo è. Ruoli = modelli iniziali, mai assegnati da soli.)*
 
 > Scorciatoie aggiuntive «per ruolo» (ad es. «Nuovo test» per il preparatore) **non esistono oggi**: non sono incluse. Si possono proporre dopo, come funzione nuova da approvare.
 

@@ -14,7 +14,7 @@ Data: 7 dicembre 2026. Verifiche fatte sul codice del ramo di produzione (lettur
 - `staff`: `role` (`dev`/`admin`), `allowed_pages` (12 chiavi), `allowed_teams` (`u14u15`, `minivolley`), `hidden_from_admins`, `must_change_password`.
 - **Punto unico** per le pagine: `requireStaffPage(pagina)` in `src/lib/auth/guard.ts`: (1) sessione valida; (2) la pagina esiste per la squadra attiva (`isPageAvailableForTeam`, regola Minivolley valida anche per il Developer); (3) Developer → passa; (4) altrimenti legge **dal database a ogni richiesta** (mai dal cookie) `allowed_pages` e reindirizza a `/admin` se manca. Il record è memoizzato per richiesta (`getOwnStaff`).
 - **Squadra:** `resolveActiveTeam` limita la squadra attiva a `allowed_teams` (anche con cookie vecchio); `requireTeam`/`canUseTeam` si usano in più dove un'azione riceve una squadra come parametro (Allenamenti, Presenze).
-- **54 file** usano `requireStaffPage`: 13 layout di sezione (la protezione di pagina sta soprattutto qui), ~16 file di azioni, 7 API di esportazione, qualche pagina e i controlli di accesso di Scout e Trasferte (`lib/scout/access.ts`, `lib/trips/access.ts`).
+- **54 file nominano** `requireStaffPage` (circa 50 lo usano: uno è la definizione in `guard.ts`, uno — `SectionTour` — lo cita solo in un commento): **11 layout di sezione** (allenamenti, partite, presenze, schede, test fisici, scout, live score, pronostici, trasferte, staff, guida), ~16 file di azioni, 7 API di esportazione, le pagine **Assenze** e **Certificati** (guardate pagina per pagina, non dal layout), `/tabellone` e i controlli di accesso di Scout e Trasferte (`lib/scout/access.ts`, `lib/scout/server.ts`, `lib/trips/access.ts`).
 - Il Developer-only si ottiene con `requireDev()` (Staff: crea/togli; Centro di controllo; Manutenzione; Modalità prova; Schede atlete).
 - **Categoria (U14/U15) non è un permesso oggi**: non esiste limite per categoria.
 - **Le notifiche push allo staff** scelgono i destinatari con `allowedPages` (`lib/push.ts`).
@@ -37,6 +37,8 @@ Ho cercato nel codice tutti i punti in cui una funzione dipende da un permesso *
 | 8 | `api/certificati/[athleteId]/foto` | «certificati» | accesso alla foto per atleta (rischio di scavalcare la categoria) | Certificati «vedere» **+ controllo della categoria dell'atleta** |
 | 9 | `api/livescore/route.ts` | «livescore» | — | Live score vedere/modificare |
 | 10 | `lib/scout/access.ts`, `lib/trips/access.ts` | «scout» / «trasferte» | accessi dedicati per le API | stesse funzioni, con categoria della partita |
+| 10b | `app/tabellone/page.tsx` (senza chiave) | `requireStaffPage("scout")` | la scorciatoia al tabellone per lo staff segue «scout»; `/tabellone/[chiave]` si raggiunge **con la chiave segreta**, senza account | Scout «vedere» per la scorciatoia; la chiave resta com'è |
+| 10c | `lib/scout/server.ts` (`withScoutStore`) | `requireStaffPage("scout")` | accesso al deposito dello Scout per tutte le API Scout | Scout «vedere/modificare» secondo il verbo della richiesta |
 | 11 | `lib/push.ts` | destinatari delle notifiche staff = chi ha la pagina | dipende da `allowedPages` | destinatari = chi può **vedere** quella funzione per quella squadra (calcolo con la stessa funzione `can`) |
 | 12 | `admin/page.tsx` (dashboard) | blocchi e scorciatoie filtrati con `allowedPages` + regole di squadra | la dashboard ricalcola i permessi da sola | la dashboard riceve dal server l'elenco delle capacità (stessa funzione) |
 | 13 | `components/layout/AdminHeader.tsx` | voci del menu filtrate con `allowedPages` | duplica la regola | stesso elenco di capacità |
@@ -192,7 +194,7 @@ Ogni passo ha il suo punto di controllo; **il passaggio di fase richiede la tua 
 |---|---|---|
 | `src/lib/auth/guard.ts` | nuova `can()` / `requirePermission()`; `requireStaffPage` resta, appoggiata alla nuova | 1 file |
 | `src/lib/types.ts` | tipi `Resource`, `Action`; `ADMIN_PAGES` resta per compatibilità | 1 file |
-| Layout di sezione | da `requireStaffPage(pagina)` a `requirePermission({funzione, view})` | 13 layout |
+| Layout di sezione | da `requireStaffPage(pagina)` a `requirePermission({funzione, view})` | 11 layout (+ pagine Assenze e Certificati) |
 | Azioni del server | da pagina a (funzione, azione); vedi tabella sotto | ~16 file / ~63 azioni (più 9 solo Developer) |
 | API di esportazione | `export` per funzione e categoria | 7 + accessi Scout/Trasferte |
 | Dashboard, menu, tour, Guida | leggono l'elenco delle capacità dal server | 4 punti |
