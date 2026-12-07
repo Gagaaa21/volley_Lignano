@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getRepo } from "@/lib/db";
-import { requireDev, requireStaffPage } from "@/lib/auth/guard";
+import { requireDev } from "@/lib/auth/guard";
 import { hashPassword } from "@/lib/auth/password";
 import { cleanNewPassword } from "@/lib/auth/passwordInput";
 import { DEFAULT_NEW_ADMIN_PAGES, TEAMS } from "@/lib/types";
@@ -27,7 +27,9 @@ export async function createStaffAction(
   _prevState: StaffFormState,
   formData: FormData,
 ): Promise<StaffFormState> {
-  const session = await requireStaffPage("staff");
+  // Creare un account è riservato al Developer (decisione del proprietario): la pagina «staff» da sola non basta, perché chi
+  // la possiede non deve poter creare un account con più squadre o più pagine di quante ne abbia lui.
+  const session = await requireDev();
 
   const parsed = schema.safeParse({
     username: formData.get("username")?.toString().trim() ?? "",

@@ -52,14 +52,16 @@ export default async function StaffPage() {
           <StaffMemberList staff={publicStaff} currentUserId={session.sub} isDev={session.role === "dev"} />
         </section>
 
-        <section data-tour="section-staff-form">
-          <SectionHeading title="Nuovo account admin" />
-          <Card>
-            <CardBody className="pt-5 sm:pt-6">
-              <StaffForm />
-            </CardBody>
-          </Card>
-        </section>
+        {session.role === "dev" && (
+          <section data-tour="section-staff-form">
+            <SectionHeading title="Nuovo account admin" />
+            <Card>
+              <CardBody className="pt-5 sm:pt-6">
+                <StaffForm />
+              </CardBody>
+            </Card>
+          </section>
+        )}
       </div>
     </div>
   );
