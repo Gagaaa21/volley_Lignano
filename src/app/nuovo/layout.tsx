@@ -22,6 +22,7 @@ export const viewport: Viewport = {
 const baloo = Baloo_2({ variable: "--font-baloo-lg", subsets: ["latin"], weight: ["600", "700", "800"] });
 
 export default function NuovoLayout({ children }: { children: React.ReactNode }) {
-  if (process.env.VERCEL_ENV === "production") notFound();
+  // In produzione il nuovo design non si vede, salvo nel progetto dedicato al sito 2.0 (VL_NEW_DESIGN=1, protetto da Vercel).
+  if (process.env.VERCEL_ENV === "production" && process.env.VL_NEW_DESIGN !== "1") notFound();
   return <div className={`lg ${baloo.variable}`}>{children}</div>;
 }
