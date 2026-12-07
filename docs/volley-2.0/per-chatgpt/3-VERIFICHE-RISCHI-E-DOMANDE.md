@@ -1,5 +1,7 @@
 # Volley Lignano 2.0 — 3/3 Verifiche, scoperte, rischi, domande al consulente
 
+> **Aggiornamento (7 dicembre 2026, sera):** la fase «solo documenti» è superata dal lavoro autorizzato dal proprietario. M1–M3 sono applicate sul database (2 tabelle nuove + righe generate, zero differenze sui dati), il codice dei permessi individuali (B4), la pagina Gestione accessi in sola lettura (B5) e le prove (B6) sono pubblicati sul ramo di anteprima **con la modalità spenta**: il sito si comporta come prima. Stato e limiti: `docs/volley-2.0/STATO-B4-B5-B6.md`. Dove sotto si legge «nessun SQL / nessuna modifica al codice», va letto come stato dell'8 dicembre.
+
 ## Verifiche fatte (sul codice, in sola lettura, e su un prototipo fuori dal sito)
 - Prototipo dei permessi: 4.423.680 controlli (tutti i sottoinsiemi delle 12 pagine × squadre × funzioni × categorie × azioni) = **0 differenze** rispetto a oggi; le 7 configurazioni reali dei 10 Admin si traducono senza differenze. Limite: dimostra le decisioni sul catalogo, non l'intera applicazione.
 - Rollback: andata e ritorno su tutte le combinazioni; «mai più ampio» su 6.000 configurazioni modificate casualmente; caso «due squadre, Presenze piene solo su U14·U15» non apre il Minivolley.

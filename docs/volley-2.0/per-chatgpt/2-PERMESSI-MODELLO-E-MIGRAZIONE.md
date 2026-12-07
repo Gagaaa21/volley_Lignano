@@ -1,8 +1,10 @@
 # Volley Lignano 2.0 — 2/3 Permessi: modello, tabelle, migrazione, rollback
 
+> **Aggiornamento (7 dicembre 2026, sera):** la fase «solo documenti» è superata dal lavoro autorizzato dal proprietario. M1–M3 sono applicate sul database (2 tabelle nuove + righe generate, zero differenze sui dati), il codice dei permessi individuali (B4), la pagina Gestione accessi in sola lettura (B5) e le prove (B6) sono pubblicati sul ramo di anteprima **con la modalità spenta**: il sito si comporta come prima. Stato e limiti: `docs/volley-2.0/STATO-B4-B5-B6.md`. Dove sotto si legge «nessun SQL / nessuna modifica al codice», va letto come stato dell'8 dicembre.
+
 ## Stato di oggi (verificato)
 `staff.role` (dev/admin), `allowed_pages` (12 chiavi), `allowed_teams` (u14u15/minivolley), `hidden_from_admins`. Controllo centrale `requireStaffPage(pagina)`, letto dal database a ogni richiesta (non dal cookie). La categoria non è un permesso. I 10 Admin hanno 7 configurazioni diverse.
-Punti di accesso nel codice: 52 pagine admin, 26 API, 78 azioni del server; 54 file nominano `requireStaffPage`; 27 file leggono `allowedPages`; 4 API hanno un controllo proprio. Sono superfici diverse, non sommabili. Il catalogo (63 coppie) è un concetto diverso dalle 78 azioni.
+Punti di accesso nel codice: 54 pagine admin, 26 API, 79 azioni del server; 54 file nominano `requireStaffPage`; 27 file leggono `allowedPages`; 4 API hanno un controllo proprio. Sono superfici diverse, non sommabili. Il catalogo (63 coppie) è un concetto diverso dalle 78 azioni.
 
 ## Tabelle proposte (NON eseguite) — solo 2
 1. `staff_permissions(staff_id, resource, action, scope, created_by, created_at)`, chiave primaria sui quattro campi; CHECK che vieta ambito U14/U15 sulle funzioni senza categoria verificabile; RLS attiva senza policy.

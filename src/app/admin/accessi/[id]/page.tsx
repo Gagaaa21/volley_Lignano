@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getRepo } from "@/lib/db";
-import { getPermissionMode } from "@/lib/auth/guard";
+import { getActiveRepo } from "@/lib/db";
+import { getPermissionMode, requireDev } from "@/lib/auth/guard";
 import { ACTION_LABEL, RESOURCE_GROUPS, RESOURCE_LABEL, SCOPE_LABEL, describeGrant } from "@/lib/auth/accessLabels";
 import { CATALOG, CATEGORY_CAPABLE, canWithGrantsAnyScope, grantKey, isAvailableForTeam, validateGrants, diffGrants, TEAMS, type Resource, type Scope } from "@/lib/auth/permissions";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -24,7 +24,8 @@ function scopesFor(resource: Resource, teams: readonly string[]): Scope[] {
 export default async function AccessiPersonPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ copia?: string }> }) {
   const { id } = await params;
   const { copia } = await searchParams;
-  const repo = await getRepo();
+  await requireDev();
+  const repo = await getActiveRepo();
   const [person, mode, log, staff] = await Promise.all([repo.getStaffById(id), getPermissionMode(), repo.listPermissionLog(id, 10), repo.listStaff()]);
   if (!person || person.role !== "admin") notFound();
 

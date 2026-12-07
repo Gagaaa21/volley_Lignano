@@ -140,7 +140,7 @@ Recepita **solo come analisi e documentazione** (nessun SQL sul database reale, 
 - **Rollback dopo l'attivazione** riprogettato: proiezione prudente dei vecchi campi dai permessi attuali + verifica «mai più ampio» + rapporto + conferma (proposta tecnica §8).
 - **Registro e chiavi esterne:** incompatibilità **provata** su un Postgres in memoria; soluzione senza FK verso lo staff (§5.1).
 - **Salvataggio combinato** tutto-o-niente (§3.2); **notifiche** in tre operazioni distinte (§3.1); **«nega vince» eliminato** dal modello e dalla documentazione.
-- **Verifica degli accessi** ampliata e basata sull'inventario (52 pagine, 26 API, 78 azioni; 27 file leggono `allowedPages`; 4 API con controllo proprio).
+- **Verifica degli accessi** ampliata e basata sull'inventario (54 pagine, 26 API, 79 azioni; 27 file leggono `allowedPages`; 4 API con controllo proprio).
 - **Flussi operativi** documentati (8 flussi) in `FLUSSI-OPERATIVI.md`; **decisioni** raccolte in `DECISIONI-E-RIEPILOGO-8-DIC.md`.
 - Prototipo e prove: 22 prove sul modello individuale (proiezione di rientro, salvataggio combinato, navigazione dalle 7 configurazioni reali, catalogo = azioni reali).
 

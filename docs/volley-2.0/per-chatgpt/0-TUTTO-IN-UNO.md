@@ -1,4 +1,6 @@
 # Volley Lignano 2.0 — 1/3 Contesto e decisioni (8 dicembre 2026)
+
+> **Aggiornamento (7 dicembre 2026, sera):** la fase «solo documenti» è superata dal lavoro autorizzato dal proprietario. M1–M3 sono applicate sul database (2 tabelle nuove + righe generate, zero differenze sui dati), il codice dei permessi individuali (B4), la pagina Gestione accessi in sola lettura (B5) e le prove (B6) sono pubblicati sul ramo di anteprima **con la modalità spenta**: il sito si comporta come prima. Stato e limiti: `docs/volley-2.0/STATO-B4-B5-B6.md`. Dove sotto si legge «nessun SQL / nessuna modifica al codice», va letto come stato dell'8 dicembre.
 Rispondi in italiano, semplice e concreto. Non hai accesso al codice. Fase attuale: SOLO analisi e documenti (nessun SQL, migrazione, modifica a codice, permessi o produzione). Segui anche i file 2 e 3.
 
 ## Il progetto
@@ -9,7 +11,7 @@ Sito + area riservata di una società di pallavolo giovanile femminile (U14, U15
 
 ## Stato
 Anteprima grafica privata sotto `/nuovo` (dati di esempio, produzione invariata, `/nuovo` risponde 404 in produzione). Nessuna pagina vera portata. L'anteprima dei **permessi** è ancora a ruoli fissi: è **superata**, da non valutare. Mancano prove su iPhone/Android reali, telefoni vecchi, reti lente.
-Prove automatiche: 1027 unitarie verdi (inclusi il prototipo dei permessi e un manifesto di tutti i punti di accesso).
+Prove automatiche: 1044 unitarie verdi (inclusi il prototipo dei permessi e un manifesto di tutti i punti di accesso).
 
 ## Decisioni DEFINITIVE del proprietario
 - Permessi **solo individuali**; **nessun gruppo**, nessun ruolo che assegni permessi. Qualifica (Allenatore, Segreteria…) = descrizione libera facoltativa senza effetti.
@@ -30,7 +32,7 @@ A1 `deleteTraining` avvisa sempre le famiglie: chi può eliminare ma non notific
 
 ## Stato di oggi (verificato)
 `staff.role` (dev/admin), `allowed_pages` (12 chiavi), `allowed_teams` (u14u15/minivolley), `hidden_from_admins`. Controllo centrale `requireStaffPage(pagina)`, letto dal database a ogni richiesta (non dal cookie). La categoria non è un permesso. I 10 Admin hanno 7 configurazioni diverse.
-Punti di accesso nel codice: 52 pagine admin, 26 API, 78 azioni del server; 54 file nominano `requireStaffPage`; 27 file leggono `allowedPages`; 4 API hanno un controllo proprio. Sono superfici diverse, non sommabili. Il catalogo (63 coppie) è un concetto diverso dalle 78 azioni.
+Punti di accesso nel codice: 54 pagine admin, 26 API, 79 azioni del server; 54 file nominano `requireStaffPage`; 27 file leggono `allowedPages`; 4 API hanno un controllo proprio. Sono superfici diverse, non sommabili. Il catalogo (63 coppie) è un concetto diverso dalle 78 azioni.
 
 ## Tabelle proposte (NON eseguite) — solo 2
 1. `staff_permissions(staff_id, resource, action, scope, created_by, created_at)`, chiave primaria sui quattro campi; CHECK che vieta ambito U14/U15 sulle funzioni senza categoria verificabile; RLS attiva senza policy.

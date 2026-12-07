@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight, ShieldCheck } from "lucide-react";
-import { getRepo } from "@/lib/db";
-import { getPermissionMode } from "@/lib/auth/guard";
+import { getActiveRepo } from "@/lib/db";
+import { getPermissionMode, requireDev } from "@/lib/auth/guard";
 import { RESOURCES, TEAMS, canWithGrantsAnyScope } from "@/lib/auth/permissions";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
@@ -13,7 +13,9 @@ export const metadata: Metadata = { title: "Gestione accessi" };
 const TEAM_LABEL = { u14u15: "U14·U15", minivolley: "Minivolley" } as const;
 
 export default async function AccessiPage() {
-  const repo = await getRepo();
+  // Solo il Developer, ricontrollato qui (il layout non basta nelle navigazioni lato client); stesso archivio delle azioni (anche in modalità prova).
+  await requireDev();
+  const repo = await getActiveRepo();
   const [staff, allGrants, mode] = await Promise.all([repo.listStaff(), repo.listAllStaffGrants(), getPermissionMode()]);
   const admins = staff.filter((member) => member.role === "admin");
   const developers = staff.filter((member) => member.role === "dev");
