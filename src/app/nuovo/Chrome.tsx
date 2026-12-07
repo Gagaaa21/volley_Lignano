@@ -9,6 +9,7 @@ import { ThemePopover } from "@/components/theme/ThemeSwitcher";
 import crest from "@/assets/lignano-crest.png";
 import crestMini from "@/assets/minivolley-crest.png";
 import { lg } from "./base";
+import { markTabNav, useSwipeTabs } from "@/components/layout/useSwipeTabs";
 
 interface Tab {
   href: string;
@@ -32,6 +33,7 @@ const MINI_TABS: Tab[] = [
 export function Bar({ brand, mini = false, home, tabs = [], right }: { brand: string; mini?: boolean; home: string; tabs?: Tab[]; right?: ReactNode }) {
   const path = usePathname();
   const current = (href: string) => (href === lg() || href === lg("/minivolley") ? path === href : path.startsWith(href));
+  const hrefs = tabs.map((t) => t.href);
   return (
     <header className="lg-bar">
       <div className="lg-col lg-bar-in">
@@ -45,7 +47,7 @@ export function Bar({ brand, mini = false, home, tabs = [], right }: { brand: st
         {tabs.length > 0 && (
           <nav className="lg-links" aria-label="Principale">
             {tabs.map((t) => (
-              <Link key={t.href} href={t.href} aria-current={current(t.href) ? "page" : undefined}>
+              <Link key={t.href} href={t.href} aria-current={current(t.href) ? "page" : undefined} onClick={() => markTabNav(hrefs, path, t.href)}>
                 {t.label}
               </Link>
             ))}
@@ -60,10 +62,13 @@ export function Bar({ brand, mini = false, home, tabs = [], right }: { brand: st
 export function TabBar({ tabs }: { tabs: Tab[] }) {
   const path = usePathname();
   const current = (href: string) => (href === lg() || href === lg("/minivolley") ? path === href : path.startsWith(href));
+  const hrefs = tabs.map((t) => t.href);
+  // Scorrere di lato sulla pagina porta alla scheda accanto (Oggi · Calendario · Classifica).
+  useSwipeTabs(hrefs, path);
   return (
     <nav className="lg-tabbar" aria-label="Sezioni" style={{ ["--lg-tabs" as string]: tabs.length }}>
       {tabs.map((t) => (
-        <Link key={t.href} href={t.href} aria-current={current(t.href) ? "page" : undefined}>
+        <Link key={t.href} href={t.href} aria-current={current(t.href) ? "page" : undefined} onClick={() => markTabNav(hrefs, path, t.href)}>
           <span className="lg-tab-ico">
             <t.icon size={22} aria-hidden />
             {t.live && <i className="lg-dot-live" aria-label="In diretta" />}

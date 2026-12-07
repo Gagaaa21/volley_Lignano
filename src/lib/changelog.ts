@@ -14,6 +14,12 @@ export interface ChangelogEntry {
 /** Dalla più recente alla più vecchia. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "scorri-schede",
+    date: "2026-12-07",
+    title: "Scorri per cambiare scheda",
+    body: "Sul telefono basta scorrere il dito a sinistra o a destra per passare alla scheda accanto (Oggi, Calendario, Classifica e le schede della barra in basso nell'area riservata). La pagina segue il dito ed entra dal lato giusto; nelle tabelle larghe, nei campi di testo e nelle finestre aperte lo scorrimento non cambia scheda.",
+  },
+  {
     id: "presenze-tessere",
     date: "2026-12-07",
     title: "Presenze a tessere",
@@ -29,7 +35,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     id: "navigazione-fluida",
     date: "2026-12-07",
     title: "Navigazione più fluida",
-    body: "Passando da una scheda all'altra la pagina compare con una dissolvenza leggera e il tocco dà subito un segnale di caricamento. Chi ha il movimento ridotto sul telefono non vede animazioni.",
+    body: "Passando da una scheda all'altra la pagina entra con una dissolvenza leggera, dal lato giusto, e il tocco dà subito un segnale di caricamento. Chi ha il movimento ridotto sul telefono non vede animazioni.",
   },
   {
     id: "squadra-schede",

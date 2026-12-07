@@ -2,6 +2,7 @@
 
 import Link, { useLinkStatus } from "next/link";
 import Image from "next/image";
+import { markTabNav, useSwipeTabs } from "@/components/layout/useSwipeTabs";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import {
@@ -373,6 +374,9 @@ function AdminTabBar({ items, pathname }: { items: NavItem[]; pathname: string }
   const priority = TAB_BAR_PRIORITY.flatMap((href) => items.filter((item) => item.href === href));
   const ordered = [...priority, ...items.filter((item) => !priority.includes(item))];
   const scrolls = ordered.length > TAB_BAR_FIT;
+  // Scorrere di lato sulla pagina porta alla scheda accanto, nell'ordine della barra.
+  const tabHrefs = ordered.map((item) => item.href);
+  useSwipeTabs(tabHrefs, pathname);
 
   // La voce attiva al centro della capsula, con una scorrimento morbido (se la capsula scorre).
   useEffect(() => {
@@ -422,6 +426,7 @@ function AdminTabBar({ items, pathname }: { items: NavItem[]; pathname: string }
                   href={item.href}
                   data-tour={item.tourId}
                   aria-current={active ? "page" : undefined}
+                  onClick={() => markTabNav(tabHrefs, pathname, item.href)}
                   className={cn("press flex flex-col items-center gap-0.5 rounded-2xl px-1 py-1.5 text-[11px] font-bold tracking-[0.01em] transition-colors", active ? "text-primary" : "text-muted-foreground")}
                 >
                   <span className={cn("grid h-8 w-14 place-items-center rounded-full transition-[background-color,transform] duration-300", active ? GLASS_PILL : "scale-95 bg-transparent")}>
@@ -496,6 +501,9 @@ function AdminDock({ items, pathname }: { items: NavItem[]; pathname: string }) 
   const favourites = topUsed(items, usage, shown);
   const count = slots.length + slotsAfter.length + (create.length ? 1 : 0) + (hasMore ? 1 : 0);
   // Una sola voce (la sola Dashboard) e niente da creare: la barra non servirebbe a nulla.
+  // Si scorre di lato tra le schede della barra (le stesse, nello stesso ordine in cui si vedono).
+  const tabHrefs = [...slots, ...slotsAfter].map((item) => item.href);
+  useSwipeTabs(tabHrefs, pathname);
   if (count <= 1 && !create.length && !hasMore) return null;
 
   const tab = (item: NavItem) => {
@@ -503,7 +511,7 @@ function AdminDock({ items, pathname }: { items: NavItem[]; pathname: string }) 
     const active = isActive(pathname, item.href, item.exact);
     return (
       <li key={item.href}>
-        <Link href={item.href} data-tour={item.tourId} aria-current={active ? "page" : undefined} className="vl2-dock-item" onClick={() => { bump(item.href); close(); }}>
+        <Link href={item.href} data-tour={item.tourId} aria-current={active ? "page" : undefined} className="vl2-dock-item" onClick={() => { markTabNav(tabHrefs, pathname, item.href); bump(item.href); close(); }}>
           <Icon aria-hidden strokeWidth={active ? 2.4 : 1.9} />
           <span>{item.href === "/admin" ? "Oggi" : item.label}</span>
           <LinkPending />
