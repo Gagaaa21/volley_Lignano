@@ -3,7 +3,8 @@ import type { NextConfig } from "next";
 // Volley Lignano 2.0: nelle ANTEPRIME di Vercel (VERCEL_ENV=preview) il nuovo design si mostra agli indirizzi veri del sito pubblico
 // (/, /calendario, /classifica, /diretta, /minivolley…). In produzione e in locale (prove comprese) non cambia nulla: il sito di oggi
 // resta agli stessi indirizzi e il nuovo design vive solo su /nuovo (che in produzione risponde 404). Vedi src/app/nuovo/base.ts.
-const NEW_DESIGN_AT_REAL_URLS = process.env.VERCEL_ENV === "preview";
+// Il progetto Vercel dedicato al sito 2.0 imposta anche VL_NEW_DESIGN=1: vale pure se un giorno quel ramo diventa la sua «produzione».
+const NEW_DESIGN_AT_REAL_URLS = process.env.VERCEL_ENV === "preview" || process.env.VL_NEW_DESIGN === "1";
 
 const nextConfig: NextConfig = {
   // Base dei collegamenti del nuovo design: «» agli indirizzi veri, «/nuovo» altrove.
