@@ -97,6 +97,7 @@ test("progetto dedicato a un solo ramo (VL_ONLY_BRANCH): gli altri rami si salta
     expect(run2("claude/inspiring-pasteur-wlru7k", "claude/volley-2-0")).toBe(0); // altro ramo: mai
     expect(run2("claude/volley-2-0", "claude/volley-2-0")).toBe(1); // il ramo giusto con una modifica al sito: si pubblica
     expect(run2("claude/inspiring-pasteur-wlru7k", undefined)).toBe(1); // senza la variabile (progetto di produzione): come prima
+    expect(run2("claude/volley-2-0", undefined)).toBe(0); // il progetto di produzione non costruisce più il ramo 2.0
   } finally {
     rmSync(cwd, { recursive: true, force: true });
   }

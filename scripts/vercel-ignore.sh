@@ -14,6 +14,13 @@ if [ -n "${VL_ONLY_BRANCH:-}" ] && [ "${VERCEL_GIT_COMMIT_REF:-}" != "$VL_ONLY_B
   exit 0
 fi
 
+# Il sito 2.0 (ramo claude/volley-2-0) è pubblicato solo dal suo progetto dedicato. Il progetto di produzione, che non imposta VL_ONLY_BRANCH,
+# non costruisce più quel ramo: resta com'era, senza anteprime di lavori in corso.
+if [ -z "${VL_ONLY_BRANCH:-}" ] && [ "${VERCEL_GIT_COMMIT_REF:-}" = "claude/volley-2-0" ]; then
+  echo "Il ramo claude/volley-2-0 ha un suo progetto Vercel: qui si salta."
+  exit 0
+fi
+
 previous="${VERCEL_GIT_PREVIOUS_SHA:-}"
 
 if [ -z "$previous" ] || ! git cat-file -e "$previous^{commit}" 2>/dev/null; then
