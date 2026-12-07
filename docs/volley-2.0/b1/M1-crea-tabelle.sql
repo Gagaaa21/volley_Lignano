@@ -1,5 +1,7 @@
 -- BOZZA DI M1 — NON ESEGUIRE (B1: nulla è stato eseguito né creato).
--- Richiede prima: approvazione B2 (incl. N-3 trigger da M1, N-6 scrittura di allowed_pages più avanti), backup verificato,
+-- M1 = SOLO le due tabelle e i trigger DEL REGISTRO (non toccano altre tabelle). Il trigger su `staff` è separato (M1b-trigger-staff.sql),
+-- come consigliato dal consulente (N-3): non cambia il comportamento delle eliminazioni degli account finché non serve.
+-- Richiede prima: approvazione, backup verificato,
 -- esecuzione della prova di conservazione dei dati (conservazione-dati.sql) PRIMA e DOPO.
 -- Solo oggetti nuovi: nessuna riga esistente viene letta o riscritta. I nomi delle colonne di `staff` (full_name, role,
 -- allowed_pages, allowed_teams) sono stati controllati su supabase/schema.sql e vanno riconfermati sullo schema reale.
@@ -48,22 +50,6 @@ create trigger permission_audit_log_no_change before update or delete on public.
 create trigger permission_audit_log_no_truncate before truncate on public.permission_audit_log
   for each statement execute function public.permission_audit_log_immutable();
 
--- DECISIONE N-3 (non presa): questo trigger agisce da subito, anche con permissions_v2_mode = 'off'.
--- Valutare di crearlo solo quando il registro diventa operativo (consiglio del consulente).
-create or replace function public.staff_delete_audit() returns trigger
-language plpgsql set search_path = public, pg_temp as $$
-begin
-  insert into public.permission_audit_log(subject_staff_id, subject_label, kind, before_snapshot)
-  values (old.id, old.full_name, 'account.deleted', jsonb_build_object(
-    'role', old.role,
-    'grants', coalesce((select jsonb_agg(resource||':'||action||':'||scope order by resource, action, scope)
-                        from public.staff_permissions where staff_id = old.id), '[]'::jsonb),
-    'legacy', jsonb_build_object('pages', to_jsonb(old.allowed_pages), 'teams', to_jsonb(old.allowed_teams))));
-  return old;
-end $$;
-create trigger staff_delete_audit_trg before delete on public.staff
-  for each row execute function public.staff_delete_audit();
-
 create index if not exists permission_audit_log_subject_idx on public.permission_audit_log(subject_staff_id, at desc);
 
 alter table public.staff_permissions enable row level security;
@@ -72,6 +58,5 @@ alter table public.permission_audit_log enable row level security;
 revoke all on public.staff_permissions from anon, authenticated;
 revoke all on public.permission_audit_log from anon, authenticated;
 revoke all on function public.permission_audit_log_immutable() from public, anon, authenticated;
-revoke all on function public.staff_delete_audit() from public, anon, authenticated;
 
 commit;

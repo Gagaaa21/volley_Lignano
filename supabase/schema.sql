@@ -859,3 +859,60 @@ create index if not exists training_occurrence_plans_created_by_idx on training_
 create index if not exists training_occurrence_plans_plan_idx on training_occurrence_plans (plan_id);
 create index if not exists training_plans_created_by_idx on training_plans (created_by);
 create index if not exists training_sessions_created_by_idx on training_sessions (created_by);
+
+-- =========================================================
+-- Permessi individuali (Volley Lignano 2.0) — M1, applicata il 7 dicembre 2026.
+-- Due tabelle NUOVE, chiuse alla chiave pubblica (RLS senza policy + revoche), non ancora usate dal sito (interruttore
+-- permissions_v2_mode assente = «off»). Il registro è in sola aggiunta (UPDATE/DELETE/TRUNCATE bloccati) e NON ha chiavi
+-- esterne verso `staff` (con ON DELETE SET NULL l'eliminazione di un account fallirebbe). Il trigger su `staff` è M1b: NON applicato.
+-- Annullamento: docs/volley-2.0/b1/M1-annulla.sql. Si può rilanciare in sicurezza.
+-- =========================================================
+create table if not exists public.staff_permissions (
+  staff_id uuid not null references public.staff(id) on delete cascade,
+  resource text not null check (resource in (
+    'allenamenti','partite','convocazioni','formazioni','assenze','link_famiglia','presenze','atlete','schede',
+    'test_fisici','certificati','scout','live_score','pronostici','trasferte','rubrica','staff','guida')),
+  action text not null check (action in ('view','create','update','delete','export','notify')),
+  scope text not null check (scope in ('u14u15','U14','U15','minivolley')),
+  created_by uuid,
+  created_at timestamptz not null default now(),
+  primary key (staff_id, resource, action, scope),
+  constraint staff_permissions_category_ok check (
+    scope not in ('U14','U15') or resource in (
+      'partite','convocazioni','formazioni','scout','pronostici','trasferte',
+      'atlete','test_fisici','certificati','link_famiglia','rubrica'))
+);
+
+create table if not exists public.permission_audit_log (
+  id bigint generated always as identity primary key,
+  at timestamptz not null default now(),
+  actor_id uuid,
+  actor_label text,
+  subject_staff_id uuid,
+  subject_label text,
+  kind text not null check (kind in (
+    'permissions.saved','permissions.copied','permissions.restored','migration.generated',
+    'account.created','account.delete_requested','account.deleted','mode.changed','rollback.prepared','rollback.executed')),
+  correlation_id uuid,           -- collega «richiesta» ed eventuale «completamento» (account.delete_requested → account.deleted)
+  copied_from uuid,
+  before_snapshot jsonb,
+  after_snapshot jsonb
+);
+
+create or replace function public.permission_audit_log_immutable() returns trigger
+language plpgsql set search_path = public, pg_temp as $$
+begin raise exception 'permission_audit_log è in sola aggiunta'; end $$;
+
+create trigger permission_audit_log_no_change before update or delete on public.permission_audit_log
+  for each row execute function public.permission_audit_log_immutable();
+create trigger permission_audit_log_no_truncate before truncate on public.permission_audit_log
+  for each statement execute function public.permission_audit_log_immutable();
+
+create index if not exists permission_audit_log_subject_idx on public.permission_audit_log(subject_staff_id, at desc);
+
+alter table public.staff_permissions enable row level security;
+alter table public.permission_audit_log enable row level security;
+-- Come per le altre tabelle (schema.sql): chiusa alla chiave pubblica.
+revoke all on public.staff_permissions from anon, authenticated;
+revoke all on public.permission_audit_log from anon, authenticated;
+revoke all on function public.permission_audit_log_immutable() from public, anon, authenticated;
