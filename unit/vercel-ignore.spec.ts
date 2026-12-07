@@ -88,3 +88,16 @@ test("nel dubbio si pubblica: nessun commit precedente o commit sconosciuto", ()
   expect(exitCodeFor(onlyTests, () => "")).toBe(1);
   expect(exitCodeFor(onlyTests, () => "0123456789abcdef0123456789abcdef01234567")).toBe(1);
 });
+
+test("progetto dedicato a un solo ramo (VL_ONLY_BRANCH): gli altri rami si saltano sempre, il ramo giusto segue le regole di sempre", () => {
+  const { cwd, previous } = scenario((dir) => write(dir, "src/app/page.tsx", "cambiato\n"));
+  try {
+    const run2 = (branch: string, only: string | undefined) =>
+      spawnSync("bash", [SCRIPT], { cwd, env: { ...process.env, VERCEL_GIT_PREVIOUS_SHA: previous, VERCEL_GIT_COMMIT_REF: branch, VL_ONLY_BRANCH: only ?? "" }, encoding: "utf8" }).status;
+    expect(run2("claude/inspiring-pasteur-wlru7k", "claude/volley-2-0")).toBe(0); // altro ramo: mai
+    expect(run2("claude/volley-2-0", "claude/volley-2-0")).toBe(1); // il ramo giusto con una modifica al sito: si pubblica
+    expect(run2("claude/inspiring-pasteur-wlru7k", undefined)).toBe(1); // senza la variabile (progetto di produzione): come prima
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+});

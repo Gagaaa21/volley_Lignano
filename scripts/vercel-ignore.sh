@@ -7,6 +7,13 @@
 #
 # VERCEL_GIT_PREVIOUS_SHA è l'ultimo commit pubblicato con successo su questo ramo; manca alla prima pubblicazione.
 
+# Progetto di Vercel dedicato a un solo ramo (es. «volley-lignano-2» per il sito 2.0): con VL_ONLY_BRANCH impostata, gli altri rami
+# non si pubblicano mai. Il progetto di produzione non la imposta, quindi per lui questa regola non esiste.
+if [ -n "${VL_ONLY_BRANCH:-}" ] && [ "${VERCEL_GIT_COMMIT_REF:-}" != "$VL_ONLY_BRANCH" ]; then
+  echo "Questo progetto pubblica solo il ramo $VL_ONLY_BRANCH: si salta."
+  exit 0
+fi
+
 previous="${VERCEL_GIT_PREVIOUS_SHA:-}"
 
 if [ -z "$previous" ] || ! git cat-file -e "$previous^{commit}" 2>/dev/null; then
