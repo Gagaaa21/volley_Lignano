@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { CalendarDays, House, Radio, Trophy, UserRound, ClipboardList, Bell } from "lucide-react";
+import { CalendarDays, House, Trophy, UserRound, ClipboardList, Bell } from "lucide-react";
 import crest from "@/assets/lignano-crest.png";
 import crestMini from "@/assets/minivolley-crest.png";
 import { lg } from "./base";
@@ -20,7 +20,6 @@ const TABS: Tab[] = [
   { href: lg(), label: "Oggi", icon: House },
   { href: lg("/calendario"), label: "Calendario", icon: CalendarDays },
   { href: lg("/classifica"), label: "Classifica", icon: Trophy },
-  { href: lg("/diretta"), label: "Diretta", icon: Radio },
 ];
 const MINI_TABS: Tab[] = [
   { href: lg("/minivolley"), label: "Oggi", icon: House },

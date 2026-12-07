@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { format, parseISO } from "date-fns";
 import { it } from "date-fns/locale";
-import { CalendarPlus, FileDown, MapPin, Radio } from "lucide-react";
+import { CalendarPlus, FileDown, MapPin } from "lucide-react";
 import { Countdown } from "@/components/dashboard/Countdown";
 import { CATEGORY_LABELS } from "@/lib/category";
 import { getPublicRecentResults, getPublicSeasonRecord, getPublicStandings } from "@/lib/publicCalendarData";
@@ -49,10 +49,7 @@ export default async function Oggi() {
                   </p>
                 )}
                 <div className="lg-widget-actions">
-                  <Link href={lg("/diretta")} className="lg-btn lg-btn--white">
-                    <Radio size={18} aria-hidden /> Diretta
-                  </Link>
-                  <Link href="/calendario.ics" className="lg-btn lg-btn--glass">
+                  <Link href="/calendario.ics" className="lg-btn lg-btn--white">
                     <CalendarPlus size={18} aria-hidden /> Aggiungi
                   </Link>
                 </div>
