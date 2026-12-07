@@ -3,32 +3,45 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, House, Radio, Trophy, UserRound } from "lucide-react";
+import type { ReactNode } from "react";
+import { CalendarDays, House, Radio, Trophy, UserRound, ClipboardList, Bell } from "lucide-react";
 import crest from "@/assets/lignano-crest.png";
 import crestMini from "@/assets/minivolley-crest.png";
 
-const TABS = [
+interface Tab {
+  href: string;
+  label: string;
+  icon: typeof House;
+  live?: boolean;
+}
+
+const TABS: Tab[] = [
   { href: "/nuovo", label: "Oggi", icon: House },
   { href: "/nuovo/calendario", label: "Calendario", icon: CalendarDays },
   { href: "/nuovo/classifica", label: "Classifica", icon: Trophy },
-  { href: "/diretta", label: "Diretta", icon: Radio },
+  { href: "/nuovo/diretta", label: "Diretta", icon: Radio },
+];
+const MINI_TABS: Tab[] = [
+  { href: "/nuovo/minivolley", label: "Oggi", icon: House },
+  { href: "/nuovo/minivolley/calendario", label: "Calendario", icon: CalendarDays },
+  { href: "/minivolley/presenze", label: "Presenze", icon: ClipboardList },
 ];
 
-/** Barra compatta in alto (vetro) e, su telefono, la barra in basso. Su computer le schede stanno in alto. */
-export function PublicChrome({ mini = false }: { mini?: boolean }) {
+/** Barra compatta in alto (vetro) con il titolo che compare quando il titolo grande esce dallo schermo. */
+export function Bar({ brand, mini = false, home, tabs = [], right }: { brand: string; mini?: boolean; home: string; tabs?: Tab[]; right?: ReactNode }) {
   const path = usePathname();
-  const tabs = mini ? [{ href: "/nuovo/minivolley", label: "Oggi", icon: House }, { href: "/minivolley/presenze", label: "Presenze", icon: Trophy }] : TABS;
   const current = (href: string) => (href === "/nuovo" || href === "/nuovo/minivolley" ? path === href : path.startsWith(href));
   return (
-    <>
-      <header className="lg-bar">
-        <div className="lg-col lg-bar-in">
-          <Link href={mini ? "/nuovo/minivolley" : "/nuovo"} className="lg-brand" aria-label="Volley Lignano — home">
-            <span className="lg-brand-mark">
-              <Image src={mini ? crestMini : crest} alt="" width={24} height={24} className="h-6 w-6 object-contain" />
-            </span>
-            {mini ? "Minivolley" : "Volley Lignano"}
-          </Link>
+    <header className="lg-bar">
+      <div className="lg-col lg-bar-in">
+        <Link href={home} className="lg-brand" aria-label={`${brand} — home`}>
+          <span className="lg-brand-mark">
+            <Image src={mini ? crestMini : crest} alt="" width={24} height={24} className="h-6 w-6 object-contain" />
+          </span>
+          <span className="lg-brand-name">{brand}</span>
+        </Link>
+        <span id="lg-bar-title" className="lg-bar-title" aria-hidden />
+        {tabs.length > 0 && (
           <nav className="lg-links" aria-label="Principale">
             {tabs.map((t) => (
               <Link key={t.href} href={t.href} aria-current={current(t.href) ? "page" : undefined}>
@@ -36,19 +49,55 @@ export function PublicChrome({ mini = false }: { mini?: boolean }) {
               </Link>
             ))}
           </nav>
-          <Link href="/login" className="lg-iconbtn" aria-label="Area tecnici">
-            <UserRound size={20} aria-hidden />
-          </Link>
-        </div>
-      </header>
-      <nav className="lg-tabbar" aria-label="Sezioni">
-        {tabs.map((t) => (
-          <Link key={t.href} href={t.href} aria-current={current(t.href) ? "page" : undefined}>
+        )}
+        {right}
+      </div>
+    </header>
+  );
+}
+
+export function TabBar({ tabs }: { tabs: Tab[] }) {
+  const path = usePathname();
+  const current = (href: string) => (href === "/nuovo" || href === "/nuovo/minivolley" ? path === href : path.startsWith(href));
+  return (
+    <nav className="lg-tabbar" aria-label="Sezioni" style={{ ["--lg-tabs" as string]: tabs.length }}>
+      {tabs.map((t) => (
+        <Link key={t.href} href={t.href} aria-current={current(t.href) ? "page" : undefined}>
+          <span className="lg-tab-ico">
             <t.icon size={22} aria-hidden />
-            {t.label}
-          </Link>
-        ))}
-      </nav>
+            {t.live && <i className="lg-dot-live" aria-label="In diretta" />}
+          </span>
+          <span className="lg-tab-label">{t.label}</span>
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+/** Sito pubblico: barra in alto + barra in basso. Il Minivolley ha le sue schede, il suo stemma e le sue notifiche. */
+export function PublicChrome({ mini = false }: { mini?: boolean }) {
+  const tabs = mini ? MINI_TABS : TABS;
+  return (
+    <>
+      <Bar
+        brand={mini ? "Minivolley" : "Volley Lignano"}
+        mini={mini}
+        home={mini ? "/nuovo/minivolley" : "/nuovo"}
+        tabs={tabs}
+        right={
+          <>
+            {mini && (
+              <Link href="/minivolley/notifiche" className="lg-iconbtn" aria-label="Notifiche">
+                <Bell size={20} aria-hidden />
+              </Link>
+            )}
+            <Link href="/login" className="lg-iconbtn" aria-label="Area tecnici">
+              <UserRound size={20} aria-hidden />
+            </Link>
+          </>
+        }
+      />
+      <TabBar tabs={tabs} />
     </>
   );
 }

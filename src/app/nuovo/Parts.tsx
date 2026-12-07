@@ -4,7 +4,7 @@ import { format, parseISO } from "date-fns";
 import { it } from "date-fns/locale";
 import { ChevronRight } from "lucide-react";
 import { CATEGORY_LABELS } from "@/lib/category";
-import type { CalendarEvent } from "@/lib/types";
+import type { CalendarEvent, Category } from "@/lib/types";
 import type { Cat } from "./data";
 
 export const rise = (i: number) => ({ "--i": i }) as CSSProperties;
@@ -21,21 +21,37 @@ export function Section({ title, href, more, children }: { title: string; href?:
   );
 }
 
-export function Segmented({ base, cat }: { base: string; cat: Cat }) {
-  const items: { key: Cat; label: string }[] = [
-    { key: "all", label: "Tutte" },
-    { key: "U14", label: "Under 14" },
-    { key: "U15", label: "Under 15" },
-  ];
+export interface SegItem { key: string; label: string; href: string }
+export function Seg({ items, current, label }: { items: SegItem[]; current: string; label: string }) {
   return (
-    <nav className="lg-seg" aria-label="Categoria">
+    <nav className="lg-seg" aria-label={label}>
       {items.map((i) => (
-        <Link key={i.key} href={i.key === "all" ? base : `${base}?cat=${i.key}`} aria-current={cat === i.key} scroll={false}>
+        <Link key={i.key} href={i.href} aria-current={current === i.key} scroll={false} prefetch={false}>
           {i.label}
         </Link>
       ))}
     </nav>
   );
+}
+
+export function CatSeg({ base, cat, extra = "" }: { base: string; cat: Cat; extra?: string }) {
+  const q = (c: string) => `${base}?${[extra, c === "all" ? "" : `cat=${c}`].filter(Boolean).join("&")}`.replace(/\?$/, "");
+  return (
+    <Seg
+      label="Categoria"
+      current={cat}
+      items={[
+        { key: "all", label: "Tutte", href: q("all") },
+        { key: "U14", label: "Under 14", href: q("U14") },
+        { key: "U15", label: "Under 15", href: q("U15") },
+      ]}
+    />
+  );
+}
+
+export function CatPill({ category }: { category: Category | null }) {
+  if (!category) return null;
+  return <span className={`lg-cat lg-cat--${category}`}>{category}</span>;
 }
 
 export function eventTitle(e: CalendarEvent) {
@@ -48,12 +64,13 @@ export function eventKind(e: CalendarEvent) {
   return e.isTournament ? "Torneo" : e.isFriendly ? "Amichevole" : "Partita";
 }
 
-/** Una riga di calendario: giorno a sinistra, titolo e luogo, ora a destra. */
-export function EventRow({ e }: { e: CalendarEvent }) {
+/** Una riga di calendario: giorno a sinistra, titolo e luogo, ora a destra. Con `href` tutta la riga si tocca. */
+export function EventRow({ e, href }: { e: CalendarEvent; href?: string }) {
   const d = parseISO(e.date);
   const isMatch = e.kind === "match";
-  return (
-    <li className="lg-row" data-nuovo-event>
+  const cat = isMatch ? e.category : null;
+  const inner = (
+    <>
       <span className={`lg-lead ${isMatch ? "lg-lead--match" : ""}`}>
         <div>
           <b>{format(d, "d")}</b>
@@ -63,14 +80,22 @@ export function EventRow({ e }: { e: CalendarEvent }) {
       <span className="lg-body">
         <b>{eventTitle(e)}</b>
         <span>
-          {[eventKind(e) !== eventTitle(e) ? eventKind(e) : null, isMatch && e.category ? CATEGORY_LABELS[e.category] : null, e.location]
-            .filter(Boolean)
-            .join(" · ")}
+          {[!eventTitle(e).toLowerCase().includes(eventKind(e).toLowerCase()) ? eventKind(e) : null, cat ? CATEGORY_LABELS[cat] : null, e.location].filter(Boolean).join(" · ")}
         </span>
       </span>
       <span className="lg-trail">
         <strong>{isMatch ? e.time : e.startTime}</strong>
+        {href && <Chevron />}
       </span>
+    </>
+  );
+  return href ? (
+    <Link href={href} scroll={false} prefetch={false} className="lg-row" data-nuovo-event data-cat={cat ?? undefined}>
+      {inner}
+    </Link>
+  ) : (
+    <li className="lg-row" data-nuovo-event data-cat={cat ?? undefined}>
+      {inner}
     </li>
   );
 }
