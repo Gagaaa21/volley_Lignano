@@ -6,11 +6,13 @@ import { CATEGORY_LABELS } from "@/lib/category";
 import type { CalendarEvent } from "@/lib/types";
 import type { MonthData } from "./data";
 import { CatPill, eventKind, eventTitle } from "./Parts";
+import { TeamBadge } from "./TeamBadge";
+import { logoKey, type LogoMap } from "./logoKey";
 
 const STATUS: Record<string, string> = { present: "Presente", absent_justified: "Assente giustificata", absent_unjustified: "Assente", absent: "Assente" };
 
 /** Il dettaglio di un evento come foglio che sale dal basso: le stesse informazioni pubbliche del calendario di oggi (nessuna nuova). */
-export function EventSheet({ event, data, closeHref }: { event: CalendarEvent; data: MonthData; closeHref: string }) {
+export function EventSheet({ event, data, closeHref, logos }: { event: CalendarEvent; data: MonthData; closeHref: string; logos?: LogoMap }) {
   const isMatch = event.kind === "match";
   const plan = event.kind === "training" ? data.plans[event.id] : undefined;
   const att = event.kind === "training" ? data.attendance[event.id] : undefined;
@@ -27,6 +29,13 @@ export function EventSheet({ event, data, closeHref }: { event: CalendarEvent; d
               <span className="lg-cap lg-cap--blue">{eventKind(event)}</span>
               {isMatch && <CatPill category={event.category} />}
             </div>
+            {isMatch ? (
+              <div className="lgt-vs" data-cat={event.category ?? undefined}>
+                <TeamBadge name={event.isHome ? "Volley Lignano" : event.opponent} ours={event.isHome} src={event.isHome ? null : logos?.[logoKey(event.category, event.opponent)]} size="lg" />
+                <span aria-hidden>vs</span>
+                <TeamBadge name={event.isHome ? event.opponent : "Volley Lignano"} ours={!event.isHome} src={event.isHome ? logos?.[logoKey(event.category, event.opponent)] : null} size="lg" />
+              </div>
+            ) : null}
             <h2>{eventTitle(event)}</h2>
           </div>
           <Link href={closeHref} scroll={false} prefetch={false} className="lg-iconbtn" aria-label="Chiudi">
@@ -57,7 +66,7 @@ export function EventSheet({ event, data, closeHref }: { event: CalendarEvent; d
         {isMatch && event.resultSetsWon !== null && event.resultSetsLost !== null && (
           <section className="lg-sec">
             <div className="lg-sec-head"><h2>Risultato</h2></div>
-            <div className="lg-list"><div className="lg-row"><span className="lg-body"><b>{event.resultSetsWon > event.resultSetsLost ? "Vinta" : "Persa"} {event.resultSetsWon}–{event.resultSetsLost}</b>{event.setScores && <span>{event.setScores.map((s) => `${s.us}-${s.them}`).join(" · ")}</span>}</span></div></div>
+            <div className="lg-list"><div className="lg-row"><span className="lg-body" data-won={event.resultSetsWon > event.resultSetsLost}><b>{event.resultSetsWon > event.resultSetsLost ? "Vinta" : "Persa"} {event.resultSetsWon}–{event.resultSetsLost}</b>{event.setScores && <span>{event.setScores.map((s) => `${s.us}-${s.them}`).join(" · ")}</span>}</span></div></div>
           </section>
         )}
         {event.notes && (

@@ -10,19 +10,20 @@ export const maxDuration = 60;
 function Group({ group, rows, max }: { group: MinivolleyGroup | null; rows: PublicAttendanceTallyRow[]; max: number }) {
   if (rows.length === 0) return null;
   return (
-    <section className="lg-sec">
-      <div className="lg-sec-head">
+    <section className="lgc-card lgp-group lg-rise" aria-label={groupLabel(group)}>
+      <div className="lgc-head">
         <h2>{groupLabel(group)}</h2>
-        <span style={{ fontSize: "0.8125rem", color: "var(--lg-ink-2)" }}>{rows.length} {rows.length === 1 ? "iscritto" : "iscritti"}</span>
+        <span className="lgp-count">{rows.length} {rows.length === 1 ? "iscritto" : "iscritti"}</span>
       </div>
-      <ul className="lg-list">
+      <ul className="lgp-list">
         {rows.map((row, i) => (
-          <li key={`${row.fullName}-${i}`} className="lg-row">
-            <span className="lg-body">
+          <li key={`${row.fullName}-${i}`} className="lgp-row">
+            <span className="lgp-medal" aria-hidden>{(row.fullName.trim()[0] ?? "?").toUpperCase()}</span>
+            <span className="lgp-body">
               <b>{row.fullName}</b>
               <i className="lg-meter" aria-hidden><i style={{ width: `${max > 0 ? Math.max(4, Math.round((row.count / max) * 100)) : 0}%` }} /></i>
             </span>
-            <span className="lg-trail"><strong>{row.count}</strong> {row.count === 1 ? "presenza" : "presenze"}</span>
+            <span className="lgp-n"><strong>{row.count}</strong> {row.count === 1 ? "presenza" : "presenze"}</span>
           </li>
         ))}
       </ul>

@@ -4,7 +4,9 @@ import type { Category } from "@/lib/types";
 import { PublicChrome } from "../Chrome";
 import { LargeTitle } from "../LargeTitle";
 import { norm, one, parseCat } from "../data";
-import { CatSeg, Seg, Section } from "../Parts";
+import { CatPill, CatSeg, Seg, Section } from "../Parts";
+import { TeamBadge } from "../TeamBadge";
+import { standingLogo } from "../logos";
 import { lg } from "../base";
 
 export const maxDuration = 60;
@@ -41,21 +43,35 @@ export default async function Classifica({ searchParams }: { searchParams: Promi
           ) : (
             shown.map((s) => {
               const aliases = new Set(s.teamAliases.map(norm));
+              const mine = s.rows.find((row) => aliases.has(norm(row.team)));
               return (
                 <Section key={s.category} title={CATEGORY_LABELS[s.category]}>
-                  <ul className="lg-list">
+                  {mine && (
+                    <div className="lgt-me" data-cat={s.category} data-nuovo-me>
+                      <TeamBadge name="Volley Lignano" ours size="lg" />
+                      <span className="lgt-me-pos">
+                        <b>{mine.position}</b>
+                        <sup>°</sup>
+                        <small>posto · <CatPill category={s.category} /></small>
+                      </span>
+                      <span className="lgt-me-rec">
+                        <b>{mine.points}</b>
+                        <small>punti · {mine.won}V {mine.lost}P</small>
+                      </span>
+                    </div>
+                  )}
+                  <ul className="lg-list lgt-table">
                     {s.rows.map((row) => {
                       const us = aliases.has(norm(row.team));
                       return (
-                        <li key={row.team} className={`lg-row ${us ? "lg-row--us" : ""}`} data-cat={us ? s.category : undefined} data-us={us ? "" : undefined}>
-                          <div className="lg-body" style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                            <span className="lg-rank" style={{ fontSize: "1.1rem", color: "var(--lg-ink-3)" }}>{row.position}</span>
-                            <div style={{ minWidth: 0 }}>
-                              <b>{row.team}</b>
-                              <span>{row.played} giocate · {row.won}V {row.lost}P · set {row.setsFor}-{row.setsAgainst}</span>
-                            </div>
+                        <li key={row.team} className={`lg-row lg-row--table ${us ? "lg-row--us" : ""}`} data-cat={us ? s.category : undefined} data-us={us ? "" : undefined}>
+                          <span className="lgt-pos" data-pos={row.position}>{row.position}</span>
+                          <TeamBadge name={row.team} ours={us} src={standingLogo(row.team, row.logoUrl)} size="sm" />
+                          <div className="lg-body">
+                            <b>{row.team}</b>
+                            <span>{row.played} giocate · {row.won}V {row.lost}P · set {row.setsFor}-{row.setsAgainst}</span>
                           </div>
-                          <span className="lg-trail"><strong>{row.points}</strong> pt</span>
+                          <span className="lgt-pts"><strong>{row.points}</strong> pt</span>
                         </li>
                       );
                     })}
@@ -91,10 +107,10 @@ export default async function Classifica({ searchParams }: { searchParams: Promi
             {shownRecords.map((r) => (
               <Section key={r.category} title={CATEGORY_LABELS[r.category as Category]}>
                 <div className="lg-stats">
-                  <article className="lg-stat" data-nuovo-record><span>Vinte</span><b style={{ color: "var(--lg-green)" }}>{r.wins}</b></article>
-                  <article className="lg-stat"><span>Perse</span><b style={{ color: "var(--lg-red)" }}>{r.losses}</b></article>
+                  <article className="lg-stat lgt-stat" data-won data-nuovo-record><span>Vinte</span><b>{r.wins}</b></article>
+                  <article className="lg-stat lgt-stat"><span>Perse</span><b>{r.losses}</b></article>
                 </div>
-                <div className="lg-list">
+                <div className="lg-list" data-cat={r.category}>
                   <div className="lg-row" style={{ gridTemplateColumns: "1fr" }}>
                     <div className="lg-body">
                       <b>Set vinti {r.setsWon} · persi {r.setsLost}</b>

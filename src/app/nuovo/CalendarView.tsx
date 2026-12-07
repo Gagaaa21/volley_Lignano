@@ -10,6 +10,7 @@ import { PublicChrome } from "./Chrome";
 import { EventSheet } from "./EventSheet";
 import { LargeTitle } from "./LargeTitle";
 import { loadMonth, one, parseCat } from "./data";
+import { opponentLogos } from "./logos";
 import { CatSeg, EventRow } from "./Parts";
 import { lg } from "./base";
 
@@ -18,6 +19,7 @@ export async function CalendarView({ params, team = "u14u15" }: { params: Record
   const base = mini ? lg("/minivolley/calendario") : lg("/calendario");
   const cat = mini ? "all" : parseCat(params.cat);
   const data = await loadMonth(one(params.month), cat, team);
+  const logos = await opponentLogos(data.events);
   const monthParam = formatMonthParam(data.monthDate);
   const dayParam = one(params.day);
   const eventParam = one(params.e);
@@ -131,7 +133,7 @@ export async function CalendarView({ params, team = "u14u15" }: { params: Record
                 {!dayParam && <div className="lg-sec-head"><h2>{label(day)}</h2></div>}
                 <div className="lg-list">
                   {agendaEvents.filter((e) => e.date === day).map((e) => (
-                    <EventRow key={e.id + e.date} e={e} href={qs({ e: `${e.id}|${e.date}` })} />
+                    <EventRow key={e.id + e.date} e={e} href={qs({ e: `${e.id}|${e.date}` })} logos={logos} />
                   ))}
                 </div>
               </div>
@@ -139,7 +141,7 @@ export async function CalendarView({ params, team = "u14u15" }: { params: Record
           )}
         </section>
       </main>
-      {sheetEvent && <EventSheet event={sheetEvent} data={data} closeHref={qs({ e: undefined })} />}
+      {sheetEvent && <EventSheet event={sheetEvent} data={data} closeHref={qs({ e: undefined })} logos={logos} />}
     </div>
   );
 }

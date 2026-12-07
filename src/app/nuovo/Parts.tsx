@@ -6,6 +6,8 @@ import { ChevronRight } from "lucide-react";
 import { CATEGORY_LABELS } from "@/lib/category";
 import type { CalendarEvent, Category } from "@/lib/types";
 import type { Cat } from "./data";
+import { TeamBadge } from "./TeamBadge";
+import { logoKey, type LogoMap } from "./logoKey";
 
 export const rise = (i: number) => ({ "--i": i }) as CSSProperties;
 
@@ -64,19 +66,25 @@ export function eventKind(e: CalendarEvent) {
   return e.isTournament ? "Torneo" : e.isFriendly ? "Amichevole" : "Partita";
 }
 
-/** Una riga di calendario: giorno a sinistra, titolo e luogo, ora a destra. Con `href` tutta la riga si tocca. */
-export function EventRow({ e, href }: { e: CalendarEvent; href?: string }) {
+/** Una riga di calendario: logo dell'avversaria (o giorno, per gli allenamenti), titolo e luogo, ora o risultato a destra. Con `href` tutta la riga si tocca. */
+export function EventRow({ e, href, logos }: { e: CalendarEvent; href?: string; logos?: LogoMap }) {
   const d = parseISO(e.date);
   const isMatch = e.kind === "match";
   const cat = isMatch ? e.category : null;
+  const played = isMatch && e.resultSetsWon !== null && e.resultSetsLost !== null;
+  const won = played && e.resultSetsWon! > e.resultSetsLost!;
   const inner = (
     <>
-      <span className={`lg-lead ${isMatch ? "lg-lead--match" : ""}`}>
-        <div>
-          <b>{format(d, "d")}</b>
-          <span>{format(d, "EEE", { locale: it })}</span>
-        </div>
-      </span>
+      {isMatch ? (
+        <TeamBadge name={e.opponent} src={logos?.[logoKey(e.category, e.opponent)]} size="md" />
+      ) : (
+        <span className="lg-lead lg-lead--day">
+          <div>
+            <b>{format(d, "d")}</b>
+            <span>{format(d, "EEE", { locale: it })}</span>
+          </div>
+        </span>
+      )}
       <span className="lg-body">
         <b>{eventTitle(e)}</b>
         <span>
@@ -84,17 +92,24 @@ export function EventRow({ e, href }: { e: CalendarEvent; href?: string }) {
         </span>
       </span>
       <span className="lg-trail">
-        <strong>{isMatch ? e.time : e.startTime}</strong>
+        {played ? (
+          <span className="lgt-res" data-won={won} aria-label={`${won ? "Vinta" : "Persa"} ${e.resultSetsWon} a ${e.resultSetsLost}`}>
+            {won ? "V" : "P"} {e.resultSetsWon}–{e.resultSetsLost}
+          </span>
+        ) : (
+          <strong>{isMatch ? e.time : e.startTime}</strong>
+        )}
         {href && <Chevron />}
       </span>
     </>
   );
+  const cls = `lg-row${isMatch ? " lg-row--logo" : ""}`;
   return href ? (
-    <Link href={href} scroll={false} prefetch={false} className="lg-row" data-nuovo-event data-cat={cat ?? undefined}>
+    <Link href={href} scroll={false} prefetch={false} className={cls} data-nuovo-event data-cat={cat ?? undefined}>
       {inner}
     </Link>
   ) : (
-    <li className="lg-row" data-nuovo-event data-cat={cat ?? undefined}>
+    <li className={cls} data-nuovo-event data-cat={cat ?? undefined}>
       {inner}
     </li>
   );
