@@ -8,7 +8,7 @@ import { expect, test, type Page } from "@playwright/test";
  */
 const WIDTHS = [320, 375, 390, 430];
 const PATHS = [
-  "/nuovo", "/nuovo/calendario", "/nuovo/classifica", "/nuovo/classifica?vista=bilancio", "/nuovo/diretta", "/nuovo/minivolley",
+  "/nuovo", "/nuovo/calendario", "/nuovo/classifica", "/nuovo/classifica?vista=bilancio", "/nuovo/diretta", "/nuovo/minivolley", "/nuovo/minivolley/presenze", "/nuovo/minivolley/calendario",
   "/nuovo/famiglia", "/nuovo/login", "/nuovo/stati", "/nuovo/admin", "/nuovo/admin?ruolo=segreteria", "/nuovo/admin?ruolo=respmini",
   "/nuovo/admin/partite", "/nuovo/admin/presenze", "/nuovo/admin/atlete/1?ruolo=segreteria", "/nuovo/admin/allenamenti",
   "/nuovo/admin/altro", "/nuovo/admin/persone?ruolo=developer", "/nuovo/admin/persone?ruolo=developer&vista=matrice",
