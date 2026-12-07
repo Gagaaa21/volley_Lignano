@@ -8,6 +8,9 @@ test.describe("Autenticazione", () => {
     await expect(page.getByText("Nome utente o password errati.")).toBeVisible();
     // Sotto, cosa controllare: maiuscole e la password vecchia che il telefono propone da solo.
     await expect(page.locator("[data-login-hint]")).toContainText("telefono può proporre da solo quella vecchia");
+    // Dopo un tentativo sbagliato si svuota solo la password: il nome utente resta scritto.
+    await expect(page.getByLabel("Nome utente", { exact: true })).toHaveValue(DEV_USERNAME);
+    await expect(page.getByLabel("Password", { exact: true })).toHaveValue("");
   });
 
   test("i campi dell'accesso non si correggono da soli sul telefono", async ({ page }) => {

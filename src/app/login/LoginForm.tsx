@@ -31,6 +31,9 @@ function SubmitButton() {
 export function LoginForm() {
   const [state, formAction] = useActionState(loginAction, initialState);
   const [showPassword, setShowPassword] = useState(false);
+  // Il nome utente resta scritto dopo un tentativo sbagliato (la password invece si svuota): per questo lo tiene il componente,
+  // perché React azzera i campi del modulo dopo ogni invio.
+  const [username, setUsername] = useState("");
 
   return (
     <form action={formAction} className="space-y-4" noValidate>
@@ -41,6 +44,8 @@ export function LoginForm() {
           <Input
             id="username"
             name="username"
+            value={username}
+            onChange={(event) => setUsername(event.target.value)}
             autoComplete="username"
             {...EXACT_TEXT}
             required
