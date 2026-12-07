@@ -78,10 +78,8 @@ test("la scheda atleta riunisce Scout, test fisici, presenze, convocazioni e cer
   try {
     await seedScout(page, matchId, athleteId, name, 3);
 
-    await page.goto("/admin");
-    await page.getByRole("button", { name: "Menu account" }).click();
-    await page.getByRole("menuitem", { name: "Schede atlete" }).click();
-    await page.waitForURL(/\/admin\/atlete$/);
+    // La scheda «Squadra» è per tutto lo staff: si apre dalla barra, non dal menu account.
+    await page.goto("/admin/atlete");
     await expect(page.getByRole("heading", { name: "Schede atlete", level: 1 })).toBeVisible();
 
     // L'elenco parte dall'anagrafica: numero, nome, punti dello Scout, certificato, presenze e ultimo test, a colpo d'occhio.
@@ -129,7 +127,7 @@ test("la scheda atleta riunisce Scout, test fisici, presenze, convocazioni e cer
   }
 });
 
-test("un Admin non raggiunge le statistiche: torna alla Dashboard; da fuori si va al login", async ({ page, playwright }) => {
+test("un Admin raggiunge le schede atlete; da fuori si va al login", async ({ page, playwright }) => {
   test.setTimeout(180_000);
   const anonymous = await playwright.request.newContext({ baseURL: "http://localhost:3000" });
   const response = await anonymous.get("/admin/atlete", { maxRedirects: 0 });
@@ -155,8 +153,11 @@ test("un Admin non raggiunge le statistiche: torna alla Dashboard; da fuori si v
   await expect(page).toHaveURL(/\/admin(\?|$)/);
   await dismissTourIfShown(page);
 
+  // Le schede sono per tutto lo staff: un Admin ci arriva e vede l'elenco, senza la scritta «Solo Developer».
   await page.goto("/admin/atlete");
-  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page).toHaveURL(/\/admin\/atlete$/);
+  await expect(page.getByRole("heading", { name: "Schede atlete", level: 1 })).toBeVisible();
+  await expect(page.getByText("Solo Developer")).toHaveCount(0);
   await page.getByRole("button", { name: "Menu account" }).click();
   await expect(page.getByRole("menu", { name: "Account" }).getByRole("menuitem", { name: "Schede atlete" })).toHaveCount(0);
 });

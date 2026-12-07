@@ -5,7 +5,7 @@ import { format, parseISO } from "date-fns";
 import { it } from "date-fns/locale";
 import { Activity, ChartNoAxesColumn, ClipboardCheck, Crosshair, Hand, Medal, Plus, Ruler, ShieldCheck, Stethoscope, Swords, TriangleAlert, Trophy, UserRound, Users, Volleyball } from "lucide-react";
 import { getActiveRepo } from "@/lib/db";
-import { requireDev, resolveActiveTeam } from "@/lib/auth/guard";
+import { requireStaff, resolveActiveTeam } from "@/lib/auth/guard";
 import { CATEGORY_LABELS, parseCategoryFilter } from "@/lib/category";
 import { todayIso } from "@/lib/today";
 import { attendanceSummary, callUpSummary, testSummary, type AttendanceSummary, type CallUpSummary, type TestSummary } from "@/lib/athleteHub";
@@ -47,7 +47,7 @@ const PATH = "/admin/atlete";
 const decimal = (value: number | null) => (value === null ? "–" : String(value).replace(".", ","));
 
 /**
- * Statistiche delle atlete, per ora solo per il Developer. Le numeri vengono dagli scout delle partite e si ricalcolano a ogni
+ * Statistiche delle atlete, per tutto lo staff. I numeri vengono dagli scout delle partite e si ricalcolano a ogni
  * apertura: dopo ogni partita segnata ci sono anche quelli. Pagina tutta lato server: niente API, niente cache, niente indirizzo
  * pubblico (le statistiche di una singola atleta non escono mai dall'area riservata).
  */
@@ -62,20 +62,19 @@ function manageLinks(id: string) {
 }
 
 /**
- * La scheda atleta, per ora solo per il Developer: tutto quello che il sito sa di una giocatrice in un posto solo. Le statistiche
+ * La scheda atleta (scheda «Squadra», per tutto lo staff): tutto quello che il sito sa di una giocatrice in un posto solo. Le statistiche
  * vengono dagli Scout, i test fisici, le presenze, le convocazioni e il certificato dai loro dati. Si ricalcola a ogni apertura,
  * quindi dopo ogni partita o allenamento registrato c'è anche il dato nuovo. Pagina tutta lato server: niente API, niente cache,
  * niente indirizzo pubblico (i dati di una singola atleta non escono mai dall'area riservata).
  */
 export default async function AtletePage({ searchParams }: { searchParams: Promise<{ cat?: string; atleta?: string }> }) {
-  const session = await requireDev();
+  const session = await requireStaff();
   const team = await resolveActiveTeam(session);
   const { cat, atleta } = await searchParams;
   const category = parseCategoryFilter(cat);
 
   const header = (
     <PageHeader
-      eyebrow="Solo Developer"
       title="Schede atlete"
       description="Tutto di ogni giocatrice in un posto solo: statistiche dallo Scout, test fisici, presenze, convocazioni e certificato medico."
     />
@@ -144,8 +143,7 @@ export default async function AtletePage({ searchParams }: { searchParams: Promi
       <div>
         <PageHeader
           back={{ href: hrefFor(), label: "Tutte le atlete" }}
-          eyebrow="Solo Developer"
-          title="Scheda atleta"
+              title="Scheda atleta"
           description={registryAthlete ? `${name} · tutto quello che il sito sa di lei.` : `${name}: scritta a mano negli Scout, non è nell'anagrafica.`}
         />
         <div className="space-y-9" data-athlete-profile={atleta}>

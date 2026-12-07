@@ -16,10 +16,12 @@ import {
   FlaskConical,
   Gauge,
   Globe,
+  House,
   KeyRound,
   LayoutDashboard,
   LayoutGrid,
   LogOut,
+  Plus,
   Puzzle,
   Shield,
   Stethoscope,
@@ -47,6 +49,8 @@ const NAV_ITEMS: {
   exact: boolean;
   page: AdminPage | null;
   tourId?: string;
+  /** La voce è per tutto lo staff della squadra, anche per chi non ha il permesso della pagina (la pagina controlla da sé). */
+  allStaff?: boolean;
 }[] = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true, page: null },
   { href: "/admin/allenamenti", label: "Allenamenti", icon: CalendarClock, exact: false, page: "allenamenti", tourId: "nav-allenamenti" },
@@ -55,6 +59,8 @@ const NAV_ITEMS: {
   { href: "/admin/assenze", label: "Assenze", icon: CalendarX2, exact: false, page: "partite", tourId: "nav-assenze" },
   { href: "/admin/schede", label: "Schede", icon: Puzzle, exact: false, page: "schede", tourId: "nav-schede" },
   { href: "/admin/presenze", label: "Presenze", icon: ClipboardCheck, exact: false, page: "presenze", tourId: "nav-presenze" },
+  // La scheda di ogni atleta (statistiche, test fisici, presenze, certificato, convocazioni): per tutto lo staff, solo U14/U15.
+  { href: "/admin/atlete", label: "Squadra", icon: UserRound, exact: false, page: "scout", tourId: "nav-atlete", allStaff: true },
   { href: "/admin/certificati", label: "Certificati", icon: Stethoscope, exact: false, page: "certificati", tourId: "nav-certificati" },
   { href: "/admin/test-fisici", label: "Test fisici", icon: Activity, exact: false, page: "testfisici", tourId: "nav-test-fisici" },
   { href: "/admin/livescore", label: "Live score", icon: Volleyball, exact: false, page: "livescore", tourId: "nav-livescore" },
@@ -68,7 +74,7 @@ const NAV_ITEMS: {
 /** Le sezioni raggruppate per quello che si fa, per il menu «Tutte le sezioni» (sul telefono la barra scorre di lato e molte restano nascoste). */
 const NAV_GROUPS: { title: string; hrefs: string[] }[] = [
   { title: "Ogni giorno", hrefs: ["/admin", "/admin/allenamenti", "/admin/partite", "/admin/assenze", "/admin/presenze"] },
-  { title: "Allenare", hrefs: ["/admin/schede", "/admin/test-fisici"] },
+  { title: "Allenare", hrefs: ["/admin/atlete", "/admin/schede", "/admin/test-fisici"] },
   { title: "In partita", hrefs: ["/admin/scout", "/admin/livescore", "/admin/pronostici", "/admin/trasferte"] },
   { title: "Gestione", hrefs: ["/admin/certificati", "/admin/staff", "/admin/guida"] },
 ];
@@ -78,8 +84,6 @@ const DEV_NAV_ITEMS: { href: string; label: string; icon: typeof LayoutDashboard
   { href: "/admin/manutenzione", label: "Manutenzione", icon: Gauge, tourId: "nav-manutenzione" },
   // Per il Developer i Pronostici stanno qui, nel menu dell'account, e non nella barra delle sezioni (gli Admin li hanno in barra).
   { href: "/admin/pronostici", label: "Pronostici", icon: Target, tourId: "nav-pronostici", page: "pronostici" },
-  // La scheda di ogni atleta (statistiche, test fisici, presenze, certificato): per ora solo per il Developer (la pagina lo controlla da sé), come lo Scout solo U14/U15.
-  { href: "/admin/atlete", label: "Schede atlete", icon: UserRound, tourId: "nav-atlete", page: "scout" },
 ];
 
 /** Le voci della barra che il Developer trova nel menu dell'account, non nella barra. */
@@ -368,11 +372,127 @@ function AdminTabBar({ items, pathname }: { items: NavItem[]; pathname: string }
   );
 }
 
+/** Cosa si crea dal pulsante «＋» della barra: (percorso, nome, voce di menu che deve essere visibile). */
+const CREATE_ACTIONS: { href: string; label: string; hint: string; icon: typeof LayoutDashboard; needs: string }[] = [
+  { href: "/admin/allenamenti/nuovo", label: "Nuovo allenamento", hint: "Giorno, ora e palestra", icon: CalendarClock, needs: "/admin/allenamenti" },
+  { href: "/admin/partite/nuovo", label: "Nuova partita", hint: "Avversario, data e luogo", icon: Swords, needs: "/admin/partite" },
+  { href: "/admin/schede/nuova", label: "Nuova scheda", hint: "Gli esercizi della seduta", icon: Puzzle, needs: "/admin/schede" },
+  { href: "/admin/presenze", label: "Registra presenze", hint: "Chi c'è all'allenamento", icon: ClipboardCheck, needs: "/admin/presenze" },
+];
+
+/**
+ * Sito 2.0, da telefono e iPad in verticale: la barra in basso dell'area riservata — Oggi, Partite, il «＋» per creare, Squadra e
+ * Altro. È la stessa navigazione di prima (stesse sezioni, stessi permessi), solo con un altro vestito: «Altro» apre l'elenco
+ * raggruppato di tutte le sezioni e «＋» le cose che si creano più spesso. I Pronostici del Developer non ci sono: stanno solo
+ * nel menu dell'account.
+ */
+function AdminDock({ items, pathname }: { items: NavItem[]; pathname: string }) {
+  const [openAt, setOpenAt] = useState<{ pathname: string; kind: "altro" | "crea" } | null>(null);
+  const kind = openAt?.pathname === pathname ? openAt.kind : null;
+  const ref = useRef<HTMLDivElement>(null);
+  const close = () => setOpenAt(null);
+  useDismiss(kind !== null, ref, close);
+
+  const find = (...hrefs: string[]) => hrefs.map((href) => items.find((item) => item.href === href)).find(Boolean);
+  const home = items.find((item) => item.href === "/admin");
+  const second = find("/admin/partite", "/admin/allenamenti");
+  const fourth = find("/admin/atlete", "/admin/presenze");
+  const slots = [home, second].filter((item): item is NavItem => Boolean(item));
+  const slotsAfter = [fourth].filter((item): item is NavItem => Boolean(item));
+  const create = CREATE_ACTIONS.filter((action) => items.some((item) => item.href === action.needs));
+  const count = slots.length + slotsAfter.length + (create.length ? 1 : 0) + 1;
+
+  const tab = (item: NavItem) => {
+    const Icon = item.href === "/admin" ? House : item.icon;
+    const active = isActive(pathname, item.href, item.exact);
+    return (
+      <li key={item.href}>
+        <Link prefetch={false} href={item.href} data-tour={item.tourId} aria-current={active ? "page" : undefined} className="vl2-dock-item" onClick={close}>
+          <Icon aria-hidden strokeWidth={active ? 2.4 : 1.9} />
+          <span>{item.href === "/admin" ? "Oggi" : item.label}</span>
+        </Link>
+      </li>
+    );
+  };
+
+  return (
+    <div ref={ref} className="lg:hidden" data-admin-tabs data-admin-tabs-count={count}>
+      {kind && <div className="vl2-scrim" aria-hidden onClick={close} />}
+      {kind === "altro" && (
+        <div className="vl2-sheet" data-sections-panel role="dialog" aria-label="Tutte le sezioni">
+          <span className="vl2-grab" aria-hidden />
+          <h2 className="vl2-sheet-title">Tutte le sezioni</h2>
+          <div className="space-y-3">
+            <SectionGroups items={items} pathname={pathname} />
+          </div>
+        </div>
+      )}
+      {kind === "crea" && (
+        <div className="vl2-sheet" role="dialog" aria-label="Crea">
+          <span className="vl2-grab" aria-hidden />
+          <h2 className="vl2-sheet-title">Cosa vuoi fare?</h2>
+          <div className="grid gap-2">
+            {create.map((action) => {
+              const Icon = action.icon;
+              return (
+                <Link prefetch={false} key={action.href} href={action.href} className="vl2-create" onClick={close}>
+                  <span className="vl2-create-ico">
+                    <Icon aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <b>{action.label}</b>
+                    <small>{action.hint}</small>
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
+      <nav aria-label="Sezioni principali" className="vl2-dock">
+        <ul>
+          {slots.map(tab)}
+          {create.length > 0 && (
+            <li>
+              <button
+                type="button"
+                className="vl2-fab"
+                aria-label="Crea"
+                aria-expanded={kind === "crea"}
+                aria-haspopup="dialog"
+                onClick={() => setOpenAt(kind === "crea" ? null : { pathname, kind: "crea" })}
+              >
+                <Plus aria-hidden strokeWidth={2.6} />
+              </button>
+            </li>
+          )}
+          {slotsAfter.map(tab)}
+          <li>
+            <button
+              type="button"
+              className="vl2-dock-item"
+              data-sections-toggle
+              data-tour="mobile-menu-toggle"
+              aria-label="Tutte le sezioni"
+              aria-expanded={kind === "altro"}
+              aria-haspopup="dialog"
+              onClick={() => setOpenAt(kind === "altro" ? null : { pathname, kind: "altro" })}
+            >
+              <LayoutGrid aria-hidden strokeWidth={kind === "altro" ? 2.4 : 1.9} />
+              <span>Altro</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  );
+}
+
 /** Menu dell'account: identità e ruolo, strumenti Developer, modalità prova,
  * sito pubblico, password ed uscita — tutto ciò che prima affollava l'header
  * in pillole separate. Marcato `dev-menu-toggle` per il tour guidato, che lo
  * apre da solo quando deve evidenziare una voce al suo interno. */
-function UserMenu({ session, activeTeam }: { session: SessionPayload; activeTeam: TrainingTeam }) {
+function UserMenu({ session, activeTeam, design2 }: { session: SessionPayload; activeTeam: TrainingTeam; design2: boolean }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
@@ -413,7 +533,13 @@ function UserMenu({ session, activeTeam }: { session: SessionPayload; activeTeam
           (open || devActive) && "bg-muted",
         )}
       >
-        <Avatar name={session.fullName} size="sm" tone={isDev ? "gold" : "primary"} />
+        {design2 ? (
+          <span className="vl2-g" aria-hidden="true">
+            {(session.fullName.trim().charAt(0) || "?").toUpperCase()}
+          </span>
+        ) : (
+          <Avatar name={session.fullName} size="sm" tone={isDev ? "gold" : "primary"} />
+        )}
         <span className="hidden max-w-[9rem] truncate text-sm font-semibold text-foreground sm:block">
           {session.fullName}
         </span>
@@ -508,11 +634,14 @@ export function AdminHeader({
   allowedPages,
   allowedTeams,
   activeTeam,
+  design2 = false,
 }: {
   session: SessionPayload;
   allowedPages: AdminPage[];
   allowedTeams: TrainingTeam[];
   activeTeam: TrainingTeam;
+  /** Sito 2.0: nuovo vestito dell'area riservata (intestazione blu, barra in basso con «＋»). Le funzioni sono le stesse. */
+  design2?: boolean;
 }) {
   const pathname = usePathname();
   const showBar = isTabBarPage(pathname);
@@ -521,7 +650,7 @@ export function AdminHeader({
   const visibleNavItems = NAV_ITEMS.filter((item) => {
     if (item.page && !isPageAvailableForTeam(item.page, activeTeam)) return false;
     if (session.role === "dev") return !DEV_MENU_ONLY_HREFS.includes(item.href);
-    return !item.page || allowedPages.includes(item.page);
+    return !item.page || item.allStaff || allowedPages.includes(item.page);
   });
 
   // Su schermi stretti la barra delle sezioni scorre in orizzontale: porta
@@ -550,7 +679,7 @@ export function AdminHeader({
 
   return (
     <>
-    <header ref={headerRef} className="page-header">
+    <header ref={headerRef} className={cn("page-header", design2 && "vl2-hd")}>
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
         <Link prefetch={false} href="/admin" className="flex min-w-0 items-center gap-3">
           <span className="brand-chip h-10 w-10 shrink-0 transition-transform duration-200 hover:-rotate-3">
@@ -569,7 +698,7 @@ export function AdminHeader({
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2.5">
           <TeamSwitcher activeTeam={activeTeam} allowedTeams={allowedTeams} pathname={pathname} />
           <InstallButton />
-          <UserMenu session={session} activeTeam={activeTeam} />
+          <UserMenu session={session} activeTeam={activeTeam} design2={design2} />
         </div>
       </div>
 
@@ -609,7 +738,7 @@ export function AdminHeader({
         </nav>
       </div>
     </header>
-    {showBar && <AdminTabBar items={visibleNavItems} pathname={pathname} />}
+    {showBar && (design2 ? <AdminDock items={visibleNavItems} pathname={pathname} /> : <AdminTabBar items={visibleNavItems} pathname={pathname} />)}
     </>
   );
 }

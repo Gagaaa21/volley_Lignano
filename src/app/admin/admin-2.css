@@ -1,71 +1,88 @@
 /*
- * Area riservata 2.0 — lo stesso stile iOS della parte pubblica (grigio iOS, carte bianche, blu d'azione, angoli grandi, vetro).
+ * Area riservata 2.0 — proposta «C»: blu notte, blu d'azione e arancio. Intestazione blu con il «G» arancio, pagina a foglio con
+ * gli angoli alti arrotondati, barra in basso a isola con il «＋» arancio, pannelli che salgono dal basso.
  * Si attiva solo nel progetto del sito 2.0: il layout dell'area riservata aggiunge la classe `vl2-admin` (vedi layout.tsx).
- * Non tocca la struttura né i comportamenti: cambia solo i token semantici (che Tailwind legge con var(--…)) e qualche rifinitura.
- * Così tutte le sezioni (Allenamenti, Partite, Scout, Presenze…) prendono il nuovo aspetto insieme, in chiaro e in scuro.
+ * Non tocca le funzioni: cambia i token semantici (che Tailwind legge con var(--…)) e il vestito della testata e della barra.
+ * Minivolley (data-team="minivolley") ha la stessa struttura in verde petrolio.
  */
 
 .vl2-admin {
-  --background: #f2f2f7;
-  --foreground: #0b1730;
-  --card: #ffffff;
-  --popover: #ffffff;
-  --primary: #1f5fd9;
-  --primary-hover: #1a50b8;
-  --primary-soft: #e8f0fd;
-  --primary-soft-hover: #d6e4fb;
-  --primary-strong: #14377a;
-  --primary-foreground: #ffffff;
-  --secondary: #ebebf0;
-  --muted: #ebebf0;
-  --muted-foreground: #5a6272;
-  --border: #e4e4ea;
-  --border-strong: #cfcfd8;
-  --input: #cfcfd8;
-  --ring: #4f86e8;
-  --surface-muted: #f7f7fa;
-  --gradient-primary: linear-gradient(135deg, #2f74ee, #14377a);
+  /* Colori della pagina: l'intestazione blu li ridefinisce solo per sé, i suoi pannelli li riprendono da qui. */
+  --pg-bg: #f2f5fc;
+  --pg-fg: #0a1f44;
+  --pg-card: #ffffff;
+  --pg-pop: #ffffff;
+  --pg-muted: #e7ecf8;
+  --pg-muted-fg: #5f6c8b;
+  --pg-border: #d5dcee;
+  --pg-primary: #1f5fd9;
+  --pg-primary-soft: #eaf0ff;
+  --hd-bottom: #0d2f8f;
+  --hd-glow: #1d4fc2;
+  --hd-top: #0a1f5c;
 
-  --shadow-xs: 0 1px 2px rgb(10 31 68 / 0.05);
-  --shadow-card: 0 1px 2px rgb(10 31 68 / 0.04), 0 8px 20px -12px rgb(10 31 68 / 0.18);
-  --shadow-raised: 0 1px 2px rgb(10 31 68 / 0.05), 0 14px 30px -14px rgb(10 31 68 / 0.28);
-  --shadow-pop: 0 2px 6px rgb(10 31 68 / 0.08), 0 22px 44px -16px rgb(10 31 68 / 0.38);
+  --background: var(--pg-bg);
+  --foreground: var(--pg-fg);
+  --card: var(--pg-card);
+  --popover: var(--pg-pop);
+  --primary: var(--pg-primary);
+  --primary-hover: #1a50b8;
+  --primary-soft: var(--pg-primary-soft);
+  --primary-soft-hover: #dbe6ff;
+  --primary-strong: #0a1f5c;
+  --primary-foreground: #ffffff;
+  --secondary: var(--pg-muted);
+  --muted: var(--pg-muted);
+  --muted-foreground: var(--pg-muted-fg);
+  --border: var(--pg-border);
+  --border-strong: #b8c3e0;
+  --input: #b8c3e0;
+  --ring: #1f5fd9;
+  --surface-muted: #f7f9fe;
+  --gradient-primary: linear-gradient(135deg, #1f5fd9, #0a1f5c);
+
+  --shadow-xs: 0 1px 2px rgb(10 31 92 / 0.06);
+  --shadow-card: 0 1px 2px rgb(10 31 92 / 0.05), 0 8px 20px -12px rgb(10 31 92 / 0.2);
+  --shadow-raised: 0 1px 2px rgb(10 31 92 / 0.06), 0 14px 30px -14px rgb(10 31 92 / 0.3);
+  --shadow-pop: 0 2px 6px rgb(10 31 92 / 0.1), 0 22px 44px -16px rgb(10 31 92 / 0.4);
   --shadow-elegant: var(--shadow-raised);
   --shadow-hover: var(--shadow-raised);
 
-  /* Angoli più grandi, come le carte della parte pubblica. */
   --radius-lg: 0.875rem;
-  --radius-xl: 1.125rem;
+  --radius-xl: 1.25rem;
   --radius-2xl: 1.5rem;
   --radius-3xl: 1.875rem;
 
   --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), system-ui, sans-serif;
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-archivo), -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
   font-family: var(--font-body);
   background-color: var(--background);
   -webkit-font-smoothing: antialiased;
 }
 
 :root[data-color-scheme="dark"] .vl2-admin {
-  --background: #05080f;
-  --foreground: #f4f7ff;
-  --card: #111a2b;
-  --popover: #16213a;
-  --primary: #5aa2ff;
-  --primary-hover: #7bb5ff;
-  --primary-soft: rgb(90 162 255 / 0.18);
-  --primary-soft-hover: rgb(90 162 255 / 0.28);
-  --primary-strong: #a6cdff;
-  --primary-foreground: #04132b;
-  --secondary: #1a2438;
-  --muted: #1a2438;
-  --muted-foreground: #9aa7bd;
-  --border: #1d2a42;
-  --border-strong: #2b3b58;
-  --input: #2b3b58;
-  --ring: #6aa6ec;
-  --surface-muted: #0b1322;
-  --gradient-primary: linear-gradient(135deg, #4a8bdc, #1f4f9c);
+  --pg-bg: #0d1534;
+  --pg-fg: #eaf0ff;
+  --pg-card: #16204a;
+  --pg-pop: #1b2858;
+  --pg-muted: #1f2b5c;
+  --pg-muted-fg: #a5b4de;
+  --pg-border: #2b3868;
+  --pg-primary: #6b9cff;
+  --pg-primary-soft: rgb(107 156 255 / 0.18);
+  --hd-bottom: #0d1d5e;
+  --hd-glow: #17389a;
+  --hd-top: #081444;
+
+  --primary-hover: #8cb2ff;
+  --primary-soft-hover: rgb(107 156 255 / 0.28);
+  --primary-strong: #b9d0ff;
+  --primary-foreground: #06123a;
+  --border-strong: #3a4a82;
+  --input: #3a4a82;
+  --ring: #8cb2ff;
+  --surface-muted: #111a3e;
+  --gradient-primary: linear-gradient(135deg, #3f78ea, #1b3a94);
 
   --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 10px 24px -14px rgb(0 0 0 / 0.7);
@@ -73,28 +90,280 @@
   --shadow-pop: 0 2px 6px rgb(0 0 0 / 0.5), 0 24px 48px -16px rgb(0 0 0 / 0.85);
 }
 
-/* ——— Intestazione: vetro iOS, bordo sottilissimo ——— */
-.vl2-admin .page-header {
-  background: color-mix(in oklab, var(--background) 78%, transparent);
-  border-bottom: 0.5px solid color-mix(in oklab, var(--foreground) 14%, transparent);
-  backdrop-filter: blur(22px) saturate(1.8);
-  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+/* ——— Minivolley: stessa struttura, verde petrolio ——— */
+.vl2-admin[data-team="minivolley"] {
+  --pg-primary: #0b7a70;
+  --pg-primary-soft: #e0f4f1;
+  --primary-hover: #086259;
+  --primary-soft-hover: #cdeee9;
+  --primary-strong: #0b3d3a;
+  --ring: #0b7a70;
+  --gradient-primary: linear-gradient(135deg, #12877d, #0b3d3a);
+  --hd-bottom: #0f5a54;
+  --hd-glow: #12877d;
+  --hd-top: #0b3d3a;
 }
-.vl2-admin .page-header .brand-chip {
+:root[data-color-scheme="dark"] .vl2-admin[data-team="minivolley"] {
+  --pg-primary: #3cc6b8;
+  --pg-primary-soft: rgb(60 198 184 / 0.18);
+  --primary-hover: #66d6ca;
+  --primary-soft-hover: rgb(60 198 184 / 0.28);
+  --primary-strong: #a6ece4;
+  --primary-foreground: #03201d;
+  --ring: #66d6ca;
+  --gradient-primary: linear-gradient(135deg, #1e9c90, #0b3d3a);
+  --hd-bottom: #0b3d3a;
+  --hd-glow: #0f5a54;
+  --hd-top: #062623;
+}
+
+/* ——— Intestazione: blu notte, testi chiari ——— */
+.vl2-admin .vl2-hd {
+  --foreground: #ffffff;
+  --muted-foreground: #c3d3fb;
+  --muted: rgb(255 255 255 / 0.14);
+  --primary: #ff7a1a;
+  --border: rgb(255 255 255 / 0.28);
+  --card: rgb(255 255 255 / 0.12);
+  color: #ffffff;
+  background:
+    radial-gradient(420px 220px at 50% 100%, var(--hd-glow), transparent 70%),
+    linear-gradient(180deg, var(--hd-top), var(--hd-bottom));
+  border-bottom: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding-bottom: 6px;
+}
+/* Gli angoli in alto del «foglio»: due quarti di cerchio, il resto lascia vedere la pagina. */
+.vl2-admin .vl2-hd::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 26px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle 26px at 26px 100%, transparent 25.5px, var(--hd-bottom) 26px) left top / 26px 100% no-repeat,
+    radial-gradient(circle 26px at 0 100%, transparent 25.5px, var(--hd-bottom) 26px) right top / 26px 100% no-repeat;
+}
+.vl2-admin .vl2-hd .logo-subtitle {
+  color: #9db4e8;
+}
+.vl2-admin .vl2-hd .brand-chip {
+  border-color: rgb(255 255 255 / 0.5);
   border-radius: 0.85rem;
 }
 
-/* ——— Barra in basso: vetro più chiaro e arrotondato, come la barra della parte pubblica ——— */
-.vl2-admin nav[aria-label="Sezioni principali"] {
-  border-radius: 1.75rem;
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.66), rgb(255 255 255 / 0.4)),
-    color-mix(in oklab, var(--card) 40%, transparent);
+/* Squadra attiva: capsula di vetro, la voce scelta è piena. */
+.vl2-admin .vl2-hd [data-tour="team-switcher"] {
+  background: rgb(255 255 255 / 0.16);
+  box-shadow: none;
+  outline: 1.5px solid rgb(255 255 255 / 0.4);
+  outline-offset: -1.5px;
+  border-radius: 999px;
 }
-:root[data-color-scheme="dark"] .vl2-admin nav[aria-label="Sezioni principali"] {
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.05)),
-    rgb(14 22 40 / 0.62);
+.vl2-admin .vl2-hd [data-tour="team-switcher"] button {
+  border-radius: 999px;
+  color: #e3ecff;
+}
+.vl2-admin .vl2-hd [data-tour="team-switcher"] button:disabled {
+  background: #ffffff;
+  color: #0a1f5c;
+  box-shadow: none;
+}
+
+/* L'iniziale dell'account: cerchio arancio. */
+.vl2-g {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  background: #ff7a1a;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+/* Pannelli che escono dall'intestazione: tornano ai colori della pagina. */
+.vl2-admin .vl2-hd [role="menu"],
+.vl2-admin .vl2-hd [data-sections-panel] {
+  --foreground: var(--pg-fg);
+  --muted-foreground: var(--pg-muted-fg);
+  --muted: var(--pg-muted);
+  --primary: var(--pg-primary);
+  --border: var(--pg-border);
+  --card: var(--pg-card);
+  color: var(--pg-fg);
+  border-radius: 1.25rem;
+}
+
+/* ——— Barra in basso: isola blu notte ——— */
+.vl2-dock {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  z-index: 50;
+  max-width: 30rem;
+  margin-inline: auto;
+  padding: 8px 4px;
+  border-radius: 28px;
+  background: rgb(10 31 92 / 0.96);
+  border: 1.5px solid rgb(255 255 255 / 0.22);
+  box-shadow: 0 18px 30px -10px rgb(5 11 34 / 0.7);
+}
+.vl2-admin[data-team="minivolley"] .vl2-dock {
+  background: rgb(11 61 58 / 0.96);
+}
+.vl2-dock ul {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vl2-dock-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 62px;
+  min-height: 46px;
+  border: 0;
+  background: none;
+  border-radius: 16px;
+  color: #9db4e8;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.vl2-dock-item svg {
+  width: 22px;
+  height: 22px;
+}
+.vl2-dock-item[aria-current="page"],
+.vl2-dock-item[aria-expanded="true"] {
+  color: #ffffff;
+}
+.vl2-fab {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-top: -30px;
+  border-radius: 999px;
+  border: 2px solid #ffffff;
+  background: #ff7a1a;
+  color: #ffffff;
+  box-shadow: 0 0 0 5px rgb(10 31 92), 0 12px 20px -6px rgb(255 122 26 / 0.6);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.vl2-admin[data-team="minivolley"] .vl2-fab {
+  box-shadow: 0 0 0 5px rgb(11 61 58), 0 12px 20px -6px rgb(255 122 26 / 0.6);
+}
+.vl2-fab svg {
+  width: 26px;
+  height: 26px;
+}
+.vl2-fab[aria-expanded="true"] svg {
+  transform: rotate(45deg);
+}
+
+/* ——— Pannelli dal basso («Altro» e «＋») ——— */
+.vl2-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgb(5 11 34 / 0.6);
+}
+.vl2-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  max-width: 34rem;
+  margin-inline: auto;
+  max-height: 82vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 18px calc(24px + env(safe-area-inset-bottom, 0px));
+  border-radius: 30px 30px 0 0;
+  background: var(--pg-bg);
+  color: var(--pg-fg);
+  box-shadow: 0 -20px 40px -10px rgb(0 0 0 / 0.3);
+  animation: vl2-sheet-up 220ms ease-out;
+}
+@keyframes vl2-sheet-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+.vl2-grab {
+  display: block;
+  width: 42px;
+  height: 5px;
+  margin: 0 auto 12px;
+  border-radius: 3px;
+  background: var(--pg-border);
+}
+.vl2-sheet-title {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.vl2-create {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 10px 14px;
+  border-radius: 20px;
+  border: 1.5px solid var(--pg-border);
+  background: var(--pg-card);
+  color: var(--pg-fg);
+  text-decoration: none;
+}
+.vl2-create b {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+}
+.vl2-create small {
+  display: block;
+  margin-top: 1px;
+  font-size: 12px;
+  color: var(--pg-muted-fg);
+}
+.vl2-create-ico {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  background: #ff7a1a;
+  color: #ffffff;
+}
+.vl2-create-ico svg {
+  width: 20px;
+  height: 20px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vl2-sheet {
+    animation: none;
+  }
 }
 
 /* ——— Moduli: campi arrotondati (tocchi comodi sul telefono) ——— */
@@ -102,17 +371,9 @@
   border-radius: 0.875rem;
 }
 
-@media (prefers-reduced-transparency: reduce) {
-  .vl2-admin .page-header {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    background: var(--background);
-  }
-}
-
 /* ——— Contorni ben definiti per etichette, bolle e pallini colorati ——— */
 .vl2-admin [data-badge] {
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 38%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, currentColor 45%, transparent);
 }
 .vl2-admin [data-badge="neutral"] {
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 20%, transparent);

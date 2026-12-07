@@ -30,8 +30,8 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const team = allowedTeams.includes(requestedTeam) ? requestedTeam : (allowedTeams[0] ?? "u14u15");
 
   return (
-    <div className={NEW_DESIGN ? "vl2-admin app-surface flex min-h-screen flex-col" : "app-surface ambient flex min-h-screen flex-col"}>
-      <AdminHeader session={session} allowedPages={allowedPages} allowedTeams={allowedTeams} activeTeam={team} />
+    <div data-team={team} className={NEW_DESIGN ? "vl2-admin app-surface flex min-h-screen flex-col" : "app-surface ambient flex min-h-screen flex-col"}>
+      <AdminHeader session={session} allowedPages={allowedPages} allowedTeams={allowedTeams} activeTeam={team} design2={NEW_DESIGN} />
       <Tour session={session} allowedPages={allowedPages} allowedTeams={allowedTeams} activeTeam={team} />
       {session.testMode && (
         <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 bg-[var(--color-u15)] px-4 py-2 text-center text-xs font-semibold text-white sm:text-[13px]">
