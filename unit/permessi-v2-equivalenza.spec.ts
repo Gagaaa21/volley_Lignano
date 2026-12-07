@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { ADMIN_PAGES, TEAMS, isPageAvailableForTeam, type AdminPage, type TrainingTeam } from "../src/lib/types";
 import {
-  ACTIONS, ACTION_REQUIREMENTS, CATALOG, CATEGORY_CAPABLE, MINI_UNAVAILABLE_PAGES, OWNER_PAGE, RESOURCES,
-  canChangeRole, canDeleteStaff, canV2, canV2Developer, copyPermissions, diffPermissions, emptyPerson, isMeaningful, key, legacyDecision,
-  restore, snapshot, translateLegacy, validatePerson,
+  ACTIONS, ACTION_REQUIREMENTS, BAR_SLOTS, CATALOG, CATEGORY_CAPABLE, MINI_UNAVAILABLE_PAGES, NAV_ORDER, OWNER_PAGE, RESOURCES,
+  authorizeCombinedSave, availableVoices, barFor, canChangeRole, canDeleteStaff, canV2, canV2Developer, copyPermissions, diffPermissions,
+  emptyPerson, isMeaningful, key, legacyDecision, projectToLegacy, restore, snapshot, translateLegacy, validatePerson,
 } from "../scripts/permissions-v2/model";
 
 /**
@@ -45,9 +45,9 @@ test("la traduzione dei permessi di oggi in righe individuali dà 0 differenze s
       }
     }
   }
-  // 4096 sottoinsiemi × 3 insiemi di squadre × 2 squadre × 3 categorie × 60 coppie (funzione, azione) del catalogo
-  expect(checked).toBe(4096 * 3 * 2 * 3 * 60);
-  expect(RESOURCES.reduce((n, r) => n + CATALOG[r].length, 0)).toBe(60);
+  // 4096 sottoinsiemi × 3 insiemi di squadre × 2 squadre × 3 categorie × 61 coppie (funzione, azione) del catalogo
+  expect(checked).toBe(4096 * 3 * 2 * 3 * 61);
+  expect(RESOURCES.reduce((n, r) => n + CATALOG[r].length, 0)).toBe(61);
   expect(differences).toEqual([]);
 });
 
@@ -168,15 +168,7 @@ test("validità: una funzione inesistente per il Minivolley non si può conceder
   expect(validatePerson(q).length).toBeGreaterThan(0);
 });
 
-// ---------- «Nega vince» ----------
-
-test("nega vince: un divieto toglie il permesso anche se concesso", () => {
-  const p = translateLegacy(["presenze"], ["u14u15"]);
-  expect(canV2(p, "presenze", "delete", "u14u15")).toBe(true);
-  p.denies.add(key("presenze", "delete", "u14u15"));
-  expect(canV2(p, "presenze", "delete", "u14u15")).toBe(false);
-  expect(canV2(p, "presenze", "update", "u14u15")).toBe(true);
-});
+// Nessuna regola «nega vince»: senza gruppi, togliere un permesso significa non concederlo (nessuna tabella di divieti).
 
 // ---------- Copia permessi, confronto, ripristino ----------
 
@@ -236,4 +228,162 @@ test("catalogo = azioni reali: ogni coppia richiesta dal sito è nel catalogo (l
   const phantom: string[] = [];
   for (const resource of RESOURCES) for (const action of CATALOG[resource]) if (!required.has(`${resource}:${action}`)) phantom.push(`${resource}:${action}`);
   expect(phantom).toEqual([]);
+});
+
+// ---------- Rollback che non può ampliare gli accessi ----------
+
+/** Generatore pseudo-casuale con seme fisso (prove ripetibili). */
+function rng(seed: number) {
+  let x = seed >>> 0;
+  return () => {
+    x = (Math.imul(x, 1664525) + 1013904223) >>> 0;
+    return x / 2 ** 32;
+  };
+}
+
+test("rollback: dal sistema tradotto si torna alle stesse decisioni di oggi (andata e ritorno, tutte le combinazioni)", () => {
+  const differences: string[] = [];
+  for (const pages of subsets<AdminPage>([...ADMIN_PAGES])) {
+    for (const teams of TEAM_SETS) {
+      const projected = projectToLegacy(translateLegacy(pages, teams));
+      for (const page of ADMIN_PAGES) {
+        for (const team of TEAMS) {
+          if (legacyDecision(projected.allowedPages, projected.allowedTeams, page, team) !== legacyDecision(pages, teams, page, team) && differences.length < 5) {
+            differences.push(`${pages.join(",")} | ${teams.join("+")} | ${page} | ${team}`);
+          }
+        }
+      }
+    }
+  }
+  expect(differences).toEqual([]);
+});
+
+test("rollback: dopo modifiche dei permessi (anche solo una categoria) NON si concede mai più di quanto la persona ha adesso", () => {
+  const random = rng(20261208);
+  const allPairs: string[] = [];
+  for (const resource of RESOURCES) for (const action of CATALOG[resource]) for (const scope of ["u14u15", "minivolley"] as const) allPairs.push(key(resource, action, scope));
+  let wider = 0;
+  let checkedPeople = 0;
+  for (let n = 0; n < 6000; n++) {
+    const pages = ADMIN_PAGES.filter(() => random() < 0.6);
+    const teams = TEAM_SETS[Math.floor(random() * TEAM_SETS.length)];
+    const person = translateLegacy(pages, teams);
+    // il Developer toglie qualche permesso, ne restringe qualcuno a una categoria, ne aggiunge qualcuno nuovo
+    for (const g of [...person.grants]) {
+      const roll = random();
+      if (roll < 0.12) person.grants.delete(g);
+      else if (roll < 0.2) {
+        const [resource, action, scope] = g.split(":") as [(typeof RESOURCES)[number], (typeof ACTIONS)[number], string];
+        if (scope === "u14u15" && CATEGORY_CAPABLE.includes(resource)) {
+          person.grants.delete(g);
+          person.grants.add(key(resource, action, random() < 0.5 ? "U14" : "U15"));
+        }
+      }
+    }
+    if (random() < 0.3) person.grants.add(allPairs[Math.floor(random() * allPairs.length)]);
+    if (validatePerson(person).length > 0) continue; // coppie non valide non sono configurazioni reali
+    checkedPeople++;
+    const projected = projectToLegacy(person, teams);
+    // le squadre non si ampliano mai rispetto a quelle attuali
+    for (const team of projected.allowedTeams) if (!teams.includes(team)) wider++;
+    for (const page of ADMIN_PAGES) {
+      for (const team of TEAMS) {
+        if (!legacyDecision(projected.allowedPages, projected.allowedTeams, page, team)) continue;
+        for (const resource of RESOURCES.filter((r) => OWNER_PAGE[r] === page)) {
+          for (const action of CATALOG[resource]) {
+            for (const category of CATEGORIES) if (!canV2(person, resource, action, team, category)) wider++;
+          }
+        }
+      }
+    }
+  }
+  expect(checkedPeople).toBeGreaterThan(4000);
+  expect(wider).toBe(0);
+});
+
+test("rollback: l'esempio del consulente — chi aveva tutte le partite e ora vede solo le partite U15 NON riottiene le partite U14", () => {
+  const person = translateLegacy(["partite", "guida"], ["u14u15"]);
+  for (const resource of ["partite", "convocazioni", "formazioni", "assenze", "link_famiglia"] as const) {
+    for (const action of CATALOG[resource]) person.grants.delete(key(resource, action, "u14u15"));
+  }
+  person.grants.add(key("partite", "view", "U15"));
+  const projected = projectToLegacy(person);
+  expect(projected.allowedPages).not.toContain("partite");
+  expect(legacyDecision(projected.allowedPages, projected.allowedTeams, "partite", "u14u15")).toBe(false);
+  expect(projected.allowedPages).toContain("guida");
+});
+
+// ---------- Salvataggio combinato Convocazioni + Formazioni ----------
+
+test("salvataggio combinato: tutte le combinazioni di permessi e modifiche — o si scrive tutto ciò che è cambiato, o niente", () => {
+  const bools = [false, true];
+  let rejected = 0;
+  for (const canCallUps of bools) for (const canLineup of bools) for (const canNotifyCallUps of bools)
+    for (const callUpsChanged of bools) for (const lineupChanged of bools) for (const notifyRequested of bools) {
+      const d = authorizeCombinedSave({ callUpsChanged, lineupChanged, notifyRequested, canCallUps, canLineup, canNotifyCallUps });
+      const expectedMissing = [
+        ...(callUpsChanged && !canCallUps ? ["Convocazioni: modificare"] : []),
+        ...(lineupChanged && !canLineup ? ["Formazioni: modificare"] : []),
+        ...(notifyRequested && !canNotifyCallUps ? ["Convocazioni: notificare"] : []),
+      ];
+      if (expectedMissing.length > 0) {
+        rejected++;
+        expect(d).toEqual({ ok: false, missing: expectedMissing });
+      } else {
+        expect(d).toEqual({ ok: true, write: { callUps: callUpsChanged, lineup: lineupChanged, notify: notifyRequested && callUpsChanged } });
+      }
+    }
+  expect(rejected).toBeGreaterThan(0);
+});
+
+test("salvataggio combinato: i casi richiesti dal consulente", () => {
+  const base = { notifyRequested: false, canNotifyCallUps: false };
+  // solo convocazioni modificate, con il permesso → si salva (e solo quella)
+  expect(authorizeCombinedSave({ ...base, callUpsChanged: true, lineupChanged: false, canCallUps: true, canLineup: false })).toEqual({ ok: true, write: { callUps: true, lineup: false, notify: false } });
+  // solo formazioni modificate, con il permesso → si salva (e solo quella)
+  expect(authorizeCombinedSave({ ...base, callUpsChanged: false, lineupChanged: true, canCallUps: false, canLineup: true })).toEqual({ ok: true, write: { callUps: false, lineup: true, notify: false } });
+  // entrambe modificate ma manca un permesso → rifiutato per intero, con il nome di ciò che manca
+  expect(authorizeCombinedSave({ ...base, callUpsChanged: true, lineupChanged: true, canCallUps: true, canLineup: false })).toEqual({ ok: false, missing: ["Formazioni: modificare"] });
+  expect(authorizeCombinedSave({ ...base, callUpsChanged: true, lineupChanged: true, canCallUps: false, canLineup: false })).toEqual({ ok: false, missing: ["Convocazioni: modificare", "Formazioni: modificare"] });
+});
+
+// ---------- Navigazione dalle funzioni disponibili (configurazioni reali) ----------
+
+test("navigazione: le 7 configurazioni reali danno barre coerenti, senza voci inutilizzabili e con l'ordine fisso", () => {
+  const expected: Record<string, { u14u15: { bar: AdminPage[]; more: AdminPage[] }; minivolley?: { bar: AdminPage[]; more: AdminPage[] } }> = {
+    A: { u14u15: { bar: ["partite", "presenze", "allenamenti"], more: ["trasferte", "livescore", "schede", "testfisici", "certificati", "scout", "guida"] }, minivolley: { bar: ["presenze", "allenamenti", "livescore"], more: ["schede", "guida"] } },
+    B: { u14u15: { bar: ["trasferte", "livescore", "pronostici"], more: [] } },
+    G: { u14u15: { bar: ["trasferte"], more: [] } },
+  };
+  const configs = REAL_CONFIGS.filter((c) => expected[c.id]);
+  for (const c of configs) {
+    const person = translateLegacy(c.pages, c.teams, c.hidden);
+    for (const team of TEAMS) {
+      const e = expected[c.id][team];
+      if (!e) continue;
+      expect(barFor(availableVoices(person, team)), `${c.id} ${team}`).toEqual(e);
+    }
+  }
+  for (const c of REAL_CONFIGS) {
+    const person = translateLegacy(c.pages, c.teams, c.hidden);
+    for (const team of TEAMS) {
+      const voices = availableVoices(person, team);
+      // nessuna voce inutilizzabile: ogni voce è consentita dal sistema di oggi per quella squadra
+      for (const page of voices) expect(legacyDecision(c.pages, c.teams, page, team), `${c.id} ${page} ${team}`).toBe(true);
+      // e nessuna voce consentita manca (tranne la pagina Staff, che c'è solo se concessa)
+      for (const page of NAV_ORDER) if (legacyDecision(c.pages, c.teams, page, team)) expect(voices, `${c.id} ${page} ${team}`).toContain(page);
+      expect(voices).toEqual(NAV_ORDER.filter((p) => voices.includes(p)));
+      const { bar, more } = barFor(voices);
+      expect(bar.length + 1).toBeLessThanOrEqual(BAR_SLOTS);
+      expect([...bar, ...more]).toEqual(voices);
+    }
+  }
+});
+
+test("navigazione: due persone con le stesse funzioni hanno la stessa barra, qualunque sia la descrizione; il Developer vede tutto ciò che esiste per la squadra", () => {
+  const a = translateLegacy(["partite", "presenze"], ["u14u15"]);
+  const b = translateLegacy(["partite", "presenze"], ["u14u15"], true);
+  expect(barFor(availableVoices(a, "u14u15"))).toEqual(barFor(availableVoices(b, "u14u15")));
+  expect(availableVoices("developer", "minivolley")).toEqual(NAV_ORDER.filter((p) => isPageAvailableForTeam(p, "minivolley")));
+  expect(availableVoices("developer", "u14u15")).toEqual(NAV_ORDER);
 });

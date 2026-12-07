@@ -54,8 +54,8 @@ Sistema (solo Developer)
 
 ### 2.2 Barra in basso (regola identica a quella di oggi, `TAB_BAR_FIT = 5`)
 1. Si calcolano le voci che **l'account può usare** (permesso + squadra attiva + regole del Minivolley).
-2. **Fino a 5 voci disponibili** (Oggi compresa): **tutte** in barra, la capsula si stringe.
-3. **Più di 5:** **Oggi + 3 voci frequenti + Altro**. Le «frequenti» **non dipendono dalla qualifica**: si prendono **dalle funzioni realmente disponibili alla persona**, secondo **un unico ordine fisso e uguale per tutti** (proposto, da confermare): **Partite · Presenze · Allenamenti · Trasferte · Live Score · Schede · Test fisici · Certificati · Pronostici · Scout · Guida**; si salta ciò che la persona non può usare. *Un ordine personale scelto dal Developer sarebbe una funzione nuova: da proporre a parte, non è introdotto.* Il **Developer** vede tutte le funzioni della sua area.
+2. **Cinque posti in barra, «Oggi» compresa** (come oggi, `TAB_BAR_FIT = 5`): se le voci disponibili sono **al massimo quattro** oltre a Oggi, **tutte** in barra, la capsula si stringe. *(Il testo dell'handover, «fino a cinque voci disponibili», si può leggere anche senza contare Oggi: da confermare.)*
+3. **Di più:** **Oggi + 3 voci frequenti + Altro**. Le «frequenti» **non dipendono dalla qualifica**: si prendono **dalle funzioni realmente disponibili alla persona**, secondo **un unico ordine fisso e uguale per tutti** (proposto, da confermare): **Partite · Presenze · Allenamenti · Trasferte · Live Score · Schede · Test fisici · Certificati · Pronostici · Scout · Guida**; si salta ciò che la persona non può usare. *Un ordine personale scelto dal Developer sarebbe una funzione nuova: da proporre a parte, non è introdotto.* Il **Developer** vede tutte le funzioni della sua area.
 4. «Altro» = elenco raggruppato come le Impostazioni di iOS: **Gare, Squadra, Famiglie, Società, Sistema**, icona colorata, titolo, **descrizione di una riga**, chevron, lucchetto sulle voci delicate. Le voci già in barra non si ripetono.
 5. **Nessuna voce vuota** e nessun pulsante inutilizzabile: se manca anche un solo permesso necessario, la voce non compare. *(Nascondere non è sicurezza: ogni pagina, API e azione ha il suo controllo sul server.)*
 6. **Squadra attiva** (U14·U15 / Mini): selettore in alto, solo per chi ha entrambe le squadre. Per il Minivolley spariscono da sole **Partite, Pronostici, Test fisici, Scout, Trasferte, Certificati** (regola attuale: vale **anche per il Developer**; di conseguenza anche Convocazioni, Formazioni, Assenze, Link famiglia e Rubrica, che dipendono da quelle pagine).
@@ -107,17 +107,22 @@ Le notifiche già inviate e i segnalibri continuano a funzionare.
 | **Numeri**: Allenamenti attivi · Partite in calendario · Atlete attive · Presenze da registrare | ognuno col suo permesso |
 Niente statistiche o grafici nuovi: **solo** questi blocchi, con nuova disposizione.
 
-## 4. Esempi (da configurazioni reali, non da ruoli)
-La barra si **deriva** dalla regola del §2.2 applicata alle funzioni disponibili. Esempi con tre **configurazioni reali** (anonime, lette in sola lettura; per ogni funzione si assume il permesso «vedere», squadra U14·U15 attiva). *Derivate dalla regola e dall'elenco delle pagine di oggi; **non** misurate sull'anteprima, che ha ancora il vecchio modello.*
+## 4. Verifica con le configurazioni reali (non con utenti dimostrativi)
+La barra è **calcolata** dalla regola del §2.2 sulle **7 configurazioni reali** dei 10 Admin (anonime, lette in sola lettura il 7 dicembre 2026), con una prova automatica sul prototipo (`unit/permessi-v2-equivalenza.spec.ts`, fuori dal sito): per ogni configurazione e squadra si verifica che **ogni voce sia consentita dal sistema di oggi**, che **nessuna voce consentita manchi** (in barra o in «Altro») e che l'**ordine sia quello fisso**. *Non è misurata sull'anteprima grafica, che ha ancora il vecchio modello a ruoli.* Si assume «vedere» sulla funzione principale di ogni pagina.
 
-| Configurazione (cfr. «Gestione accessi», §7.1) | Voci di menu disponibili (pagine, non le 18 funzioni) | Barra in basso | Note |
-|---|---|---|---|
-| **A** (3 persone): allenamenti, partite, schede, presenze, test fisici, live score, scout, trasferte, certificati, guida | 10 → più di 5 | **Oggi · Partite · Presenze · Allenamenti · Altro** | tutto il resto in «Altro» (Gare, Squadra, Famiglie, Società) |
-| **B** (2 persone, nascoste agli Admin): live score, pronostici, trasferte | 3 | **Oggi · Trasferte · Live Score · Pronostici** (4 voci: tutte in barra, nessun «Altro») | dashboard: nessun blocco su partite e allenamenti; solo ciò che la persona può vedere |
-| **G** (1 persona): solo trasferte | 1 | **Oggi · Trasferte** | nessun «Altro» |
-| **Developer** | tutte quelle della squadra attiva (+ Gestione accessi e Sistema) | **Oggi · Partite · Presenze · Allenamenti · Altro** | con Minivolley attivo spariscono le voci inesistenti per il Minivolley |
-*Nota: nel menu le funzioni collegate a una pagina stanno **dentro** quella voce (Convocazioni, Formazioni, Assenze e Link famiglia nella partita; Atlete in Presenze; Rubrica genitori in Trasferte), quindi i numeri qui sono voci di menu, non le 18 funzioni di «Gestione accessi».*
-Due persone con la stessa qualifica ma funzioni diverse avranno **barre diverse**; due persone con le stesse funzioni avranno la stessa barra, qualunque sia la loro qualifica.
+| Configurazione (cfr. «Gestione accessi», §7.1) | Squadra attiva | Voci di menu | Barra in basso | In «Altro» |
+|---|---|:-:|---|---|
+| **A** (3 persone): allenamenti, partite, schede, presenze, test fisici, live score, scout, trasferte, certificati, guida | U14·U15 | 10 | **Oggi · Partite · Presenze · Allenamenti · Altro** | Trasferte, Live Score, Schede, Test fisici, Certificati, Scout, Guida |
+| | Minivolley | 5 | **Oggi · Presenze · Allenamenti · Live Score · Altro** | Schede, Guida |
+| **B** (2, nascoste agli Admin) e **D** (1): live score, pronostici, trasferte | U14·U15 | 3 | **Oggi · Trasferte · Live Score · Pronostici** (tutte in barra) | — |
+| **C** (1): come A, solo Minivolley | Minivolley | 5 | come A in Minivolley | Schede, Guida |
+| **E** (1): come A senza certificati, con pronostici | U14·U15 | 10 | **Oggi · Partite · Presenze · Allenamenti · Altro** | Trasferte, Live Score, Schede, Test fisici, Pronostici, Scout, Guida |
+| **F** (1): come E più certificati e staff | U14·U15 | 12 | come E | in più Certificati e Staff |
+| **G** (1, nascosta agli Admin): solo trasferte | U14·U15 | 1 | **Oggi · Trasferte** | — |
+| **Developer** | U14·U15 | tutte | **Oggi · Partite · Presenze · Allenamenti · Altro** | le altre (+ Gestione accessi e Sistema) |
+| | Minivolley | quelle esistenti | **Oggi · Presenze · Allenamenti · Live Score · Altro** | Schede, Guida, Staff (+ Gestione accessi e Sistema) |
+Due persone con la stessa qualifica ma funzioni diverse avranno **barre diverse**; due persone con le stesse funzioni avranno la stessa barra, qualunque sia la loro qualifica o descrizione. Per il Minivolley spariscono Partite, Pronostici, Test fisici, Scout, Trasferte, Certificati **e** ciò che ne dipende (Convocazioni, Formazioni, Assenze, Link famiglia, Rubrica), **anche per il Developer**.
+**Ancora da verificare sul sito (B6):** i blocchi della dashboard per ogni configurazione, con account di prova; qui valgono le condizioni del §3.
 
 > Scorciatoie aggiuntive «per qualifica» (ad es. «Nuovo test» per il preparatore) **non esistono oggi**: non sono incluse. Si possono proporre dopo, come funzione nuova da approvare.
 

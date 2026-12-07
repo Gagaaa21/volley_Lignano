@@ -152,7 +152,7 @@ Calendario pubblico/ICS/PDF · Allenamenti (regole, tornei, «modifica solo ques
 - **Risorsa:** allenamenti, partite, convocazioni, formazioni, assenze, presenze, schede, test fisici, certificati, scout, live score, pronostici, trasferte, rubrica, persone/ruoli, sistema.
 - **Azione:** `vedere · creare · modificare · eliminare · esportare · notificare` (+ `gestire` per Persone e ruoli).
 - **Ambito:** squadra (U14/U15, Minivolley), facoltativamente categoria.
-- ~~**Ruolo = modello modificabile**~~ **superato:** ogni persona ha i **propri permessi**; «nega vince» resta come regola; nessun ruolo e nessun modello assegnato.
+- ~~**Ruolo = modello modificabile**~~ **superato:** ogni persona ha i **propri permessi**; togliere un permesso = non concederlo (nessun «nega vince», nessun gruppo); nessun ruolo e nessun modello assegnato.
 - Il **Developer** ha sempre tutto e non può essere declassato.
 
 **Esempi di qualifiche (prima bozza, SUPERATA: ora sono solo descrizioni libere, senza effetto)**

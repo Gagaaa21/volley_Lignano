@@ -2,7 +2,7 @@
 
 Documento per il proprietario e per il consulente. **Solo progettazione e documentazione:** nulla è stato salvato, nessun permesso attuale è cambiato, nessun SQL è stato lanciato.
 Sostituisce il documento «Persone e ruoli» (stesso file, rinominato): **non esistono più ruoli fissi**, esistono **permessi individuali**.
-Aggiornato all'handover dell'8 dicembre 2026.
+Aggiornato all'handover dell'8 dicembre 2026 e alla **valutazione del consulente** dello stesso giorno (gruppi esclusi, rollback sicuro, cronologia senza chiavi esterne, salvataggio combinato tutto-o-niente, notifiche distinte).
 
 > **Attenzione — anteprima grafica da non usare per questa parte.** Le pagine dell'anteprima privata `/nuovo/admin/persone…` e la striscia «Anteprima: vedi come» con i ruoli **mostrano ancora il vecchio modello a ruoli** (Allenatore, Segreteria, …). Sono state costruite prima dell'handover dell'8 dicembre; in questa fase il codice non si tocca. **Non vanno valutate come progetto della Gestione accessi:** il disegno valido è quello descritto qui. Verranno rifatte dopo l'approvazione (Filone A5 / B5).
 
@@ -17,10 +17,10 @@ Aggiornato all'handover dell'8 dicembre 2026.
 6. **La migrazione conserva esattamente i permessi di oggi** (nulla di aggiunto, nulla tolto, account non toccati); si può tornare indietro; ogni modifica ha una **cronologia**.
 
 ## 2. Modello tecnico in una riga
-**Persona × Funzione × Azione × Ambito**, con **sei azioni** e regola **«nega vince»** per le eccezioni.
+**Persona × Funzione × Azione × Ambito**, con **sei azioni**. **Togliere un permesso significa non concederlo:** non esistono divieti espliciti né gruppi (eventuali eccezioni esplicite, in futuro, solo se servono davvero e con approvazione a parte).
 - **Funzione:** 18 (elenco in §3). **Azione:** `view · create · update · delete · export · notify`. **Ambito:** `u14u15` (tutta la squadra) · `U14` · `U15` · `minivolley`.
 - **Ogni permesso è una riga** (persona, funzione, azione, ambito). L'ambito sta **sul permesso**, non sulla persona: la stessa persona può avere «Partite: tutta U14·U15» e «Presenze: solo U15».
-- **Calcolo:** il Developer può sempre (tranne ciò che per il Minivolley non esiste). Per gli altri: c'è una riga che copre la squadra e la categoria del dato **e** nessun «nega» che la copre → sì.
+- **Calcolo:** il Developer può sempre (tranne ciò che per il Minivolley non esiste). Per gli altri: c'è una riga che copre la squadra e la categoria del dato → sì; altrimenti no. Un dato **senza categoria** è coperto solo da «Tutta U14·U15».
 - **Catalogo delle azioni sensate:** non ogni funzione ha tutte e sei le azioni (§3). Nella pagina compaiono **solo** le azioni che esistono davvero: nessun interruttore finto.
 
 ## 3. Le funzioni e il catalogo delle azioni (V = vedere, C = creare, M = modificare, E = eliminare, X = esportare, N = notificare)
@@ -29,7 +29,7 @@ Raggruppate come nella pagina. «—» = azione **non applicabile** (non compare
 | Gruppo | Funzione | V | C | M | E | X | N | Note |
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|---|
 | **Gare** | Partite | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | X = PDF/CSV partite; N = interruttore «Invia notifica push» |
-| | Convocazioni | ✓ | — | ✓ | — | ✓ | — | X = PDF convocazioni; si creano insieme alla partita |
+| | Convocazioni | ✓ | — | ✓ | — | ✓ | ✓ | X = PDF convocazioni; N = avviso alle famiglie sulle convocate; salvate insieme alle formazioni (tutto o niente, vedi documento tecnico §3.2) |
 | | Formazioni | ✓ | — | ✓ | — | ✓ | — | X = PDF formazioni |
 | | Scout | ✓ | — | ✓ | — | ✓ | — | M = registrare/modificare lo scout; include pulsantiera e diretta |
 | | Live Score | ✓ | — | ✓ | — | — | — | |
@@ -46,15 +46,16 @@ Raggruppate come nella pagina. «—» = azione **non applicabile** (non compare
 | | Rubrica genitori | ✓ | ✓ | ✓ | — | — | — | **dati sensibili (telefoni di minorenni)**; oggi legata a «trasferte» |
 | **Società** | Staff | ✓ | — | — | — | — | — | solo elenco: creare/togliere account e permessi restano del Developer |
 | | Guida | ✓ | — | — | — | — | — | |
-| | *Notifiche* | | | | | | | vedi §3.1 (decisione aperta): non è una pagina di oggi |
+| | *Notifiche* | | | | | | | non è una pagina di oggi: vedi §3.1 (decisione aperta) |
 
 *Esclusi dalla delega, sempre e solo del Developer:* **Gestione accessi**, Centro di controllo, Manutenzione, Modalità prova, Schede atlete (hub con statistiche).
 
-### 3.1 «Notifiche»: che cosa significa
-Oggi **non esiste** una pagina o un permesso «Notifiche»: l'invio parte dai moduli. Ci sono due cose diverse:
-1. **Avvisi alle famiglie/iscritti** (modifica di una partita o di un allenamento, con l'interruttore «Invia notifica push»). Proposta: è l'azione **Notificare** di Partite e Allenamenti. Senza questo permesso l'interruttore è spento e si salva senza avvisare.
-2. **Avvisi automatici allo staff** (es. una scheda cambiata): i destinatari si scelgono oggi con la pagina concessa. Proposta: destinatari = chi può **vedere** quella funzione per quella squadra; non è un permesso da concedere.
-**Decisione aperta (§9, n. 4):** tenere «Notificare» come azione sulle funzioni (consigliato) oppure aggiungere una funzione «Notifiche» a parte nel gruppo Società.
+### 3.1 «Notifiche»: tre operazioni diverse
+Oggi **non esiste** una pagina o un permesso «Notifiche»: l'invio parte dai moduli (dettaglio e prove nel documento tecnico, §3.1):
+1. **Avvisi alle famiglie/iscritti** (modifica di partite, risultati, convocate, allenamenti, con l'interruttore «Invia notifica push»). Proposta: è l'azione **Notificare** di Partite, Convocazioni e Allenamenti, **controllata sul server prima dell'invio**. Senza il permesso l'interruttore non compare. *Caso particolare:* eliminare un allenamento oggi avvisa **sempre**; con i permessi individuali chi può eliminare ma non notificare elimina **senza avviso** (decisione da confermare).
+2. **Avvisi automatici allo staff** (es. una scheda assegnata): li scatena chi ha il permesso sull'azione; i destinatari sono chi può **vedere** quella funzione per quella squadra. Non è un permesso da concedere.
+3. **Invio manuale** (Centro di controllo): **solo Developer**, non delegabile (da confermare).
+**Decisione aperta:** «Notificare» come azione sulle funzioni (consigliato) oppure funzione «Notifiche» a parte nel gruppo Società.
 
 ---
 
@@ -101,6 +102,10 @@ Funzioni **raggruppate come in §3**: **Gare · Allenamenti e squadra · Famigli
 | **Copia permessi da…** | sceglie un'altra persona; **mostra la differenza** («+12 aggiunti, −3 tolti») prima di applicare; **sovrascrive** i permessi della persona; **non copia** l'attributo «nascosto agli Admin» e **non lascia alcun legame** |
 | **Ripristina configurazione precedente** | torna all'ultima configurazione salvata (dal registro, §5.3) |
 | **Salva** | applica **subito** (i permessi si leggono a ogni richiesta) e scrive la cronologia |
+
+**«Perché può?»** — toccando una funzione si apre un riquadro che spiega **perché quella persona può** (o non può): elenca le **righe di permesso** che la coprono («Presenze · Modificare · tutta U14·U15»), **chi le ha concesse e quando** (dalla cronologia) e, se non può, **che cosa manca** («serve Convocazioni · Modificare per U15»). Non esistono ruoli o gruppi da cui «ereditare»: la spiegazione è sempre l'elenco delle righe.
+
+**Persone senza permessi:** nell'elenco un filtro «Senza permessi» mostra le persone che non possono usare alcuna funzione (avviso anche in scheda).
 
 **Che cosa sta cambiando:** prima di salvare, un riquadro elenca in chiaro **ciò che si aggiunge e ciò che si toglie** (in parole: «Presenze — Eliminare — tutta U14·U15 — tolto»), e la riga cambiata ha un segno. **Non si salva** se non è cambiato nulla.
 
@@ -181,18 +186,23 @@ Sono **quelle del database reale** (nessun nome, nessun identificativo). Servono
 | Regola Minivolley (anche per il Developer) uguale a quella del codice | verde |
 | Categoria: limitato a U15 non vede U14 né il dato senza categoria; «tutta la squadra» vede tutto; **due categorie ≠ squadra intera** | verde |
 | Solo funzioni con categoria verificabile accettano U14/U15; azioni non applicabili e funzioni inesistenti per il Minivolley sono rifiutate | verde |
-| «Nega vince» | verde |
 | «Copia permessi»: la destinazione riceve esattamente i permessi della sorgente; sorgente e terzi invariati; nessun legame; attributi non copiati | verde |
 | Confronto (aggiunti/tolti) e **ripristino da istantanea** = configurazione identica | verde |
 | Developer: non declassabile, l'ultimo non si elimina | verde |
+| **Rientro sicuro:** andata e ritorno sulle stesse decisioni; **mai più ampio** su 6.000 configurazioni modificate (permessi tolti, ristretti a una categoria, aggiunti); l'esempio «tutte le partite → solo U15» non riottiene le U14 | verde |
+| **Salvataggio combinato** convocazioni+formazioni: tutte le 64 combinazioni di permessi, modifiche e avviso — tutto o niente, con il permesso mancante indicato | verde |
+| **Navigazione** dalle funzioni disponibili sulle 7 configurazioni reali: nessuna voce inutilizzabile, nessuna voce consentita mancante, ordine fisso | verde |
+| **Catalogo = azioni reali** (61 coppie) | verde |
 
 **Limite dichiarato:** l'equivalenza vale **sul catalogo** (verificato contro la mappa delle azioni reali). Il prototipo dimostra le **decisioni «pagina/azione»**. Non prova ancora: dashboard, voci di menu, tour, **destinatari delle notifiche staff** e le **dipendenze incrociate** del documento tecnico (§3: numeri di telefono, salvataggio combinato convocate+formazioni, scorciatoie tra funzioni). Queste sono coperte dalla **mappa** e saranno verificate con le **prove B6** sul sito con account di prova.
 
 ## 9. Domande per il proprietario (nessuna implica una modifica ora)
-1. **Solo permessi individuali o anche gruppi riutilizzabili?** Vedi §10 del documento tecnico: consiglio **solo individuali + «Copia permessi»**.
-2. **Limite per categoria:** ti basta per le funzioni di §4 (partite e atlete) e solo squadra per le altre?
-3. **Atleta o partita senza categoria:** per una persona limitata a una categoria resta **non accessibile** (consiglio: sì).
-4. **«Notificare»:** azione sulle funzioni (consigliato) o funzione «Notifiche» a parte?
-5. **Staff:** creare/togliere account e dare permessi restano **solo del Developer** (non delegabili)? (consiglio: sì)
-6. **Cronologia:** ok conservarla (solo Developer, non modificabile), con istantanee complete?
-7. **Descrizione libera** accanto al nome («Presidente», «Segreteria»…): serve? Non ha effetti.
+1. ~~Solo permessi individuali o anche gruppi?~~ **Deciso (8 dicembre): solo individuali + «Copia permessi», nessun gruppo.**
+2. ~~Limite per categoria~~ **Deciso:** solo dove il dato ha una categoria verificabile (§4); per le altre funzioni solo la squadra.
+3. ~~Dato senza categoria~~ **Deciso:** non accessibile a chi è limitato a una categoria (vale anche per API, PDF, foto, identificativi).
+4. **«Notificare»:** azione sulle funzioni (consigliato) o funzione «Notifiche» a parte? E `deleteTraining` (avvisa sempre): elimina senza avviso per chi non può notificare? *(ancora da decidere)*
+5. ~~Staff~~ **Deciso:** creare/eliminare account e dare permessi restano **solo del Developer**.
+6. **Cronologia:** conservata (solo Developer, non modificabile), con istantanee complete; il registro **non** ha chiavi esterne verso lo staff (così l'eliminazione di un account funziona: verificato, documento tecnico §5.1).
+7. ~~Descrizione libera~~ **Deciso:** facoltativa, senza effetti (resta da scegliere dove si conserva: colonna `staff.description` o nessuna).
+
+**Elenco completo delle decisioni ancora necessarie:** `DECISIONI-E-RIEPILOGO-8-DIC.md` e documento tecnico §14.2.

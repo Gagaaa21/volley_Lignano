@@ -56,15 +56,29 @@ Ogni fase aspetta **la tua approvazione**; nessuna tocca la produzione senza la 
 
 | Fase | Cosa | Autorizzazione richiesta | Criteri di uscita |
 |---|---|---|---|
-| **B0** | **Modello individuale definitivo**: risposta alle decisioni aperte (§14 della proposta, tra cui **solo individuali o anche gruppi**) | **tua** | decisioni scritte nel documento |
-| **B1** | **SQL definitivo + SQL di annullamento + piano di rientro + script di equivalenza** (sola lettura) + elenco esatto dei file; nulla eseguito | **tua** (su ciò che ho preparato) | nessuna esecuzione; materiali revisionati |
-| **B2** | **Presentare e far approvare** le modifiche al database (2 tabelle: `staff_permissions`, `permission_audit_log`; interruttore `permissions_v2_mode` in `app_settings`) | **tua, esplicita** | approvazione scritta |
+| **B0** | **Modello individuale definitivo**: risposta alle decisioni ancora aperte (§14.2 della proposta tecnica; i gruppi sono **esclusi**, deciso l'8 dicembre) | **tua** | decisioni scritte nel documento |
+| **B1** | **SQL definitivo + SQL di annullamento + piano di rientro (proiezione prudente, §8) + script di equivalenza** (sola lettura) + **manifesto degli accessi** (`INVENTARIO-ACCESSI.md`) + elenco esatto dei file; nulla eseguito | **tua** (su ciò che ho preparato) | nessuna esecuzione; materiali revisionati |
+| **B2** | **Presentare e far approvare** le modifiche al database (2 tabelle: `staff_permissions`, `permission_audit_log` **senza chiavi esterne verso lo staff**, più i trigger di registro e di cancellazione account; interruttore `permissions_v2_mode` in `app_settings`) | **tua, esplicita** | approvazione scritta |
 | **B3** | **Creare le strutture** (`espandi`, nessun dato esistente toccato) + generare le righe dai permessi di oggi (deterministico) + **prova di equivalenza sul database reale: 0 differenze**; poi **ombra** (una settimana di uso reale: 0 differenze registrate) | **tua, esplicita** | rapporto di equivalenza mostrato; registro delle differenze vuoto; `schema.sql` aggiornato; sito identico a oggi |
 | **B4** | **Controlli compatibili**: `can()` / `requirePermission()`; `requireStaffPage` come adattatore; sostituzione sezione per sezione; pagine, API e azioni | **tua** (modifica di cartelle protette) | prove di sicurezza (§12 della proposta) tutte verdi |
 | **B5** | **Pagina «Gestione accessi»** (dall'anteprima grafica a pagina vera): elenco persone, scheda per gruppi, Seleziona/Deseleziona tutto, Copia permessi con differenza, Ripristina, cronologia | tua | ultimo Developer protetto; cronologia; «Vedi come» in sola lettura |
 | **B6** | **Prove con account di prova** (nessun permesso, parziale, completo; categoria sbagliata; Minivolley) su anteprima e poi in produzione | **tua** | tutte le prove verdi; dashboard, notifiche e dipendenze incrociate verificate |
-| **B7** | **Attivazione controllata**: ombra → canarino (account di prova) → tutti; campi vecchi congelati; rollback provato; configurazione esportata | **tua, esplicita a ogni passaggio** | rientro provato; istantanee di tutte le persone nel backup |
+| **B7** | **Attivazione controllata**: ombra → canarino (**solo account di prova**) → rapporto di rientro a secco approvato → tutti; **proiezione prudente** dei vecchi campi a ogni salvataggio; rollback provato («mai più ampio»); istantanee esportate | **tua, esplicita a ogni passaggio** | rientro provato; istantanee di tutte le persone nel backup |
 | **B8** | (facoltativa) pulizia del vecchio sistema dal codice | **separata, dopo almeno una stagione** | nessuna cancellazione di dati |
+
+### Dipendenze tra i passi (aggiornate l'8 dicembre)
+| Passo | Dipende da | Perché |
+|---|---|---|
+| A5 (Gestione accessi, aspetto) | **B0** approvato | il disegno vale solo dopo l'approvazione del modello definitivo; l'anteprima attuale dei permessi (a ruoli) è superata |
+| B1 | B0 | SQL e rientro si scrivono sul modello approvato |
+| B2 | B1 | si approvano materiali già visti |
+| B3 | B2 + backup fresco (M0) | creazione solo dopo approvazione e copia di sicurezza |
+| B4 | B3 (equivalenza 0) + manifesto | si converte ogni punto dell'inventario, non solo `requireStaffPage` |
+| B5 | B4 | la pagina scrive solo quando i controlli nuovi esistono |
+| B6 | B4 + B5 | prove con account di prova su tutto l'inventario |
+| B7 | B6 verde + rapporto di rientro approvato | attivazione solo con il rientro sicuro già provato |
+| C6 (Assenze/Link indipendenti) | B6–B7 | solo dopo la verifica del nuovo sistema |
+| Flussi operativi (`FLUSSI-OPERATIVI.md`) | A2 + permessi invariati | sono collegamenti: non cambiano le regole |
 
 ## 4. Ordine consigliato
 1. **Tu approvi** anteprima e proposte (questo pacchetto).
@@ -115,6 +129,17 @@ Fatto in autonomia **solo** dentro l'anteprima privata e la documentazione (ness
 ## 9. Aggiornamento dell'8 dicembre 2026 (handover del consulente)
 **Fase attuale: solo analisi, progettazione e aggiornamento dei documenti.** Non sono stati eseguiti SQL né migrazioni, non è stato toccato lo schema, l'autenticazione, `requireStaffPage`, le API, le azioni del server, i permessi di produzione; nessuna pagina o funzione eliminata; nessuna pubblicazione in produzione; nessuna scrittura sul database reale (solo letture e conteggi).
 - **Documenti aggiornati al modello individuale:** `GESTIONE-ACCESSI-PAGINA-E-MATRICE.md` (ex «Persone e ruoli»), `PERMESSI-V2-PROPOSTA-TECNICA.md`, `NAVIGAZIONE-E-DASHBOARD.md` (ex «…per ruolo»), questo piano, `AUDIT-FUNZIONALE-E-RUOLI.md` (sezioni sui ruoli segnate come superate), `MAPPA-SITO.md`, `RESOCONTO-PER-CHATGPT.md`.
-- **Prototipo (fuori dal sito) aggiornato:** `scripts/permissions-v2/model.ts` ora modella persone senza ruoli: righe (funzione, azione, ambito), catalogo delle azioni sensate, categoria solo dove verificabile, «nega vince», «Copia permessi» (immutabile), confronto, istantanee e ripristino, invarianti del Developer.
-- **Prove:** `unit/permessi-v2-equivalenza.spec.ts` (15 prove): 0 differenze su 4.423.680 combinazioni, sulle **7 configurazioni reali dei 10 Admin** (anonime), più le prove su categoria, copia, confronto/ripristino, Developer e **catalogo = azioni reali del sito**.
+- **Prototipo (fuori dal sito) aggiornato:** `scripts/permissions-v2/model.ts` ora modella persone senza ruoli: righe (funzione, azione, ambito), catalogo delle azioni sensate, categoria solo dove verificabile, «Copia permessi» (immutabile), confronto, istantanee e ripristino, invarianti del Developer.
+- **Prove:** `unit/permessi-v2-equivalenza.spec.ts` (21 prove): 0 differenze su 4.423.680 combinazioni, sulle **7 configurazioni reali dei 10 Admin** (anonime), più le prove su categoria, copia, confronto/ripristino, Developer e **catalogo = azioni reali del sito**.
 - **Anteprima grafica dei permessi:** ancora a ruoli → **superata**, non da valutare.
+
+---
+
+## 10. Aggiornamento dell'8 dicembre 2026 — valutazione complessiva del consulente
+Recepita **solo come analisi e documentazione** (nessun SQL sul database reale, nessuna modifica a schema, autenticazione, `requireStaffPage`, API, azioni, motori Scout/Live Score, permessi di produzione; nessuna pubblicazione). Novità:
+- **Rollback dopo l'attivazione** riprogettato: proiezione prudente dei vecchi campi dai permessi attuali + verifica «mai più ampio» + rapporto + conferma (proposta tecnica §8).
+- **Registro e chiavi esterne:** incompatibilità **provata** su un Postgres in memoria; soluzione senza FK verso lo staff (§5.1).
+- **Salvataggio combinato** tutto-o-niente (§3.2); **notifiche** in tre operazioni distinte (§3.1); **«nega vince» eliminato** dal modello e dalla documentazione.
+- **Verifica degli accessi** ampliata e basata sull'inventario (52 pagine, 26 API, 78 azioni; 27 file leggono `allowedPages`; 4 API con controllo proprio).
+- **Flussi operativi** documentati (8 flussi) in `FLUSSI-OPERATIVI.md`; **decisioni** raccolte in `DECISIONI-E-RIEPILOGO-8-DIC.md`.
+- Prototipo e prove: 21 prove sul modello individuale (proiezione di rientro, salvataggio combinato, navigazione dalle 7 configurazioni reali, catalogo = azioni reali).

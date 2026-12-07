@@ -1,6 +1,7 @@
 /**
  * PROTOTIPO (solo per le prove, NON usato dal sito): il modello dei permessi INDIVIDUALI descritto in
- * docs/volley-2.0/PERMESSI-V2-PROPOSTA-TECNICA.md — Persona × Funzione × Azione × Ambito, senza ruoli fissi.
+ * docs/volley-2.0/PERMESSI-V2-PROPOSTA-TECNICA.md — Persona × Funzione × Azione × Ambito, senza ruoli fissi e senza gruppi.
+ * Togliere un permesso significa NON concederlo (nessuna tabella di divieti).
  * Funzioni pure per poter dimostrare con prove automatiche che (1) la traduzione dei permessi di oggi (pagine + squadre) dà ESATTAMENTE
  * le stesse decisioni, (2) copiare, confrontare e limitare per categoria si comportano come descritto.
  * Non legge né scrive il database; non tocca `requireStaffPage` né lo schema.
@@ -42,7 +43,7 @@ export const RESOURCES = Object.keys(OWNER_PAGE) as Resource[];
 export const CATALOG: Record<Resource, Action[]> = {
   allenamenti: ["view", "create", "update", "delete", "notify"],
   partite: ["view", "create", "update", "delete", "export", "notify"],
-  convocazioni: ["view", "update", "export"],
+  convocazioni: ["view", "update", "export", "notify"],
   formazioni: ["view", "update", "export"],
   assenze: ["view", "update"],
   link_famiglia: ["view", "create", "update"],
@@ -67,10 +68,10 @@ export const CATALOG: Record<Resource, Action[]> = {
 export const ACTION_REQUIREMENTS: { source: string; needs: [Resource, Action][] }[] = [
   { source: "layout/pagine di ogni sezione (accesso)", needs: (Object.keys(OWNER_PAGE) as Resource[]).map((r): [Resource, Action] => [r, "view"]) },
   { source: "allenamenti: saveTraining, setOccurrencePlan, removeOccurrencePlan, skip/restore/saveOccurrenceOverride", needs: [["allenamenti", "create"], ["allenamenti", "update"], ["allenamenti", "notify"], ["schede", "view"]] },
-  { source: "allenamenti: deleteTraining", needs: [["allenamenti", "delete"]] },
-  { source: "partite: saveMatch, saveMatchResult, official-actions (apply/confirm/dismiss/restore/refresh/link/update/markFriendly), importOfficialCalendar", needs: [["partite", "create"], ["partite", "update"], ["partite", "notify"]] },
-  { source: "partite: deleteMatch", needs: [["partite", "delete"]] },
-  { source: "partite: saveCallUpsAndLineup (convocate e formazioni insieme)", needs: [["convocazioni", "update"], ["formazioni", "update"]] },
+  { source: "allenamenti: deleteTraining (oggi avvisa SEMPRE le famiglie, senza interruttore: vedi decisioni)", needs: [["allenamenti", "delete"], ["allenamenti", "notify"]] },
+  { source: "partite: saveMatch, saveMatchResult, official-actions (apply/confirm/dismiss/restore/refresh/link/update/markFriendly), importOfficialCalendar; avviso alle famiglie con l'interruttore «notify»", needs: [["partite", "create"], ["partite", "update"], ["partite", "notify"]] },
+  { source: "partite: deleteMatch (avviso con l'interruttore)", needs: [["partite", "delete"], ["partite", "notify"]] },
+  { source: "partite: saveCallUpsAndLineup (convocate e formazioni insieme; avviso sulle convocate)", needs: [["convocazioni", "update"], ["formazioni", "update"], ["convocazioni", "notify"]] },
   { source: "API partite csv/pdf", needs: [["partite", "export"]] },
   { source: "API convocazioni/formazioni pdf", needs: [["convocazioni", "export"], ["formazioni", "export"]] },
   { source: "presenze: saveAttendance, saveMiniAttendance, deleteAttendanceSession", needs: [["presenze", "create"], ["presenze", "update"], ["presenze", "delete"]] },
@@ -103,15 +104,14 @@ export const CATEGORY_CAPABLE: Resource[] = [
 /** Le funzioni che per il Minivolley non esistono (regola nel codice, vale anche per il Developer). */
 export const MINI_UNAVAILABLE_PAGES: AdminPage[] = ["partite", "pronostici", "testfisici", "scout", "trasferte", "certificati"];
 
-/** Una persona = i suoi permessi individuali (nessun ruolo). `denies` = «nega» (vince sempre); è inerte se non si usa. */
+/** Una persona = i suoi permessi individuali (nessun ruolo, nessun gruppo). */
 export interface Person {
   grants: Set<string>;
-  denies: Set<string>;
   /** Attributo della persona, NON un permesso: la migrazione lo lascia com'è e «Copia permessi» non lo copia. */
   hiddenFromAdmins: boolean;
 }
 export const key = (resource: Resource, action: Action, scope: Scope) => `${resource}:${action}:${scope}`;
-export const emptyPerson = (hiddenFromAdmins = false): Person => ({ grants: new Set(), denies: new Set(), hiddenFromAdmins });
+export const emptyPerson = (hiddenFromAdmins = false): Person => ({ grants: new Set(), hiddenFromAdmins });
 
 /** Controllo di validità prima di salvare (regole del modello). Restituisce l'elenco degli errori (vuoto = valido). */
 export function validatePerson(person: Person): string[] {
@@ -146,7 +146,6 @@ export function canV2(person: Person, resource: Resource, action: Action, team: 
   if (!isPageAvailableForTeam(OWNER_PAGE[resource], team)) return false;
   if (!isMeaningful(resource, action)) return false;
   const scopes: Scope[] = team === "minivolley" ? ["minivolley"] : category === "U14" || category === "U15" ? ["u14u15", category] : ["u14u15"];
-  if (scopes.some((s) => person.denies.has(key(resource, action, s)))) return false;
   return scopes.some((s) => person.grants.has(key(resource, action, s)));
 }
 /** Il Developer: sempre sì (non dipende da alcuna riga), salvo le funzioni inesistenti per il Minivolley. */
@@ -163,7 +162,7 @@ export function legacyDecision(allowedPages: AdminPage[], allowedTeams: Training
 
 /** «Copia permessi»: restituisce una NUOVA persona con i permessi della sorgente; non modifica la sorgente e non copia attributi della persona. */
 export function copyPermissions(source: Person, target: Person): Person {
-  return { grants: new Set(source.grants), denies: new Set(source.denies), hiddenFromAdmins: target.hiddenFromAdmins };
+  return { grants: new Set(source.grants), hiddenFromAdmins: target.hiddenFromAdmins };
 }
 
 /** Che cosa cambia tra due configurazioni (per «mostra chiaramente quali permessi stanno cambiando»). */
@@ -175,11 +174,11 @@ export function diffPermissions(before: Person, after: Person): { added: string[
 }
 
 /** Snapshot per il registro (anche per «Ripristina configurazione precedente»): contenuto completo, ordinato, serializzabile. */
-export function snapshot(person: Person): { grants: string[]; denies: string[] } {
-  return { grants: [...person.grants].sort(), denies: [...person.denies].sort() };
+export function snapshot(person: Person): { grants: string[] } {
+  return { grants: [...person.grants].sort() };
 }
-export function restore(snap: { grants: string[]; denies: string[] }, hiddenFromAdmins: boolean): Person {
-  return { grants: new Set(snap.grants), denies: new Set(snap.denies), hiddenFromAdmins };
+export function restore(snap: { grants: string[] }, hiddenFromAdmins: boolean): Person {
+  return { grants: new Set(snap.grants), hiddenFromAdmins };
 }
 
 /** Invarianti: un Developer non si declassa dalla pagina normale; l'ultimo Developer non si elimina. */
@@ -192,6 +191,89 @@ export function canDeleteStaff(staff: { id: string; role: "dev" | "admin" }[], i
   const target = staff.find((s) => s.id === id);
   if (!target) return false;
   return target.role !== "dev" || staff.some((s) => s.role === "dev" && s.id !== id);
+}
+
+// ---------- Rollback che non può ampliare gli accessi ----------
+
+/** Le funzioni collegate a una pagina di oggi. */
+const RESOURCES_OF_PAGE = (page: AdminPage): Resource[] => RESOURCES.filter((r) => OWNER_PAGE[r] === page);
+const TEAM_SCOPE: Record<TrainingTeam, Scope> = { u14u15: "u14u15", minivolley: "minivolley" };
+
+/**
+ * PROIEZIONE sul vecchio sistema (`allowed_pages`, `allowed_teams`), calcolata dai permessi ATTUALI della persona, mai da una copia vecchia.
+ * Regola: una pagina si concede solo se la persona ha **tutte** le azioni del catalogo di **tutte** le funzioni di quella pagina su **tutta**
+ * la squadra, per ogni squadra concessa su cui la pagina esiste (perché il vecchio sistema dà «tutto o niente» su tutte le categorie e su
+ * tutte le squadre concesse). Nel dubbio la pagina NON si concede: il risultato non è mai più ampio dei permessi attuali.
+ */
+export function projectToLegacy(person: Person, currentAllowedTeams?: TrainingTeam[]): { allowedPages: AdminPage[]; allowedTeams: TrainingTeam[] } {
+  const hasAny = (team: TrainingTeam) =>
+    [...person.grants].some((g) => {
+      const scope = g.split(":")[2] as Scope;
+      return team === "minivolley" ? scope === "minivolley" : scope === "u14u15" || scope === "U14" || scope === "U15";
+    });
+  // Le squadre non si ampliano mai: se si conoscono quelle attuali (`allowed_teams`), si resta dentro quelle.
+  const allowedTeams = (["u14u15", "minivolley"] as TrainingTeam[]).filter((team) => hasAny(team) && (!currentAllowedTeams || currentAllowedTeams.includes(team)));
+  if (allowedTeams.length === 0) return { allowedPages: [], allowedTeams: [] };
+  const allowedPages = ADMIN_PAGES.filter((page) =>
+    allowedTeams.every((team) => {
+      if (!isPageAvailableForTeam(page, team)) return true; // la pagina non esiste per quella squadra: non concede nulla
+      return RESOURCES_OF_PAGE(page).every((resource) => CATALOG[resource].every((action) => person.grants.has(key(resource, action, TEAM_SCOPE[team]))));
+    }),
+  );
+  return { allowedPages: [...allowedPages], allowedTeams };
+}
+
+// ---------- Salvataggio combinato Convocazioni + Formazioni: tutto o niente ----------
+
+export interface CombinedSaveRequest {
+  callUpsChanged: boolean;
+  lineupChanged: boolean;
+  notifyRequested: boolean;
+  canCallUps: boolean;
+  canLineup: boolean;
+  canNotifyCallUps: boolean;
+}
+export type CombinedSaveDecision = { ok: true; write: { callUps: boolean; lineup: boolean; notify: boolean } } | { ok: false; missing: string[] };
+
+/**
+ * Si verifica TUTTO prima di scrivere. Serve il permesso solo per le parti che cambiano davvero; se ne manca anche uno si rifiuta l'intera
+ * operazione, dicendo quale autorizzazione manca; nessuna parte viene scritta. Un avviso richiesto senza «notificare» è rifiutato, non ignorato.
+ */
+export function authorizeCombinedSave(req: CombinedSaveRequest): CombinedSaveDecision {
+  const missing: string[] = [];
+  if (req.callUpsChanged && !req.canCallUps) missing.push("Convocazioni: modificare");
+  if (req.lineupChanged && !req.canLineup) missing.push("Formazioni: modificare");
+  if (req.notifyRequested && !req.canNotifyCallUps) missing.push("Convocazioni: notificare");
+  if (missing.length > 0) return { ok: false, missing };
+  return { ok: true, write: { callUps: req.callUpsChanged, lineup: req.lineupChanged, notify: req.notifyRequested && req.callUpsChanged } };
+}
+
+// ---------- Navigazione: dalle funzioni DISPONIBILI, non dalla qualifica ----------
+
+/** Funzione principale che dà accesso alla voce di menu di ogni pagina. */
+const PRIMARY_RESOURCE: Record<AdminPage, Resource> = {
+  allenamenti: "allenamenti", partite: "partite", schede: "schede", presenze: "presenze", testfisici: "test_fisici", livescore: "live_score",
+  scout: "scout", pronostici: "pronostici", trasferte: "trasferte", certificati: "certificati", staff: "staff", guida: "guida",
+};
+/** Ordine FISSO e uguale per tutti (proposto, da confermare). */
+export const NAV_ORDER: AdminPage[] = [
+  "partite", "presenze", "allenamenti", "trasferte", "livescore", "schede", "testfisici", "certificati", "pronostici", "scout", "guida", "staff",
+];
+/** Posti della barra in basso, compresa «Oggi» (come `TAB_BAR_FIT` del sito). */
+export const BAR_SLOTS = 5;
+
+/** Voci di menu disponibili per una persona e una squadra: esistono per la squadra e la persona può «vedere» (in qualunque ambito di quella squadra). */
+export function availableVoices(person: Person | "developer", team: TrainingTeam): AdminPage[] {
+  return NAV_ORDER.filter((page) => {
+    if (!isPageAvailableForTeam(page, team)) return false;
+    if (person === "developer") return true;
+    const resource = PRIMARY_RESOURCE[page];
+    return (team === "minivolley" ? ["minivolley"] : ["u14u15", "U14", "U15"]).some((scope) => person.grants.has(key(resource, "view", scope as Scope)));
+  });
+}
+export function barFor(voices: AdminPage[]): { bar: AdminPage[]; more: AdminPage[] } {
+  if (voices.length + 1 <= BAR_SLOTS) return { bar: voices, more: [] };
+  return { bar: voices.slice(0, BAR_SLOTS - 2), more: voices.slice(BAR_SLOTS - 2) };
 }
 
 export { ADMIN_PAGES };
