@@ -1,8 +1,9 @@
-# Volley Lignano 2.0 — Mappa della navigazione e dashboard per ruolo
+# Volley Lignano 2.0 — Mappa della navigazione e dashboard (permessi individuali)
 
-Documento per il proprietario (punti 1 e 2 del «prossimo risultato richiesto»). Solo progettazione: nessun permesso, azione, API o schema è stato toccato.
-**Come vederla dal vivo:** nell'anteprima privata (ramo `claude/volley-2-0`) l'area riservata di prova ha in alto una striscia «Anteprima: vedi come» con i ruoli. Scegliendo un ruolo, barra in basso, «Altro», dashboard e pagina partita cambiano come cambierebbero per quella persona. Dati e nomi sono **di esempio**; non si scrive nulla.
-Indirizzi di prova: `/nuovo` (pubblico) · `/nuovo/admin?ruolo=allenatore` (e `segreteria`, `respmini`, `preparatore`, `dirigente`, `presidente`, `developer`, …) · `/nuovo/stati` (libreria degli stati).
+Documento per il proprietario. Solo progettazione: nessun permesso, azione, API o schema è stato toccato. **Aggiornato all'handover dell'8 dicembre 2026:** la navigazione dipende dalle **funzioni realmente disponibili alla persona** (permessi individuali), **non dalla sua qualifica** né da un ruolo.
+
+> **Attenzione — l'anteprima è ancora a ruoli.** Nell'anteprima privata (ramo `claude/volley-2-0`) l'area riservata di prova ha ancora la striscia «Anteprima: vedi come» con nove ruoli di esempio (`/nuovo/admin?ruolo=allenatore`, …). **Quella parte è superata** e non va valutata come progetto: serve solo a vedere come si adattano barra, «Altro» e dashboard quando le funzioni disponibili sono poche o molte. Verrà rifatta con persone di esempio e permessi individuali dopo l'approvazione (A2/A5). Il resto dell'anteprima (pubblico, calendario, classifica, Diretta, Minivolley, componenti, stati) resta valido.
+Indirizzi di prova: `/nuovo` (pubblico) · `/nuovo/admin?ruolo=…` (**vecchio modello**) · `/nuovo/stati` (libreria degli stati).
 
 ---
 
@@ -45,7 +46,7 @@ Squadra
 Famiglie
 ├─ Assenze · Rubrica genitori 🔒
 Società
-├─ Persone e ruoli 🔒 (solo Developer) · Guida
+├─ Gestione accessi 🔒 (solo Developer) · Notifiche (vedi proposta tecnica) · Guida
 Sistema (solo Developer)
 └─ Centro di controllo · Manutenzione · Modalità prova
 ```
@@ -53,11 +54,11 @@ Sistema (solo Developer)
 
 ### 2.2 Barra in basso (regola identica a quella di oggi, `TAB_BAR_FIT = 5`)
 1. Si calcolano le voci che **l'account può usare** (permesso + squadra attiva + regole del Minivolley).
-2. **Fino a 5 voci** (Oggi compresa): tutte in barra, la capsula si stringe.
-3. **Più di 5:** **Oggi + 3 voci frequenti + Altro**. Le 3 «frequenti» sono quelle del ruolo (modificabili da «Persone e ruoli»); se il ruolo non le prevede, le prime disponibili.
+2. **Fino a 5 voci disponibili** (Oggi compresa): **tutte** in barra, la capsula si stringe.
+3. **Più di 5:** **Oggi + 3 voci frequenti + Altro**. Le «frequenti» **non dipendono dalla qualifica**: si prendono **dalle funzioni realmente disponibili alla persona**, secondo **un unico ordine fisso e uguale per tutti** (proposto, da confermare): **Partite · Presenze · Allenamenti · Trasferte · Live Score · Schede · Test fisici · Certificati · Pronostici · Scout · Guida**; si salta ciò che la persona non può usare. *Un ordine personale scelto dal Developer sarebbe una funzione nuova: da proporre a parte, non è introdotto.* Il **Developer** vede tutte le funzioni della sua area.
 4. «Altro» = elenco raggruppato come le Impostazioni di iOS: **Gare, Squadra, Famiglie, Società, Sistema**, icona colorata, titolo, **descrizione di una riga**, chevron, lucchetto sulle voci delicate. Le voci già in barra non si ripetono.
-5. **Nessuna voce vuota** e nessun pulsante inutilizzabile: se manca anche un solo permesso necessario, la voce non compare.
-6. **Squadra attiva** (U14·U15 / Mini): selettore in alto, solo per chi ha entrambe le squadre. Per il Minivolley spariscono da sole Partite, Pronostici, Test fisici, Scout, Trasferte, Certificati (regola attuale, vale anche per il Developer).
+5. **Nessuna voce vuota** e nessun pulsante inutilizzabile: se manca anche un solo permesso necessario, la voce non compare. *(Nascondere non è sicurezza: ogni pagina, API e azione ha il suo controllo sul server.)*
+6. **Squadra attiva** (U14·U15 / Mini): selettore in alto, solo per chi ha entrambe le squadre. Per il Minivolley spariscono da sole **Partite, Pronostici, Test fisici, Scout, Trasferte, Certificati** (regola attuale: vale **anche per il Developer**; di conseguenza anche Convocazioni, Formazioni, Assenze, Link famiglia e Rubrica, che dipendono da quelle pagine).
 7. **Computer:** barra laterale con gli stessi gruppi.
 8. **Titolo grande → compatto** allo scorrere (come iOS).
 
@@ -80,7 +81,7 @@ Sistema (solo Developer)
 | `/admin/trasferte`, `/admin/trasferte/[matchId]`, `/admin/trasferte/rubrica` | sì | scheda Trasferta della partita; Rubrica in Famiglie |
 | `/admin/scout/[matchId]`, `/admin/livescore`, `/admin/pronostici/[matchId]` | sì | schede Scout / Live score / Pronostico della partita |
 | `/admin/partite/portale` | sì | «Federazione» dentro Partite |
-| `/admin/staff`, `/admin/centro-controllo` | sì | «Persone e ruoli» e «Sistema» (la matrice permessi attuale resta finché non c'è la V2) |
+| `/admin/staff`, `/admin/centro-controllo` | sì | «Gestione accessi» e «Sistema» (la matrice permessi attuale resta finché il nuovo sistema non è attivo) |
 | `/admin/guida` + tour | sì | «Guida» unica in Altro |
 | `/disponibilita/[codice]`, `/diretta`, `/tabellone*`, `/calendario.ics`, `/calendario-partite.pdf`, `/api/*` | sì, **identici** | invariati |
 Le notifiche già inviate e i segnalibri continuano a funzionare.
@@ -93,12 +94,12 @@ Le notifiche già inviate e i segnalibri continuano a funzionare.
 ## 3. Dashboard amministrativa: i blocchi (tutti già esistenti oggi)
 | Blocco | Condizione per vederlo |
 |---|---|
-| **Prossima partita** (conto alla rovescia) con le scorciatoie | squadra U14·U15 e permesso Partite |
+| **Prossima partita** (conto alla rovescia) con le scorciatoie | squadra U14·U15 e «vedere» Partite |
 | · Convocazioni | permesso Convocazioni |
 | · Assenze (N) | permesso Assenze |
 | · Trasferta (solo fuori casa) | permesso Trasferte |
 | · Scout (solo partite scoutabili) | permesso Scout |
-| **Crea** (azioni rapide: Nuovo allenamento · Nuova partita · Nuova scheda) | «creare» sulla rispettiva funzione |
+| **Crea** (azioni rapide: Nuovo allenamento · Nuova partita · Nuova scheda) | «creare» sulla rispettiva funzione (e squadra) |
 | **Avviso certificati in scadenza** | permesso Certificati (solo U14·U15) |
 | **Oggi** (allenamenti di oggi) + «Registra» | Allenamenti; «Registra» con «creare» Presenze |
 | **Prossimi impegni** | Allenamenti o Partite |
@@ -106,27 +107,21 @@ Le notifiche già inviate e i segnalibri continuano a funzionare.
 | **Numeri**: Allenamenti attivi · Partite in calendario · Atlete attive · Presenze da registrare | ognuno col suo permesso |
 Niente statistiche o grafici nuovi: **solo** questi blocchi, con nuova disposizione.
 
-## 4. Esempi per ruolo (ciò che si vede nell'anteprima)
-*(ruoli = modelli iniziali, mai assegnati da soli; barra = «voci frequenti» di esempio)*
+## 4. Esempi (da configurazioni reali, non da ruoli)
+La barra si **deriva** dalla regola del §2.2 applicata alle funzioni disponibili. Esempi con tre **configurazioni reali** (anonime, lette in sola lettura; per ogni funzione si assume il permesso «vedere», squadra U14·U15 attiva). *Derivate dalla regola e dall'elenco delle pagine di oggi; **non** misurate sull'anteprima, che ha ancora il vecchio modello.*
 
-| Ruolo | Barra in basso | Pulsanti della prossima partita | Crea | Altri blocchi |
-|---|---|---|---|---|
-| **Allenatore** (U15) | Oggi · Partite · Presenze · Allenam. · Altro | Convocazioni · Assenze (3) · Trasferta · Scout | Nuovo allenamento · Nuova scheda | Oggi + Registra · Prossimi impegni · Da registrare · Numeri (4). **Niente** avviso certificati |
-| **Viceallenatore** | come l'allenatore | Convocazioni · Assenze (3) · Scout (niente Trasferta) | Nuovo allenamento · Nuova scheda | Oggi + Registra · Prossimi impegni · Da registrare · Numeri (4) |
-| **Preparatore atletico** | Oggi · Test · Presenze · Schede · Altro | *(nessuna: non vede le partite)* | Nuova scheda | Oggi (senza «Registra») · Prossimi impegni · Numeri (3: Allenamenti, Atlete, Presenze da registrare). **Niente** «Da registrare» (ha solo «vedere» sulle presenze) |
-| **Responsabile Minivolley** | Oggi · Allenam. · Presenze · Atlete · Altro | *(widget «Prossimo torneo»: nel Minivolley non ci sono partite)* | Nuovo allenamento · Nuova scheda | Oggi + Registra · Prossimi impegni · Da registrare · Numeri (3) |
-| **Segreteria** | Oggi · Atlete · Assenze · Certif. · Altro | Convocazioni · Assenze (3) · Trasferta | *(nessuna)* | **Avviso certificati** · Oggi (senza «Registra») · Prossimi impegni · Numeri (4) |
-| **Dirigente** | Oggi · Partite · Trasf. · Allenam. · Altro | Convocazioni · Assenze (3) · Trasferta | Nuovo allenamento · Nuova partita | **Avviso certificati** · Oggi (senza «Registra») · Prossimi impegni · Numeri (4) |
-| **Presidente** | Oggi · Partite · Allenam. · Presenze · Altro | Convocazioni · Assenze (3) · Trasferta · Scout *(sola lettura: aprono le pagine in visualizzazione)* | *(nessuna)* | **Avviso certificati** · Oggi (senza «Registra») · Prossimi impegni · Numeri (4) |
-| **Collaboratore** | Oggi · Allenam. · Presenze · Partite · Altro | Convocazioni · Assenze (3) | *(nessuna)* | Oggi + Registra · Prossimi impegni · Da registrare · Numeri (4) |
-| **Developer** | Oggi · Partite · Presenze · Allenam. · Altro | Convocazioni · Assenze (3) · Trasferta · Scout | Nuovo allenamento · Nuova partita · Nuova scheda | **Avviso certificati** · Oggi + Registra · Prossimi impegni · Da registrare · Numeri (4); in più Persone e ruoli, Sistema |
+| Configurazione (cfr. «Gestione accessi», §7.1) | Funzioni disponibili | Barra in basso | Note |
+|---|---|---|---|
+| **A** (3 persone): allenamenti, partite, schede, presenze, test fisici, live score, scout, trasferte, certificati, guida | 10 → più di 5 | **Oggi · Partite · Presenze · Allenamenti · Altro** | tutto il resto in «Altro» (Gare, Squadra, Famiglie, Società) |
+| **B** (2 persone, nascoste agli Admin): live score, pronostici, trasferte | 3 | **Oggi · Trasferte · Live Score · Pronostici** (4 voci: tutte in barra, nessun «Altro») | dashboard: nessun blocco su partite e allenamenti; solo ciò che la persona può vedere |
+| **G** (1 persona): solo trasferte | 1 | **Oggi · Trasferte** | nessun «Altro» |
+| **Developer** | tutte quelle della squadra attiva (+ Gestione accessi e Sistema) | **Oggi · Partite · Presenze · Allenamenti · Altro** | con Minivolley attivo spariscono le voci inesistenti per il Minivolley |
+Due persone con la stessa qualifica ma funzioni diverse avranno **barre diverse**; due persone con le stesse funzioni avranno la stessa barra, qualunque sia la loro qualifica.
 
-*(Tabella ricavata **dall'anteprima stessa** con un controllo automatico su tutti e 9 i ruoli, non a mano. Il pulsante «Trasferta» compare solo per una partita fuori casa: la partita d'esempio lo è. Ruoli = modelli iniziali, mai assegnati da soli.)*
-
-> Scorciatoie aggiuntive «per ruolo» (ad es. «Nuovo test» per il preparatore) **non esistono oggi**: non sono incluse. Si possono proporre dopo, come funzione nuova da approvare.
+> Scorciatoie aggiuntive «per qualifica» (ad es. «Nuovo test» per il preparatore) **non esistono oggi**: non sono incluse. Si possono proporre dopo, come funzione nuova da approvare.
 
 ## 5. Che cosa cambia per chi usa il sito oggi
 - Ogni persona vede **solo** ciò che può usare; la dashboard parla del suo lavoro.
 - Tutto ciò che riguarda una partita si raggiunge **dalla partita**.
 - Un'atleta ha **una scheda** invece di cinque posti diversi.
-- Niente funzione eliminata, niente indirizzo rotto, nessun cambio ai permessi attuali finché non si approva la V2.
+- Niente funzione eliminata, niente indirizzo rotto, nessun cambio ai permessi attuali finché non si approva e non si verifica il nuovo sistema.

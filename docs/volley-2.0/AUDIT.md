@@ -1,5 +1,7 @@
 # Volley Lignano 2.0 — Audit tecnico, struttura proposta, criticità, piano di migrazione
 
+> **Nota dell'8 dicembre 2026:** documento della prima fase. Le proposte sui **ruoli** sono state **superate** dall'handover aggiornato: non esistono ruoli fissi ma **permessi individuali** (vedi `GESTIONE-ACCESSI-PAGINA-E-MATRICE.md` e `PERMESSI-V2-PROPOSTA-TECNICA.md`). Le voci su news, galleria e immagini sono escluse dal progetto.
+
 Fase 1 (sola analisi). **Nessun codice, tabella, dato o credenziale è stato modificato.** Documento scritto il 6 dicembre 2026.
 Dati verificati sul repository (ramo `claude/inspiring-pasteur-wlru7k`, 381 commit) e sul progetto Supabase (solo lettura).
 

@@ -1,6 +1,12 @@
 # Volley Lignano 2.0 — Audit funzionale, riorganizzazione e ruoli/permessi
 
 Documento per il proprietario. **Solo analisi e proposte: nessuna funzione eliminata, nessun dato, tabella, API, azione o permesso modificato.** Ogni cambiamento tecnico elencato qui richiede la tua approvazione.
+> **Aggiornamento dell'8 dicembre 2026 (handover del consulente).** Le parti di questo documento sui **ruoli** (§6.2 «Ruolo = modello», §6.3, §7 e le righe sui ruoli in §4B, §5, §8, §10) sono **SUPERATE**: non esistono più ruoli fissi né modelli di ruolo, ma **permessi individuali** (persona × funzione × azione × ambito). Le versioni valide sono:
+> - `GESTIONE-ACCESSI-PAGINA-E-MATRICE.md` — la pagina «Gestione accessi» (ex «Persone e ruoli»), catalogo delle azioni, categoria, matrice individuale, verifica di equivalenza;
+> - `PERMESSI-V2-PROPOSTA-TECNICA.md` — tabelle, migrazione, rollback, test, complessità, proposta definitiva e decisione «solo individuali o anche gruppi»;
+> - `NAVIGAZIONE-E-DASHBOARD.md` — barra e dashboard derivate dalle funzioni **disponibili**, non dalla qualifica.
+> Il nome del file resta storico. Il resto (mappa funzioni, duplicazioni, tabella decisionale, aree, rischi) è ancora valido.
+
 Data: 7 dicembre 2026. Fonti: codice del sito (52 pagine admin, 11 pubbliche, 26 API, 21 file di azioni), schema del database e **conteggi reali di utilizzo** letti dal database in sola lettura (solo numeri, nessun dato personale).
 
 ---
@@ -89,12 +95,12 @@ Calendario pubblico/ICS/PDF · Allenamenti (regole, tornei, «modifica solo ques
 | Assenze, Trasferte, Pronostici, Scout (elenchi) | non più voci in barra: restano come **viste «per tutte le partite»** in «Altro» e come schede nella partita | barra meno affollata | nessuno sui dati |
 | Link per i genitori (D5) | spostato nella **Scheda atleta** («Link famiglia») e nella pagina Assenze come scorciatoia; permesso a parte | rompe la dipendenza | decisione sul permesso |
 | Federazione (D4) | riquadro in Partite + pagina portale come **un'unica sezione «Federazione»** dentro Partite; le fonti restano nel Centro di controllo | un posto per la federazione | nessuno |
-| Account e permessi (D6) | **«Persone e ruoli»** (Developer) unisce Staff + matrice | una sola pagina | richiede la proposta ruoli (sezione 6) |
+| Account e permessi (D6) | **«Gestione accessi»** (Developer) unisce Staff + matrice dei permessi individuali | una sola pagina | richiede la proposta tecnica (non più «ruoli») |
 | Esportazioni (D8) | pulsante «Condividi/Esporta» **contestuale** in ogni pagina (foglio di condivisione) | meno ricerca | solo spostamento di pulsanti |
 | Aiuto (D9) | **Guida** unica in Altro con i tour richiamabili | un ingresso | nessuno |
 | Notifiche (D11) | un'unica pagina per squadra, stesso componente | coerenza | nessuno |
 | Pagine D7 | `allenamenti/elenco` diventa vista «Regole» dentro Allenamenti; `atlete/elenco` diventa «Aggiungi più atlete» (foglio) | nomi chiari | solo navigazione |
-| Navigazione per ruolo (D10) | stessa logica per tutti: voci frequenti per ruolo + Altro | coerenza | nessuno |
+| Navigazione adattiva (D10) | stessa logica per tutti: voci frequenti dalle funzioni **disponibili** (ordine fisso) + Altro | coerenza | nessuno |
 
 ### C) Candidata alla dismissione, **solo previa approvazione**
 | Elemento | Motivo | Cosa serve prima |
@@ -118,7 +124,7 @@ Calendario pubblico/ICS/PDF · Allenamenti (regole, tornei, «modifica solo ques
 | **Gare** | **Partite** (+ hub partita con tutte le schede; Federazione), **Allenamenti** (calendario, regole, schede collegate), **Scout / Live score / Pulsantiera** (strumenti di gara) |
 | **Squadra** | **Atlete** (scheda unica), **Presenze** (registra, storico), **Certificati**, **Test fisici**, **Schede** |
 | **Famiglie** | **Assenze**, **Link famiglia**, **Trasferte** (+ rubrica) |
-| **Società** | **Persone e ruoli**, Notifiche, Guida |
+| **Società** | **Gestione accessi**, Notifiche, Guida |
 | **Sistema** (Developer) | Centro di controllo, Manutenzione, Modalità prova |
 
 **Una sola posizione principale per funzione**, con **collegamenti** (non copie) dalle pagine correlate. Esempio: dalla partita → «Convocate» apre lo strumento esistente delle convocazioni, già filtrato su quella partita.
@@ -141,15 +147,15 @@ Calendario pubblico/ICS/PDF · Allenamenti (regole, tornei, «modifica solo ques
 - **La squadra è controllata esplicitamente solo** nelle azioni di Allenamenti e Presenze (`requireTeam`). Per le altre sezioni la squadra è implicita (Partite, Test, Certificati, Trasferte sono solo U14/U15). **Da verificare** una per una prima di introdurre permessi per squadra (Schede, Pulsantiera, Live score).
 - **Limiti:** si dà «tutta la sezione» o niente (non c'è vedere / creare / modificare / eliminare / esportare); nessun ruolo con nome; «Assenze» non ha un permesso suo e dipende da «Partite»; i link dei genitori dipendono da «Partite» ma servono ai «Certificati».
 
-### 6.2 Modello proposto
+### 6.2 Modello proposto — SUPERATO (vedi l'avviso in cima: ora permessi individuali, senza ruoli)
 **Concetti**
 - **Risorsa:** allenamenti, partite, convocazioni, formazioni, assenze, presenze, schede, test fisici, certificati, scout, live score, pronostici, trasferte, rubrica, persone/ruoli, sistema.
 - **Azione:** `vedere · creare · modificare · eliminare · esportare · notificare` (+ `gestire` per Persone e ruoli).
 - **Ambito:** squadra (U14/U15, Minivolley), facoltativamente categoria.
-- **Ruolo = modello modificabile** (insieme di permessi con nome). Una persona può avere **più ruoli** (si sommano) e **eccezioni individuali** (concedi o nega; **«nega» vince**).
+- ~~**Ruolo = modello modificabile**~~ **superato:** ogni persona ha i **propri permessi**; «nega vince» resta come regola; nessun ruolo e nessun modello assegnato.
 - Il **Developer** ha sempre tutto e non può essere declassato.
 
-**Esempi di ruoli (modelli da modificare, *non creati automaticamente*)**
+**Esempi di qualifiche (prima bozza, SUPERATA: ora sono solo descrizioni libere, senza effetto)**
 
 | Ruolo | Tipicamente può | Non può |
 |---|---|---|
@@ -164,7 +170,7 @@ Calendario pubblico/ICS/PDF · Allenamenti (regole, tornei, «modifica solo ques
 
 ### 6.3 Come si costruisce senza rompere nulla (proposta tecnica — **da approvare**)
 **Dati (migrazione additiva, nessuna colonna rimossa):**
-- `roles` (nome, descrizione, è un modello) · `role_permissions` (ruolo, risorsa, azione, squadra facoltativa) · `staff_roles` (persona, ruolo, squadra facoltativa) · `staff_permission_overrides` (persona, risorsa, azione, squadra, concedi/nega).
+- **Versione aggiornata:** `staff_permissions` (persona, funzione, azione, ambito) e `permission_audit_log` (cronologia con istantanee). Vedi `PERMESSI-V2-PROPOSTA-TECNICA.md` §5. Le tabelle `roles`/`role_permissions`/`staff_roles` di questa bozza **non sono più previste**.
 - **Compatibilità:** una migrazione crea per ogni account esistente un ruolo equivalente a oggi (pagine consentite → tutte le azioni su quelle risorse, per le squadre consentite). **Nessuno vede o può fare più o meno di adesso** finché il Developer non lo cambia. `allowed_pages` e `allowed_teams` restano e si leggono finché non si spegne il vecchio sistema.
 - Interruttore di attivazione (`permessi v2`) per tornare indietro in un attimo.
 
@@ -176,12 +182,12 @@ Calendario pubblico/ICS/PDF · Allenamenti (regole, tornei, «modifica solo ques
 **Interfaccia (non protetta):**
 - La barra, «Altro», le scorciatoie, la dashboard e i pulsanti ricevono dal **server** l'elenco di ciò che l'utente può fare. Nessuna voce vuota o pulsante inutilizzabile.
 - Accesso diretto a un indirizzo non consentito → «Non hai accesso» (o 404: da decidere). **Nascondere non protegge:** il controllo resta sempre sul server, anche per esportazioni, PDF, foto dei certificati, azioni e API.
-- Nuova pagina **«Persone e ruoli»** (Developer): crea/modifica ruoli, assegna più ruoli, squadre, eccezioni; i ruoli predefiniti sono modelli.
+- Nuova pagina **«Gestione accessi»** (Developer): permessi per persona, funzione, azione e ambito, «Copia permessi», cronologia (vedi `GESTIONE-ACCESSI-PAGINA-E-MATRICE.md`).
 
 ---
 
-## 7. Dashboard di esempio per ruolo
-> **Superata:** la versione verificata (ricavata dall'anteprima su tutti i ruoli) è in `NAVIGAZIONE-E-DASHBOARD-PER-RUOLO.md`. Le righe qui sotto sono la prima bozza e contengono scorciatoie che oggi non esistono (ad es. «Nuovo test»).
+## 7. Dashboard di esempio per ruolo — SUPERATA
+> **Superata:** non esistono più ruoli; la navigazione e la dashboard dipendono dalle funzioni disponibili: vedi `NAVIGAZIONE-E-DASHBOARD.md`. Le righe qui sotto sono la prima bozza e contengono scorciatoie che oggi non esistono (ad es. «Nuovo test»).
 
 | Ruolo | Barra in basso | Cosa vede in «Oggi» |
 |---|---|---|
@@ -202,7 +208,7 @@ Calendario pubblico/ICS/PDF · Allenamenti (regole, tornei, «modifica solo ques
 | Grafica | componenti, layout, CSS, pagine (JSX), area sicura iPhone | no (solo `viewport-fit` tocca il layout radice) |
 | Navigazione | costruttore dell'elenco voci dal server, barra adattiva vera | no (presentazione) |
 | Hub partita/atleta | collegamenti tra pagine esistenti | no |
-| Permessi v2 | tabelle, `can/requirePermission`, matrice, pagina «Persone e ruoli» | **sì**: `src/lib/auth`, `types.ts`, azioni, `schema.sql`, migrazione |
+| Permessi individuali | tabelle, `can/requirePermission`, matrice, pagina «Gestione accessi» | **sì**: `src/lib/auth`, `types.ts`, azioni, `schema.sql`, migrazione |
 | Prove | matrice permessi, accessi diretti, aggiornamento selettori e2e | no |
 **Tutto ciò che è «protetto» non parte senza il tuo via libera.**
 
@@ -221,6 +227,6 @@ Calendario pubblico/ICS/PDF · Allenamenti (regole, tornei, «modifica solo ques
 1. Rubrica genitori: tenere (consigliato) o candidata alla dismissione?
 2. Va bene la **partita come centro** e la **scheda atleta unica** (sezione 4B)?
 3. Permesso proprio per **Assenze** e **Link famiglia** (separati da Partite/Certificati)?
-4. Ruoli: partire dai 8 esempi come modelli? Quali servono davvero? Per squadra **e anche per categoria** (U14 / U15) o solo per squadra?
-5. «Persone e ruoli»: ok a una **proposta tecnica dettagliata** (schema, migrazione, test) prima di toccare qualsiasi cosa?
+4. ~~Ruoli: partire dagli 8 esempi come modelli?~~ **Superata** dall'handover dell'8 dicembre: nessun ruolo; si decide invece **solo individuali o anche gruppi** e il **limite per categoria** (possibile solo per partite e atlete): vedi la proposta tecnica §10 e §14.
+5. «Gestione accessi»: ok a una **proposta tecnica dettagliata** (schema, migrazione, test) prima di toccare qualsiasi cosa? *(Consegnata l'8 dicembre.)*
 6. Accesso non consentito: «Non hai accesso» o 404?

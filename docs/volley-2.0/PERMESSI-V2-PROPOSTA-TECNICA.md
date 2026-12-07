@@ -1,14 +1,17 @@
-# Permessi V2 — Proposta tecnica dettagliata
+# Permessi individuali (Gestione accessi) — Proposta tecnica dettagliata
 
-**Stato: SOLO PROPOSTA.** Nessuna migrazione è stata eseguita, nessuno schema è stato modificato, `requireStaffPage` e il sistema di autenticazione sono invariati, nessun permesso in produzione è cambiato. Gli SQL qui sotto sono **testo da approvare**, non sono stati lanciati.
-Data: 7 dicembre 2026. Verifiche fatte sul codice del ramo di produzione (lettura) e con conteggi in sola lettura sul database (10 Admin + 1 Developer).
+**Stato: SOLO PROPOSTA.** Nessuna migrazione è stata eseguita, nessuno schema è stato modificato, `requireStaffPage` e il sistema di autenticazione sono invariati, nessun permesso in produzione è cambiato, nessuna API o azione del server è stata toccata. Gli SQL qui sotto sono **testo da approvare**, non sono stati lanciati.
+Data: 8 dicembre 2026 (revisione dell'handover aggiornato: **al posto dei ruoli fissi, permessi individuali**). Verifiche fatte sul codice del ramo di produzione e con conteggi in sola lettura sul database (10 Admin + 1 Developer).
+*(Il file mantiene il nome storico «PERMESSI-V2»; «V2» = secondo sistema di permessi. Documento gemello per la pagina e la matrice: `GESTIONE-ACCESSI-PAGINA-E-MATRICE.md`.)*
 
 ---
 
 ## 1. Obiettivi e limiti
-**Obiettivo:** passare da «pagina concessa o negata» a ruoli personalizzabili con permessi per funzione e per azione (vedere · creare · modificare · eliminare · esportare · notificare), limitati per squadra e categoria, con eccezioni individuali, gestiti dal Developer in «Persone e ruoli». **Senza** cambiare ciò che ogni persona può fare oggi.
+**Obiettivo:** passare da «pagina concessa o negata» a **permessi individuali**: per ogni amministratore, per funzione e per azione (vedere · creare · modificare · eliminare · esportare · notificare), per squadra (U14, U15, Minivolley) e per categoria **solo dove il dato la contiene davvero**; gestiti **solo dal Developer** nella pagina «Gestione accessi». **Senza** cambiare ciò che ogni persona può fare oggi.
 
-**Non fa parte di questa proposta (resta com'è):** autenticazione e sessioni (bcrypt + cookie firmato di 14 giorni), API pubbliche, motori Scout/Live score, schema dei dati di gioco, notifiche (comportamento), federazione, backup. Il Developer ha sempre tutti i privilegi, **derivati da `staff.role = 'dev'`** e non da tabelle modificabili.
+**Nessun ruolo obbligatorio.** Qualifiche come Presidente, Allenatore, Aiuto allenatore, Segreteria, Collaboratore, Preparatore atletico possono comparire solo come **descrizione libera** (nessun effetto). Due persone con la stessa qualifica possono avere permessi diversi.
+
+**Non fa parte di questa proposta (resta com'è):** autenticazione e sessioni (bcrypt + cookie firmato di 14 giorni), API pubbliche, motori Scout/Live score, schema dei dati di gioco, notifiche (comportamento), federazione, backup. Il Developer ha sempre tutti i privilegi, **derivati da `staff.role = 'dev'`** e non da righe modificabili.
 
 ## 2. Situazione attuale (verificata)
 - `staff`: `role` (`dev`/`admin`), `allowed_pages` (12 chiavi), `allowed_teams` (`u14u15`, `minivolley`), `hidden_from_admins`, `must_change_password`.
@@ -27,8 +30,8 @@ Ho cercato nel codice tutti i punti in cui una funzione dipende da un permesso *
 
 | # | Dove (file) | Oggi | Problema | Gestione V2 |
 |---|---|---|---|---|
-| 1 | `admin/assenze/*` e `assenze/link` | protette da **«partite»** | Assenze e Link famiglia non hanno permesso proprio | funzioni **Assenze** e **Link famiglia** indipendenti; la migrazione le dà a chi ha «partite» (nessun cambio), poi il Developer le separa |
-| 2 | `assenze/link/page.tsx:133` | mostra i **numeri di telefono** se l'account ha **«trasferte»** | una pagina di «partite» dipende da «trasferte» | funzione **Rubrica genitori** (vedere): decide la visibilità dei numeri ovunque |
+| 1 | `admin/assenze/*` e `assenze/link` | protette da **«partite»** | Assenze e Link famiglia non hanno permesso proprio | funzioni **Assenze** e **Link famiglia** indipendenti; la migrazione le dà a chi ha «partite» (nessun cambio), poi il Developer le separa **persona per persona** |
+| 2 | `assenze/link/page.tsx:133` | mostra i **numeri di telefono** se l'account ha **«trasferte»** | una pagina di «partite» dipende da «trasferte» | funzione **Rubrica genitori** (vedere): decide la visibilità dei numeri ovunque (la migrazione la dà a chi ha «trasferte») |
 | 3 | `certificati/page.tsx:152` | idem: numeri visibili con «trasferte» | «Avvisa il genitore» via WhatsApp dipende da un permesso diverso | stessa regola: Rubrica genitori «vedere» (senza, il pulsante non compare) |
 | 4 | `partite/[id]/page.tsx:39,44` | scorciatoie **Scout** e **Trasferta** nella partita solo con «scout»/«trasferte» | dipendenza incrociata già gestita in pagina | V2: stessa logica ma con le funzioni (Scout vedere, Trasferte vedere) |
 | 5 | `trasferte/[matchId]/page.tsx:85` | apre la partita solo con «partite» | idem | Partite «vedere» |
@@ -39,155 +42,127 @@ Ho cercato nel codice tutti i punti in cui una funzione dipende da un permesso *
 | 10 | `lib/scout/access.ts`, `lib/trips/access.ts` | «scout» / «trasferte» | accessi dedicati per le API | stesse funzioni, con categoria della partita |
 | 10b | `app/tabellone/page.tsx` (senza chiave) | `requireStaffPage("scout")` | la scorciatoia al tabellone per lo staff segue «scout»; `/tabellone/[chiave]` si raggiunge **con la chiave segreta**, senza account | Scout «vedere» per la scorciatoia; la chiave resta com'è |
 | 10c | `lib/scout/server.ts` (`withScoutStore`) | `requireStaffPage("scout")` | accesso al deposito dello Scout per tutte le API Scout | Scout «vedere/modificare» secondo il verbo della richiesta |
-| 11 | `lib/push.ts` | destinatari delle notifiche staff = chi ha la pagina | dipende da `allowedPages` | destinatari = chi può **vedere** quella funzione per quella squadra (calcolo con la stessa funzione `can`) |
+| 11 | `lib/push.ts` | destinatari delle notifiche staff = chi ha la pagina | dipende da `allowedPages` | destinatari = chi può **vedere** quella funzione per quella squadra (calcolo con la stessa funzione `can`); non è un permesso da concedere |
 | 12 | `admin/page.tsx` (dashboard) | blocchi e scorciatoie filtrati con `allowedPages` + regole di squadra | la dashboard ricalcola i permessi da sola | la dashboard riceve dal server l'elenco delle capacità (stessa funzione) |
 | 13 | `components/layout/AdminHeader.tsx` | voci del menu filtrate con `allowedPages` | duplica la regola | stesso elenco di capacità |
 | 14 | `components/tour/steps.ts`, `admin/guida/page.tsx` | tour e Guida filtrati con `allowedPages` | idem | stesso elenco di capacità (Guida sempre visibile) |
 | 15 | `admin/atlete` (Schede atlete) | `requireDev` | un hub che aggrega funzioni di permessi diversi | resta **solo Developer** finché non si decide; le sezioni, se aperte ad altri, usano le funzioni (Presenze, Test, Certificati, Link famiglia) |
 | 16 | **Anagrafica atlete** | dentro «presenze» | chi gestisce le presenze gestisce anche l'anagrafica | funzione **Atlete (anagrafica)** a parte; la migrazione la dà a chi ha «presenze» |
 | 17 | Test fisici / Presenze / Certificati leggono i **nomi delle atlete** | nessun controllo ulteriore | vedere un test mostra il nome | il nome dell'atleta resta visibile dove serve a quella funzione (non è un permesso Atlete): decisione presa e documentata |
-| 18 | Notifiche push automatiche alle modifiche di calendario | partono in `saveTrainingAction`/`saveMatchAction` con l'interruttore «Invia notifica push» | oggi chi può salvare può anche notificare | **Notificare**: senza questo permesso l'interruttore è spento e si salva senza avvisi (la migrazione dà «notificare» a tutti, quindi nessun cambio) |
-| 19 | `centro-controllo/actions.ts → updateStaffPermissionsAction` | `requireDev` | — | resta Developer; sostituita da «Persone e ruoli» a V2 attiva |
+| 18 | Notifiche push automatiche alle modifiche di calendario | partono in `saveTrainingAction`/`saveMatchAction` con l'interruttore «Invia notifica push» | oggi chi può salvare può anche notificare | **Notificare**: senza questo permesso l'interruttore è spento e si salva senza avvisi (la migrazione dà «notificare» a chi ha la pagina, quindi nessun cambio) |
+| 19 | `centro-controllo/actions.ts → updateStaffPermissionsAction` | `requireDev` | — | resta Developer; sostituita da «Gestione accessi» a sistema attivo (**non toccata ora**) |
 | 20 | Regola **Minivolley** (`PAGES_UNAVAILABLE_FOR_MINIVOLLEY`) | codice, vale anche per il Developer | non è un permesso | **resta nel codice** e viene applicata **dopo** il calcolo dei permessi |
 
-**Conclusione della verifica:** le dipendenze sono poche e tutte conosciute. Gli unici punti che richiedono una decisione di comportamento sono #7 (salvataggio combinato), #8 (categoria e foto), #17 (nomi) e #18 (notifiche). Nessuna richiede di cambiare la logica dei motori Scout/Live score.
+**Conclusione della verifica:** le dipendenze sono poche e tutte conosciute. Gli unici punti che richiedono una decisione di comportamento sono #7 (salvataggio combinato), #8 (categoria e foto), #17 (nomi) e #18 (notifiche): sono nelle «Decisioni aperte» (§14). Nessuna richiede di cambiare la logica dei motori Scout/Live score.
 
 ---
 
 ## 4. Modello (concetti)
-- **Funzione (resource):** `allenamenti, partite, convocazioni, formazioni, assenze, link_famiglia, presenze, atlete, schede, test_fisici, certificati, scout, live_score, pronostici, trasferte, rubrica, staff, guida` (18). *«Persone e ruoli» e «Sistema» non sono funzioni assegnabili: sono sempre e solo del Developer.*
-- **Azione:** `view, create, update, delete, export, notify`.
-- **Ambito:** `teams` (u14u15, minivolley) e `categories` (U14, U15; vuoto = nessun limite). L'ambito sta sull'**assegnazione** del ruolo alla persona, non sul ruolo (un solo «Allenatore» vale per U14 e per U15).
-- **Ruolo:** insieme di (funzione, azione) con nome e descrizione. I modelli sono ruoli normali, non assegnati da soli.
-- **Eccezione individuale:** (funzione, azione, `allow`|`deny`, ambito facoltativo, **nota obbligatoria**, scadenza facoltativa).
+**Persona × Funzione × Azione × Ambito**, sei azioni, «nega vince».
+- **Funzione (resource):** `allenamenti, partite, convocazioni, formazioni, assenze, link_famiglia, presenze, atlete, schede, test_fisici, certificati, scout, live_score, pronostici, trasferte, rubrica, staff, guida` (18). *«Gestione accessi» e «Sistema» non sono funzioni assegnabili: sono sempre e solo del Developer.*
+- **Azione:** `view, create, update, delete, export, notify`. **Non tutte le coppie esistono:** il **catalogo** (documento «Gestione accessi», §3) elenca le azioni sensate di ogni funzione (Guida e Staff hanno solo «vedere»); le altre sono *non applicabili* e non si possono concedere. La migrazione concede solo le coppie del catalogo; le coppie non applicabili sono comunque senza effetto.
+- **Ambito (per permesso):** `u14u15` = **tutta la squadra, compresi i dati senza categoria** · `U14` · `U15` (solo quella categoria) · `minivolley`. L'ambito sta **sulla riga di permesso**, non sulla persona.
+- **Persona:** `staff` come oggi. `allowed_teams` **resta** (squadre accessibili della persona, vincolo: ogni ambito concesso deve essere compreso nelle sue squadre). `hidden_from_admins` **resta** (attributo, non permesso).
 - **Calcolo** `can(persona, funzione, azione, squadra, categoria)`:
   1. Sessione valida e persona esistente (come oggi, `requireStaff`).
-  2. **Developer → sì**, salvo la regola Minivolley del punto 6.
-  3. Unione dei permessi di tutti i ruoli assegnati **il cui ambito comprende squadra e categoria richieste**.
-  4. Si aggiungono le eccezioni `allow` applicabili; poi si tolgono le eccezioni `deny` (**«nega» vince sempre**).
-  5. Eccezioni scadute: ignorate.
-  6. **La funzione non esiste per quella squadra** (regola Minivolley) → no, anche per il Developer.
-  7. Categoria: si applica a Partite, Convocazioni, Formazioni, Scout, Live score, Pronostici, Trasferte (categoria della partita) e ad Atlete, Presenze, Test, Certificati, Link famiglia, Assenze (categoria dell'atleta). **Atleta senza categoria** (campo vuoto): decisione aperta (§12).
+  2. **La funzione non esiste per quella squadra** (regola Minivolley, in codice) → no, **anche per il Developer**.
+  3. **Developer → sì.**
+  4. Altrimenti: esiste una riga della persona per (funzione, azione) con ambito che copre il dato: `u14u15` copre ogni dato della squadra (anche senza categoria); `U14`/`U15` coprono **solo** i dati con quella categoria; `minivolley` copre il Minivolley.
+  5. **«Nega vince»:** se esiste un divieto per quella coppia e ambito, il risultato è no (vedi §10: il divieto separato serve solo se si approvano i gruppi; senza gruppi equivale a «togli il permesso»).
+  6. **Dato senza categoria o con categoria non verificabile** → solo un permesso di squadra intera (`u14u15`) lo copre. **Mai** accessibile a una persona limitata.
+- **Dove la categoria è verificabile:** partite e funzioni legate alla partita (Convocazioni, Formazioni, Scout, Pronostici, Trasferte: `matches.category`); atlete e funzioni legate all'atleta (Atlete, Test fisici, Certificati, Link famiglia, Rubrica: `athletes.category`). **Non verificabile:** Allenamenti, Schede, Presenze (sedute), Live Score, Assenze, Staff, Guida → **solo squadra intera** (controllo anche nel salvataggio; la pagina non offre altro).
 
-## 5. Schema proposto (da approvare — non eseguito)
-Tutte le tabelle: **RLS attiva senza policy** (come le altre 22: accesso solo dal server con la chiave di servizio), nessun dato personale aggiunto, nessuna colonna esistente toccata o rimossa. Da riportare anche in `supabase/schema.sql`.
+## 5. Tabelle proposte (da approvare — NON eseguite)
+Versione rivista: **senza tabelle di ruoli**. Due tabelle nuove, **RLS attiva senza policy** (come le altre 22: accesso solo dal server con la chiave di servizio), nessun dato personale aggiunto, nessuna colonna esistente toccata. Da riportare anche in `supabase/schema.sql`.
 
 ```sql
 -- NON ESEGUIRE: proposta. Il tipo di staff.id va confermato con lo schema reale (uuid).
 
-create table if not exists permission_roles (
-  id uuid primary key default gen_random_uuid(),
-  slug text not null unique check (slug ~ '^[a-z0-9-]{2,60}$'),
-  name text not null check (char_length(name) between 2 and 60),
-  description text not null default '' check (char_length(description) <= 200),
-  is_template boolean not null default false,   -- modello iniziale (resta modificabile)
-  is_legacy  boolean not null default false,    -- creato dalla migrazione: «Permessi attuali …»
-  bar_priority text[] not null default '{}',    -- funzioni «frequenti» per la barra in basso
-  created_by uuid references staff(id) on delete set null,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-
-create table if not exists permission_role_grants (
-  role_id uuid not null references permission_roles(id) on delete cascade,
+-- Un permesso = una riga: (persona, funzione, azione, ambito). Nessun ruolo.
+create table if not exists staff_permissions (
+  staff_id uuid not null references staff(id) on delete cascade,
   resource text not null check (resource in (
     'allenamenti','partite','convocazioni','formazioni','assenze','link_famiglia','presenze','atlete','schede',
     'test_fisici','certificati','scout','live_score','pronostici','trasferte','rubrica','staff','guida')),
   action text not null check (action in ('view','create','update','delete','export','notify')),
-  primary key (role_id, resource, action)
-);
-
-create table if not exists staff_role_assignments (
-  staff_id uuid not null references staff(id) on delete cascade,
-  role_id  uuid not null references permission_roles(id) on delete restrict,   -- un ruolo in uso non si cancella
-  teams text[] not null check (teams <@ array['u14u15','minivolley'] and cardinality(teams) >= 1),
-  categories text[] not null default '{}' check (categories <@ array['U14','U15']),  -- vuoto = nessun limite
+  scope text not null check (scope in ('u14u15','U14','U15','minivolley')),
   created_by uuid references staff(id) on delete set null,
   created_at timestamptz not null default now(),
-  primary key (staff_id, role_id)
+  primary key (staff_id, resource, action, scope),
+  -- la categoria si limita solo dove il dato la contiene davvero (partite e atlete)
+  constraint staff_permissions_category_ok check (
+    scope not in ('U14','U15') or resource in (
+      'partite','convocazioni','formazioni','scout','pronostici','trasferte',
+      'atlete','test_fisici','certificati','link_famiglia','rubrica'))
 );
+-- Le regole «funzione inesistente per il Minivolley» e «coppia non applicabile» restano nel codice (cambiano più spesso):
+-- si controllano nel salvataggio (validatePerson) e nella lettura.
 
-create table if not exists staff_permission_overrides (
-  id uuid primary key default gen_random_uuid(),
-  staff_id uuid not null references staff(id) on delete cascade,
-  resource text not null,   -- stesso elenco di permission_role_grants (controllo anche nel codice)
-  action text not null check (action in ('view','create','update','delete','export','notify')),
-  effect text not null check (effect in ('allow','deny')),
-  teams text[] check (teams is null or teams <@ array['u14u15','minivolley']),
-  categories text[] check (categories is null or categories <@ array['U14','U15']),
-  note text not null check (char_length(note) between 3 and 200),
-  expires_at timestamptz,
-  created_by uuid references staff(id) on delete set null,
-  created_at timestamptz not null default now()
-);
-
--- Registro delle modifiche: si può solo aggiungere (un trigger impedisce UPDATE e DELETE).
+-- Cronologia: solo aggiunta. Ogni salvataggio scrive l'ISTANTANEA COMPLETA dei permessi della persona prima e dopo
+-- (serve anche a «Ripristina configurazione precedente»).
 create table if not exists permission_audit_log (
   id bigint generated always as identity primary key,
   at timestamptz not null default now(),
   actor_id uuid references staff(id) on delete set null,
   subject_staff_id uuid references staff(id) on delete set null,
-  subject_role_id uuid references permission_roles(id) on delete set null,
-  kind text not null,                -- es. role.created, grants.changed, assignment.changed, override.added, mode.changed
-  before jsonb, after jsonb
+  kind text not null check (kind in ('permissions.saved','permissions.copied','permissions.restored','migration.generated','mode.changed')),
+  copied_from uuid references staff(id) on delete set null,   -- solo per 'permissions.copied'
+  before_snapshot jsonb,   -- {"grants": ["partite:view:u14u15", ...]}
+  after_snapshot  jsonb
 );
 create or replace function permission_audit_log_immutable() returns trigger language plpgsql as $$
 begin raise exception 'permission_audit_log è in sola aggiunta'; end $$;
 create trigger permission_audit_log_no_change before update or delete on permission_audit_log
   for each row execute function permission_audit_log_immutable();
 
-create index if not exists staff_role_assignments_staff_idx on staff_role_assignments(staff_id);
-create index if not exists staff_permission_overrides_staff_idx on staff_permission_overrides(staff_id);
+create index if not exists staff_permissions_staff_idx on staff_permissions(staff_id);
+create index if not exists permission_audit_log_subject_idx on permission_audit_log(subject_staff_id, at desc);
 
-alter table permission_roles enable row level security;
-alter table permission_role_grants enable row level security;
-alter table staff_role_assignments enable row level security;
-alter table staff_permission_overrides enable row level security;
+alter table staff_permissions enable row level security;
 alter table permission_audit_log enable row level security;
 ```
 
-**Interruttore di attivazione:** nessuna nuova colonna; si usa la tabella già esistente `app_settings`:
-- `permissions_v2_mode` = `off` (solo sistema attuale) · `shadow` (calcola la V2 ma **decide ancora il sistema attuale**, e registra le differenze) · `canary` (decide la V2 solo per gli account elencati in `permissions_v2_staff`) · `on` (decide la V2 per tutti).
-
-**Il Developer non compare nelle tabelle dei ruoli**: i suoi privilegi derivano da `staff.role`.
+**Scelte da confermare nella versione definitiva (B0):**
+- **Nessuna tabella dei ruoli e nessuna tabella delle assegnazioni:** una riga per permesso è sufficiente (10 persone × al massimo ~60 coppie × pochi ambiti = al massimo qualche centinaio di righe).
+- **Divieti («nega vince»):** **non** c'è una tabella separata in questa versione. Senza gruppi un divieto equivale a non avere il permesso. Se si approvano i gruppi (§10), si aggiunge `staff_permission_denies` con la stessa forma.
+- **Descrizione libera** («Presidente», «Segreteria»…): una colonna facoltativa `staff.description` (testo ≤ 60, **nessun effetto**) oppure nessuna descrizione. Si decide con il proprietario.
+- **`staff.allowed_pages`** resta e viene **congelata** dopo l'attivazione; **`allowed_teams`** e **`hidden_from_admins`** restano **in uso** (non si congelano).
+- **Interruttore di attivazione:** nessuna nuova colonna; si usa la tabella esistente `app_settings`: `permissions_v2_mode` = `off` (solo sistema attuale) · `shadow` (calcola il nuovo, **decide ancora il sistema attuale**, registra le differenze) · `canary` (decide il nuovo solo per gli account elencati in `permissions_v2_staff`) · `on` (decide il nuovo per tutti).
+- **Il Developer non compare** in `staff_permissions`: i suoi privilegi derivano da `staff.role`.
 
 ## 6. Come leggere i permessi (prestazioni)
-Una sola lettura per richiesta, come oggi: una query che porta `staff` + assegnazioni + concessioni dei ruoli + eccezioni valide (join), memoizzata per la durata della richiesta (come `getOwnStaff`). Nessuna modifica al cookie di sessione, che **non** contiene permessi.
+Una sola lettura per richiesta, come oggi: `staff` + le righe di `staff_permissions` della persona (una query, memoizzata per la durata della richiesta, come `getOwnStaff`). Nessuna modifica al cookie di sessione, che **non** contiene permessi: una modifica vale **alla richiesta successiva**.
 
 ## 7. Migrazione (a fasi, reversibile, con prova di equivalenza)
-Schema «**espandi → ombra → commuta → (eventualmente) contrai**».
+Schema «**espandi → ombra → commuta → (eventualmente) contrai**». **Il modello non crea nulla di nuovo da solo: copia ciò che esiste.**
 
-**M0 — Prima di tutto (nessuna scrittura):** copia di sicurezza fresca `.vlbackup` e verifica che si apra; lettura e conteggio di `staff`, `allowed_pages`, `allowed_teams` (solo numeri).
+**M0 — Prima di tutto (nessuna scrittura):** copia di sicurezza fresca `.vlbackup` e verifica che si apra; lettura e conteggio di `staff`, `allowed_pages`, `allowed_teams`, `hidden_from_admins` (solo numeri).
 
-**M1 — Espandi (richiede la tua approvazione):** creare le 5 tabelle sopra. **Nessun dato esistente viene toccato.** Con `permissions_v2_mode = off` il sito si comporta esattamente come oggi.
+**M1 — Espandi (richiede la tua approvazione):** creare le 2 tabelle sopra. **Nessun dato esistente viene toccato.** Con `permissions_v2_mode = off` il sito si comporta esattamente come oggi.
 
-**M2 — Generare i «permessi attuali» (idempotente):** per ogni Admin, in base a `allowed_pages` e `allowed_teams`:
-1. per ogni **combinazione distinta** di pagine si crea **un ruolo** `Permessi attuali – <n>` (`is_legacy = true`) con le concessioni risultanti dalla tabella di traduzione (documento «Persone e ruoli», §5): ogni pagina concessa → **tutte e 6 le azioni** sulle funzioni collegate (p. es. `partite` → Partite, Convocazioni, Formazioni, Assenze, Link famiglia);
-2. si assegna il ruolo alla persona con `teams = allowed_teams` e `categories = {}` (nessun limite, come oggi);
-3. nessuna eccezione; **nessun ruolo-modello viene assegnato**.
-Lo script è **deterministico** (stesso input → stesso ruolo), si può rilanciare e produce sempre lo stesso risultato.
+**M2 — Generare le righe di permesso (idempotente):** per ogni Admin, in base a `allowed_pages` e `allowed_teams`, si scrivono le righe `(funzione, azione, ambito)` secondo la tabella di traduzione (documento «Gestione accessi», §7): ogni pagina concessa → **le azioni del catalogo** su tutte le funzioni collegate, con **ambito = squadra intera** (`u14u15` e/o `minivolley`); **nessun limite di categoria** (come oggi); **nessuna riga** per le funzioni che per il Minivolley non esistono. Account, password, `allowed_pages`, `allowed_teams`, `hidden_from_admins`: **non toccati**. Lo script è **deterministico** (stesso input → stesse righe) e si può rilanciare. La generazione scrive una riga di cronologia `migration.generated` per persona.
 
-**M3 — Prova di equivalenza (obbligatoria prima di commutare):** uno script di sola lettura confronta, per **ogni Admin × ogni pagina × ogni squadra × ogni azione**, la decisione del sistema attuale (`requireStaffPage` + `isPageAvailableForTeam`) con quella della V2. **Risultato richiesto: 0 differenze.** Le differenze eventuali si elencano e si correggono nella traduzione, mai «a occhio». Il rapporto viene mostrato al proprietario.
+**M3 — Prova di equivalenza (obbligatoria prima di commutare):** uno script di sola lettura confronta, per **ogni Admin × ogni funzione × squadra × categoria × azione**, la decisione del sistema attuale (`requireStaffPage` + `isPageAvailableForTeam`) con quella del nuovo. **Risultato richiesto: 0 differenze.** Il prototipo (`scripts/permissions-v2/model.ts` + `unit/permessi-v2-equivalenza.spec.ts`) lo ha già dimostrato **in teoria** su tutte le combinazioni possibili (> 4,4 milioni) e sulle 7 configurazioni reali; M3 lo ripete **sul database reale** dopo M2.
 
-**M4 — Ombra (`shadow`):** il sito decide ancora col sistema attuale; la V2 viene calcolata in parallelo e **ogni differenza è registrata** (solo funzione e azione, nessun dato personale). Si lascia in ombra per almeno **una settimana di uso reale** (partite, presenze, scout). Obiettivo: 0 differenze.
+**M4 — Ombra (`shadow`):** il sito decide ancora col sistema attuale; il nuovo viene calcolato in parallelo e **ogni differenza è registrata** (solo funzione e azione, nessun dato personale). Almeno **una settimana di uso reale**. **Attenzione:** durante l'ombra i permessi si **modificano ancora con la vecchia matrice del Centro di controllo**; per non generare differenze finte si **congela** la vecchia matrice per tutta l'ombra (accordo) oppure si fa scrivere alle vecchie azioni anche le nuove righe (richiede di toccare `updateStaffPermissionsAction`: **da approvare a parte**).
 
-**M5 — Canarino (`canary`):** la V2 decide **solo** per un account di prova (un Admin creato apposta) e, con il tuo consenso, per un secondo account; il resto resta sul sistema attuale. Si eseguono le prove di sicurezza (§10) sul sito in anteprima, poi in produzione.
+**M5 — Canarino (`canary`):** decide il nuovo **solo** per un account di prova (e, con il tuo consenso, per un secondo account); si eseguono le prove di sicurezza (§12) sul sito in anteprima, poi in produzione.
 
-**M6 — Commuta (`on`):** decide la V2 per tutti. I campi `allowed_pages` / `allowed_teams` **restano** e sono **congelati** (non si aggiornano più) per consentire il ritorno.
+**M6 — Commuta (`on`):** decide il nuovo per tutti. `allowed_pages` resta **congelata** per consentire il ritorno.
 
-**M7 — Contrai (facoltativa, solo con approvazione separata):** rimozione dell'uso dei vecchi campi dal codice; i campi nel database **non** si cancellano (nessuna cancellazione di dati). Prima di qualsiasi cosa del genere deve passare almeno una stagione.
+**M7 — Contrai (facoltativa, solo con approvazione separata):** togliere dal codice l'uso della vecchia `allowed_pages`; **nessuna cancellazione di dati** nel database. Non prima di una stagione.
 
-**Compatibilità durante M4–M6:** `requireStaffPage(pagina)` **continua a esistere e a funzionare**: internamente chiama la nuova funzione con la funzione/azione corrispondente. Così le 54 chiamate attuali non vanno cambiate tutte insieme e si può passare per sezioni.
+**Compatibilità durante M4–M6:** `requireStaffPage(pagina)` **continua a esistere**: internamente chiama la nuova funzione con (funzione, `view`) corrispondente. Le 54 chiamate attuali non cambiano tutte insieme: si passa per sezioni.
 
 ## 8. Rollback
 | Quando | Come si torna indietro | Effetto |
 |---|---|---|
 | Prima di M1 | nulla da fare | nessuna modifica |
 | M1–M2 (tabelle create, nessun uso) | `permissions_v2_mode = off`; le tabelle restano inutilizzate (o si eliminano **solo su tua richiesta**, con lo SQL di annullamento che preparo) | sito identico a oggi |
-| M4 `shadow` / M5 `canary` | portare `permissions_v2_mode` a `off` (cambio **immediato**, i permessi si leggono a ogni richiesta) | sito identico a oggi |
-| M6 `on` | portare a `off`: tornano `allowed_pages` / `allowed_teams` **congelati al momento della commutazione** | le modifiche fatte **dopo** in «Persone e ruoli» **non** sarebbero rispecchiate: per questo, prima di commutare, la configurazione V2 si esporta nel backup e si avvisa il proprietario; in caso di rientro si ricostruiscono a mano |
-| Dati V2 corrotti | si svuotano le tabelle V2 (non contengono dati di gioco) e si rilancia M2 | ripristino dei «permessi attuali» |
-Ogni passo ha il suo punto di controllo; **il passaggio di fase richiede la tua conferma esplicita**.
+| M4 `shadow` / M5 `canary` | portare `permissions_v2_mode` a `off` (cambio **immediato**) | sito identico a oggi |
+| M6 `on` | portare a `off`: tornano `allowed_pages`/`allowed_teams` **congelate alla commutazione** | le modifiche fatte **dopo** in «Gestione accessi» **non** sono rispecchiate; per questo, prima di commutare, la configurazione si **esporta** (istantanea completa di ogni persona, dal registro) e si avvisa il proprietario; al rientro si ricostruiscono a mano |
+| Righe di permesso sbagliate | si svuota `staff_permissions` (non contiene dati di gioco) e si rilancia M2; oppure si usa «Ripristina configurazione precedente» per una persona | ripristino |
+Il passaggio di fase richiede la **tua conferma esplicita**.
 
 ## 9. Punti da modificare (mappa del lavoro) — nessuno è stato toccato
 | Area | Cosa cambia | Quanti punti |
@@ -199,8 +174,8 @@ Ogni passo ha il suo punto di controllo; **il passaggio di fase richiede la tua 
 | API di esportazione | `export` per funzione e categoria | 7 + accessi Scout/Trasferte |
 | Dashboard, menu, tour, Guida | leggono l'elenco delle capacità dal server | 4 punti |
 | `lib/push.ts` | destinatari via `can` | 1 punto |
-| Pagina «Persone e ruoli» | nuova (sostituisce Staff + matrice) | nuova |
-| Database | 5 tabelle + `schema.sql` | 1 migrazione |
+| Pagina «Gestione accessi» | nuova (assorbe Staff + matrice attuale) | nuova |
+| Database | 2 tabelle + `schema.sql` | 1 migrazione |
 
 **Corrispondenza delle azioni attuali (ognuna richiederebbe questa coppia funzione/azione):**
 | File di azioni | Azioni | Funzione · azione |
@@ -234,46 +209,97 @@ Ogni passo ha il suo punto di controllo; **il passaggio di fase richiede la tua 
 | API Scout/Live | lettura, scrittura, PDF, manuale | Scout/Live score · view/update/export |
 | `staff`, `centro-controllo`, `test-mode` | account, permessi, fonti, modalità prova | **solo Developer** (non cambia) |
 
-## 10. Test di sicurezza (criteri di accettazione)
-Nessuna fase avanza se uno di questi fallisce. Si aggiungono **senza** indebolire quelli esistenti (985 unitari + e2e).
 
-1. **Matrice generata:** per ogni ruolo modello × funzione × azione × squadra × categoria, il valore di `can()` coincide con la tabella del documento (tabella → test automatico, ~9 × 18 × 6 × 2 × 3 combinazioni).
-2. **Proprietà:** (a) *nega vince*; (b) il Developer può sempre, tranne le funzioni inesistenti per il Minivolley; (c) un ruolo senza ambito per quella squadra non concede nulla; (d) un'eccezione scaduta non conta; (e) togliere un ruolo toglie solo i suoi permessi; (f) nessuna combinazione dà `persone` o `sistema` a chi non è Developer.
-3. **Equivalenza di migrazione:** 0 differenze su tutti gli Admin reali (M3), ripetuta in ombra (M4).
-4. **Accesso diretto agli indirizzi:** per ognuna delle 52 pagine dell'area riservata, con ≥ 3 persone di prova (nessun permesso, permesso parziale, permesso completo) e con squadra attiva errata: si ottiene il rimando alla dashboard (o il messaggio) e **mai** il contenuto.
-5. **API:** per ognuna delle 26 route, con (anonimo, Admin senza permesso, Admin con permesso, Admin con permesso ma categoria sbagliata, Developer): codici attesi 401/403/200. In particolare PDF/CSV, **foto dei certificati**, backup, scout, live score, push.
-6. **Azioni del server:** per ognuna (~63), invocate senza il permesso: rifiutate e **nessuna scrittura** (verifica sul database di prova).
-7. **IDOR:** una persona limitata a U15 non legge né modifica atlete/partite U14 (per identificativo, PDF, foto, link famiglia, convocazioni).
-8. **Salvataggio combinato (#7):** con solo «Convocazioni» la parte «Formazioni» non viene scritta.
-9. **Sessioni:** togliere un ruolo, una squadra o un account ha effetto **alla richiesta successiva** (anche con cookie vecchio); cambio password obbligato invariato; persona eliminata → uscita.
-10. **Ultimo Developer:** non si può rimuovere né declassare; un Admin non può modificare i propri permessi né quelli altrui; solo il Developer può scrivere nelle tabelle V2 (le azioni usano `requireDev`).
-11. **Registro:** ogni modifica produce una riga; UPDATE/DELETE sul registro falliscono.
-12. **Privacy:** nessun dato personale nuovo; nessuna colonna sensibile esposta alle pagine pubbliche; prova «mai le statistiche di una singola atleta» sempre verde.
-13. **Interfaccia:** per ogni ruolo modello, nessuna voce/pulsante/scheda che porta a un rifiuto (prova automatica dei collegamenti); per ogni ruolo i pulsanti nascosti hanno comunque il controllo lato server.
-14. **Prestazioni:** al massimo una lettura di permessi per richiesta (nessun peggioramento misurabile sulle pagine più usate).
-15. **Notifiche:** i destinatari delle notifiche staff coincidono con chi può vedere la funzione (confronto con il sistema attuale in ombra).
-16. **Rollback provato:** `off` → comportamento identico al sistema attuale (prova automatica a campione).
+## 10. DECISIONE APERTA — solo permessi individuali oppure anche gruppi riutilizzabili?
+**Non si introduce niente finché il proprietario non decide.** Entrambe le strade rispettano «nessun ruolo obbligatorio».
 
-## 11. Rischi e mitigazioni
+| | **A. Solo permessi individuali + «Copia permessi»** | **B. Individuali + gruppi personalizzati opzionali** (modelli riutilizzabili, mai assegnati da soli) |
+|---|---|---|
+| Come si lavora | si imposta ogni persona; per ripartire da un'altra persona si usa «Copia permessi» | si crea un gruppo («Staff partite U15»), lo si assegna a più persone; si possono aggiungere eccezioni |
+| Legame dopo la copia | **nessuno**: copiare = fotografare; modificare la sorgente non cambia la destinazione | **c'è un legame**: cambiando il gruppo cambiano tutte le persone |
+| Rischio principale | ripetere a mano modifiche uguali per più persone | una modifica a un gruppo cambia in un colpo i permessi di molti (anche per errore); più difficile capire «perché questa persona può farlo?» |
+| Tabelle | 2 (`staff_permissions`, cronologia) | 5–7 (gruppi, concessioni del gruppo, assegnazioni, divieti individuali, cronologia) |
+| «Nega vince» | equivale a togliere il permesso | serve davvero (un gruppo concede, un'eccezione nega) |
+| Migrazione | una riga per permesso | in più va creato un gruppo per ogni combinazione di partenza, o niente gruppi (equivalente ad A) |
+| Complessità di prova | minore | molto maggiore (calcolo dell'unione, priorità, scadenze) |
+| Dati reali | **10 persone, 7 configurazioni** (3 sono identiche) | stesso |
+
+**Parere (non decisione):** per 10 amministratori con 7 configurazioni, **la strada A è sufficiente** e più sicura. Si può **passare ad A→B più avanti** senza rifare nulla (le righe individuali restano valide). Se il proprietario sceglie B: i gruppi non si assegnano mai da soli, hanno un nome libero, e il Developer vede sempre da quali gruppi e da quali righe individuali deriva ogni permesso.
+
+## 11. Complessità introdotte dal modello (da conoscere prima di approvare)
+| # | Complessità | Che cosa significa | Come la teniamo sotto controllo |
+|---|---|---|---|
+| 1 | **Categoria solo per partite e atlete** | per Allenamenti, Schede, Presenze, Live Score, Assenze si può limitare solo la squadra | la pagina offre solo scelte valide; il database rifiuta l'ambito categoria su funzioni senza categoria (vincolo `staff_permissions_category_ok`); test dedicato |
+| 2 | **Dati senza categoria** | mai accessibili a chi è limitato a U14/U15 | regola unica nel calcolo; oggi **0** casi (atlete U14·U15 e partite hanno tutte la categoria), ma possono nascere (campo facoltativo) |
+| 3 | **«Tutta la squadra» ≠ «U14 + U15»** | due categorie spuntate escludono i dati senza categoria | scelte esplicite «Tutta U14·U15 / Solo U14 / Solo U15» e avviso |
+| 4 | **Presenze con categoria** | richiederebbe di filtrare le atlete **dentro** la stessa seduta: cambierebbe l'azione | non previsto: solo squadra intera |
+| 5 | **Salvataggio combinato Convocazioni + Formazioni** (#7 §3) | una sola azione scrive entrambe | con permessi separati si scrive solo la parte consentita; l'interfaccia mostra l'altra in sola lettura; prova dedicata |
+| 6 | **Assenze, Link famiglia e Rubrica dipendono da «partite»/«trasferte»** | oggi non hanno permesso proprio (§3 #1–#3) e **per il Minivolley non esistono** perché seguono «partite» | la migrazione conserva; diventano indipendenti solo dopo l'approvazione; rendere disponibili Assenze/Link famiglia al Minivolley sarebbe un **cambio di regola da approvare a parte** |
+| 7 | **Dati dei minorenni** (telefoni, foto dei certificati) | un errore di categoria espone dati sensibili | controllo di categoria in ogni lettura e nelle API, prove IDOR (§12) |
+| 8 | **Destinatari delle notifiche staff** | oggi scelti con `allowedPages` | passano a «può vedere»; confrontati con il sistema attuale in ombra |
+| 9 | **Doppia fonte durante l'ombra** | vecchia matrice (Centro di controllo) e nuove righe coesistono | congelare la vecchia matrice per l'ombra, oppure doppia scrittura (da approvare) |
+| 10 | **Troppi interruttori** | 18 funzioni × fino a 6 azioni × ambito | raggruppamento, solo azioni sensate, riepilogo «N su 18», differenza prima di salvare, «Copia permessi» |
+| 11 | **Funzione nuova in futuro** | una funzione aggiunta dopo non è concessa a nessuno (**default sicuro**) ma va aggiunta al catalogo e, se serve, a chi la deve usare | regola di sviluppo: nuova funzione = nuova riga di catalogo + test |
+| 12 | **Persone senza permessi o con il solo «vedere Guida»** | possibile per errore | avviso nella scheda e nell'elenco |
+| 13 | **Rientro dopo l'attivazione** | modifiche successive non rispecchiate nei vecchi campi | esportazione delle istantanee prima di commutare; piano di rientro (§8) |
+| 14 | **Due pagine di gestione in transizione** | Staff + matrice attuale e Gestione accessi | la vecchia resta finché la nuova non è attiva; poi l'elenco account si assorbe qui |
+| 15 | **Prova combinatoria** | non si può provare ogni caso a mano | prove automatiche su tutte le combinazioni (già 4,4 milioni nel prototipo) + prove sul sito per pagine, API e azioni |
+| 16 | **Ripristino precedente** | richiede di salvare **tutto** a ogni modifica | la cronologia contiene l'istantanea intera, non solo la differenza |
+| 17 | **Navigazione** | le voci «frequenti» non dipendono più dalla qualifica | ordine **fisso e globale** filtrato su ciò che la persona può usare (vedi `NAVIGAZIONE-E-DASHBOARD.md` §2.2); un ordine **personale** deciso dal Developer sarebbe una funzione nuova, da proporre a parte |
+
+## 12. Test di sicurezza (criteri di accettazione)
+Nessuna fase avanza se uno di questi fallisce. Si aggiungono **senza** indebolire quelli esistenti (unitari + e2e).
+
+1. **Equivalenza (già in prototipo):** 0 differenze su tutte le combinazioni e sulle 7 configurazioni reali; **ripetuta sul database reale (M3) e in ombra (M4).**
+2. **Proprietà del modello:** (a) *nega vince*; (b) il Developer può sempre, tranne le funzioni inesistenti per il Minivolley; (c) senza una riga non si ha nulla; (d) «copia» dà esattamente i permessi della sorgente e non cambia nessun altro; (e) l'ambito categoria non esiste dove la categoria non è verificabile; (f) il dato senza categoria non è mai accessibile a chi è limitato; (g) nessuna combinazione dà «Gestione accessi» o «Sistema» a chi non è Developer; (h) togliere un permesso toglie solo quello; (i) ripristino = configurazione precedente identica.
+3. **Accesso diretto agli indirizzi:** per ognuna delle 52 pagine dell'area riservata, con ≥ 3 persone di prova (nessun permesso, parziale, completo) e squadra attiva errata: rimando alla dashboard (o messaggio), **mai** il contenuto.
+4. **API:** per ognuna delle 26 route, con (anonimo, Admin senza permesso, Admin con permesso, Admin con permesso ma categoria sbagliata, Developer): 401/403/200. In particolare PDF/CSV, **foto dei certificati**, backup, scout, live score, push.
+5. **Azioni del server:** per ognuna (~63), invocate senza il permesso: rifiutate e **nessuna scrittura** (verifica sul database di prova).
+6. **IDOR:** una persona limitata a U15 non legge né modifica atlete/partite U14 (per identificativo, PDF, foto, link famiglia, convocazioni); un dato senza categoria non le è accessibile.
+7. **Salvataggio combinato (#7):** con solo «Convocazioni» la parte «Formazioni» non viene scritta.
+8. **Sessioni:** togliere un permesso, una squadra o un account ha effetto **alla richiesta successiva** (anche con cookie vecchio); cambio password obbligato invariato; persona eliminata → uscita.
+9. **Ultimo Developer:** non si rimuove né si declassa; un Admin non può modificare i propri permessi né quelli altrui; solo il Developer scrive in `staff_permissions` (le azioni usano `requireDev`).
+10. **Cronologia:** ogni modifica produce una riga con istantanee; UPDATE/DELETE sul registro falliscono.
+11. **Privacy:** nessun dato personale nuovo; nessuna informazione riservata (permessi, numeri, certificati) nei log; **nessuna statistica di singola atleta in pubblico** (prova «mai le statistiche di una singola atleta» sempre verde); `/nuovo` resta 404 in produzione.
+12. **Interfaccia:** per ogni persona di prova, nessuna voce/pulsante/scheda che porta a un rifiuto; nascondere non protegge: ogni controllo è anche sul server.
+13. **Prestazioni:** al massimo una lettura di permessi per richiesta.
+14. **Notifiche:** i destinatari staff coincidono con chi può vedere la funzione (confronto con il sistema attuale in ombra); le notifiche alle famiglie partono solo se si ha «notificare».
+15. **Rollback provato:** `off` → comportamento identico al sistema attuale (prova a campione).
+
+## 13. Rischi e mitigazioni
 | Rischio | Mitigazione |
 |---|---|
 | Un permesso concesso in più o in meno rispetto a oggi | prova di equivalenza (0 differenze) + ombra di una settimana |
-| Dati di minorenni esposti per errore (categoria) | controllo di categoria su atlete/partite in ogni lettura e nelle API, prove IDOR |
-| Salvataggio combinato convocate+formazioni | scrittura per parti + prova #8 |
-| Confusione per lo staff | modelli chiari, «Vedi come», descrizioni brevi, nessuna voce inutilizzabile |
+| Dati di minorenni esposti per errore (categoria) | controllo di categoria su atlete/partite in ogni lettura e nelle API, prove IDOR; dato senza categoria mai concesso a chi è limitato |
+| Salvataggio combinato convocate+formazioni | scrittura per parti + prova |
+| Confusione nell'uso della pagina | gruppi di funzioni, solo azioni sensate, differenza prima di salvare, «Vedi come» |
 | Troppi punti da modificare insieme | `requireStaffPage` resta come adattatore: si passa per sezioni |
-| Errori umani nella nuova pagina | conferme, registro, ultimo Developer protetto, avvisi di «persona senza permessi» |
-| Piano gratuito (spazio pubblicazioni) | poche pubblicazioni, a tappe |
+| Errori umani | conferme, cronologia con ripristino, ultimo Developer protetto, avvisi «persona senza permessi» |
+| Piano gratuito (spazio pubblicazioni) | poche pubblicazioni, a tappe; i commit solo-documenti non producono build |
 
-## 12. Decisioni aperte (mi servono per la versione definitiva)
-1. **Atlete senza categoria:** per una persona limitata a una categoria, un'atleta senza categoria è visibile o no? (consiglio: **no**, finché non ha una categoria)
-2. **Salvataggio combinato (#7):** parte non consentita → ignorata con avviso, oppure l'intero salvataggio rifiutato? (consiglio: ignorata con avviso chiaro)
-3. **Nomi delle atlete** dentro Test/Presenze/Certificati: restano visibili a chi ha quella funzione (#17)? (consiglio: sì)
-4. **Notificare:** accetti che il permesso decida solo l'interruttore «Invia notifica push» nei moduli? (consiglio: sì)
-5. **Accesso negato:** rimando alla dashboard con avviso (come oggi + messaggio) oppure pagina «Non hai accesso»? (consiglio: rimando con avviso per le pagine, 403 per le API)
-6. **Durata dell'ombra:** una settimana va bene, o vuoi di più?
-7. **Schede atlete (hub Developer):** restano solo Developer o si aprono per sezioni dopo la V2?
-8. **Scadenza delle eccezioni:** la tengo (facoltativa) o la tolgo per semplicità?
+## 14. Decisioni aperte (mi servono per la versione definitiva)
+1. **Solo individuali o anche gruppi?** (§10) — consiglio: solo individuali + «Copia permessi».
+2. **Atlete/partite senza categoria:** per una persona limitata a una categoria **non accessibili** (consiglio: sì).
+3. **Salvataggio combinato (#7):** parte non consentita → ignorata con avviso, oppure l'intero salvataggio rifiutato? (consiglio: ignorata con avviso chiaro).
+4. **Nomi delle atlete** dentro Test/Presenze/Certificati: restano visibili a chi ha quella funzione (consiglio: sì).
+5. **«Notificare»:** azione sulle funzioni (consiglio) o funzione «Notifiche» a parte? Gli avvisi allo staff seguono «vedere».
+6. **Accesso negato:** rimando alla dashboard con avviso (come oggi + messaggio) o pagina «Non hai accesso»? (consiglio: rimando con avviso per le pagine, 403 per le API).
+7. **Durata dell'ombra:** una settimana, o più?
+8. **Schede atlete (hub Developer):** restano solo Developer o si aprono per sezioni dopo l'attivazione?
+9. **Staff:** creare/togliere account e assegnare permessi **solo Developer, non delegabili** (consiglio: sì).
+10. **Descrizione libera accanto al nome:** colonna facoltativa `staff.description` sì/no.
+11. **Assenze/Link famiglia nel Minivolley:** restano non disponibili (come oggi) o si decide di aprirli (cambio di regola, a parte).
+12. **Congelare la vecchia matrice** durante l'ombra, oppure doppia scrittura (richiede di toccare un'azione del server).
+13. **Spostare `src/lib/db/demoSeed.ts`** (dati di prova locali) fuori da `src/lib` (oggi è sotto `VL_DEMO_SEED=1`, mai in produzione).
 
-## 13. Cosa succede dopo la tua approvazione
-Nessuna scrittura parte da sola. Prima fornisco: (1) lo SQL definitivo e lo SQL di annullamento; (2) lo script di prova di equivalenza (sola lettura); (3) l'elenco esatto dei file da cambiare per ogni fase. Si procede **una fase alla volta**, con la tua conferma a ogni passaggio.
+## 15. PROPOSTA DEFINITIVA da approvare (prima di qualsiasi modifica al database)
+1. **Modello:** Persona × Funzione × Azione × Ambito; sei azioni; ambito `u14u15` (tutta la squadra) · `U14` · `U15` (solo funzioni con categoria verificabile) · `minivolley`; «nega vince».
+2. **Solo permessi individuali** (strada A, §10) + **«Copia permessi»** con differenza prima di salvare; **gruppi non introdotti** (decisione del proprietario).
+3. **Database:** 2 tabelle (`staff_permissions`, `permission_audit_log`) + (facoltativa) `staff.description`; nessuna colonna toccata; RLS attiva senza policy; `schema.sql` aggiornato.
+4. **Migrazione:** M0 backup → M1 tabelle → M2 generazione deterministica → M3 equivalenza sul database reale → M4 ombra (una settimana) → M5 canarino → M6 attivazione → M7 pulizia **solo** con approvazione separata.
+5. **Compatibilità:** `requireStaffPage` resta come adattatore; vecchi indirizzi, API e azioni invariati; interruttore `permissions_v2_mode` per tornare indietro in qualunque momento.
+6. **Sicurezza:** controlli sempre sul server; 15 criteri di accettazione (§12); nessuna fase senza il tuo via libera.
+7. **Che cosa NON cambia con questa proposta:** autenticazione, sessioni, motori Scout/Live Score, federazione, API pubbliche, permessi di produzione.
+
+## 16. Cosa succede dopo la tua approvazione
+Nessuna scrittura parte da sola. Prima fornisco: (1) lo SQL definitivo e lo SQL di annullamento (**B1**); (2) lo script di equivalenza sul database reale in sola lettura; (3) l'elenco esatto dei file da cambiare per ogni fase. Si procede **una fase alla volta** (B2 approvazione database → B3 creazione + equivalenza → B4 controlli compatibili → B5 pagina Gestione accessi → B6 prove con account di prova → B7 attivazione controllata → B8 pulizia facoltativa), con la tua conferma a ogni passaggio.

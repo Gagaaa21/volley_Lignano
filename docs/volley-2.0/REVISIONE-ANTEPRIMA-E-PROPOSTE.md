@@ -88,7 +88,7 @@ Su computer: stesse schede nella barra in alto, contenuto più largo (due colonn
 Regola (identica a quella già in uso, `TAB_BAR_FIT = 5`):
 - **≤ 5 voci visibili** → tutte in barra (la capsula si stringe attorno alle voci).
 - **> 5 voci** → **Oggi + 3 voci frequenti + «Altro»**.
-- Le 3 voci frequenti dipendono dal **ruolo** (modificabile): ad es. allenatore = Partite, Presenze, Allenamenti; dirigente = Calendario, Staff… (esempi nel documento ruoli).
+- Le 3 voci frequenti dipendono dal **ruolo** (modificabile): ad es. allenatore = Partite, Presenze, Allenamenti; dirigente = Calendario, Staff… (esempi nel documento ruoli). *Aggiornamento 8 dicembre: non dipendono più dal ruolo ma dalle funzioni realmente disponibili alla persona, con ordine fisso (vedi `NAVIGAZIONE-E-DASHBOARD.md`).*
 - **«Altro»**: elenco raggruppato in stile Impostazioni (sezioni **Gare, Squadra, Società, Sistema**) con icona colorata, titolo, **descrizione di una riga** e chevron.
 - **Nessuna voce che l'account non può usare**, nessuna sezione vuota. Se si apre un indirizzo non consentito: pagina «Non hai accesso» (o 404, da decidere).
 - **Squadra attiva** (U14/U15 ↔ Minivolley) come segmentato in cima a «Oggi» e nella barra alta; le voci che per il Minivolley non esistono (Partite, Pronostici, Test fisici, Scout, Trasferte, Certificati) spariscono da sole.
@@ -138,7 +138,7 @@ Contenuti = quelli già richiesti e già presenti (prossimo appuntamento, conto 
  DA REGISTRARE   ultimi 21 giorni
  NUMERI   Allenamenti attivi · Partite in calendario · Atlete attive · Presenze da registrare
 ```
-Tutto è già presente oggi: cambia solo disposizione, gerarchia e presentazione. Dashboard diverse per ruolo: vedi il documento «Audit funzionale e ruoli».
+Tutto è già presente oggi: cambia solo disposizione, gerarchia e presentazione. Dashboard diverse a seconda delle funzioni disponibili: vedi `NAVIGAZIONE-E-DASHBOARD.md` *(i «ruoli» di `AUDIT-FUNZIONALE-E-RUOLI.md` sono superati dall'8 dicembre: permessi individuali)*.
 
 ---
 
