@@ -68,7 +68,7 @@ for (const [name, init] of Object.entries(SCENARIOS)) {
     expect(await stageFillsWindow(page)).toBe(true);
     await leaveSetup.click();
     await expect(enter).toBeVisible();
-    expect(await stageFillsWindow(page)).toBe(false);
+    await expect.poll(() => stageFillsWindow(page)).toBe(false);
 
     // Partita in corso
     await page.getByRole("button", { name: "Inizia" }).click();
