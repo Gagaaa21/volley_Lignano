@@ -57,7 +57,10 @@ test.describe("Presenze U14/U15", () => {
     const unjustified = page.getByRole("button", { name: /assenza non giustificata/i });
     await toCenter(unjustified);
     await unjustified.click({ force: true });
-    await page.getByRole("button", { name: /salva presenze/i }).click({ force: true });
+    // Nel design nuovo la scelta del motivo si chiude da sola e può già salvare: allora siamo già nello storico.
+    if (!/\/admin\/presenze\/storico/.test(page.url())) {
+      await page.getByRole("button", { name: /salva presenze/i }).click({ force: true, timeout: 5_000 }).catch(() => {});
+    }
     await page.waitForURL(/\/admin\/presenze\/storico/, { timeout: 20_000 });
   });
 });

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { CalendarDays, House, Trophy, UserRound, ClipboardList, Bell } from "lucide-react";
+import { ThemePopover } from "@/components/theme/ThemeSwitcher";
 import crest from "@/assets/lignano-crest.png";
 import crestMini from "@/assets/minivolley-crest.png";
 import { lg } from "./base";
@@ -92,6 +93,8 @@ export function PublicChrome({ mini = false }: { mini?: boolean }) {
                 <Bell size={20} aria-hidden />
               </Link>
             )}
+            {/* Chiaro / Scuro / Automatico: chi visita il sito sceglie qui, come nel sito di prima. */}
+            <ThemePopover className="lg-theme" />
             <Link href="/login" className="lg-iconbtn" aria-label="Area tecnici">
               <UserRound size={20} aria-hidden />
             </Link>

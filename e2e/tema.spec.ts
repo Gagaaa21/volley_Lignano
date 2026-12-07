@@ -41,10 +41,14 @@ test("tema chiaro/scuro: parte chiaro, si sceglie ovunque e resta anche dopo il 
   // Anche il sito Minivolley segue, con i suoi colori (corallo, più chiaro per leggersi sul fondo scuro).
   await page.goto("/minivolley");
   expect(await scheme(page)).toBe("dark");
-  const minivolleyPrimary = await page.evaluate(() =>
-    getComputedStyle(document.querySelector('[data-theme="minivolley"]')!).getPropertyValue("--primary").trim(),
-  );
-  expect(minivolleyPrimary).toBe("#ff8a63");
+  // Design vecchio: il corallo del Minivolley è nella variabile --primary. Il design nuovo ha una sua grafica (.lg-*),
+  // dove basta che lo sfondo segua il tema scuro.
+  const minivolleyPrimary = await page.evaluate(() => {
+    const el = document.querySelector('[data-theme="minivolley"]');
+    return el ? getComputedStyle(el).getPropertyValue("--primary").trim() : null;
+  });
+  if (minivolleyPrimary !== null) expect(minivolleyPrimary).toBe("#ff8a63");
+  else expect(await bodyBackground(page)).not.toBe(lightBackground);
 
   // Automatico: segue il dispositivo, anche mentre la pagina è aperta.
   await page.goto("/");

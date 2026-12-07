@@ -2828,3 +2828,19 @@ button.lg-segbtn[aria-pressed="true"] {
     border: 1px solid CanvasText;
   }
 }
+
+/* Tema chiaro / scuro / automatico nella barra del sito pubblico: stessa pastiglia tonda degli altri tasti */
+.lg-theme [data-theme-popover] {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--lg-fill);
+  color: var(--lg-tint);
+}
+.lg-theme [data-theme-popover]:hover {
+  background: var(--lg-fill);
+  color: var(--lg-tint);
+}
+.lg-theme [role="menu"] {
+  z-index: 60;
+}
