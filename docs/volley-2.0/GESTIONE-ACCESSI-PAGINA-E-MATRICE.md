@@ -39,7 +39,7 @@ Raggruppate come nella pagina. «—» = azione **non applicabile** (non compare
 | | Atlete (anagrafica) | ✓ | ✓ | ✓ | ✓ | — | — | oggi sotto «presenze» |
 | | Schede allenamento | ✓ | ✓ | ✓ | ✓ | — | — | |
 | | Test fisici | ✓ | ✓ | ✓ | ✓ | ✓ | — | X = PDF riepilogo |
-| | Certificati medici | ✓ | — | ✓ | ✓ | — | — | M = inserire data/foto; E = togliere |
+| | Certificati medici | ✓ | — | ✓ | ✓ | — | — | M = inserire/aggiornare data e foto (la scheda dell'atleta esiste già: non si «crea»); E = togliere |
 | **Famiglie** | Assenze | ✓ | — | ✓ | — | — | — | oggi protetta da «partite» |
 | | Link famiglia | ✓ | ✓ | ✓ | — | — | — | oggi protetto da «partite» |
 | | Trasferte | ✓ | ✓ | ✓ | ✓ | — | — | |
@@ -173,7 +173,8 @@ Sono **quelle del database reale** (nessun nome, nessun identificativo). Servono
 
 | Prova | Esito |
 |---|---|
-| Tutti i sottoinsiemi delle 12 pagine (4096) × 3 insiemi di squadre × ogni funzione × squadra × categoria (U14, U15, senza) × ogni azione sensata: **> 4 milioni di controlli** | **0 differenze** rispetto alla decisione di oggi |
+| Tutti i sottoinsiemi delle 12 pagine (4096) × 3 insiemi di squadre × ogni funzione × squadra × categoria (U14, U15, senza) × ogni azione sensata: **4.423.680 controlli** | **0 differenze** rispetto alla decisione di oggi |
+| **Il catalogo coincide con le azioni reali del sito** (mappa del documento tecnico §9): ogni azione del server, pagina e API di oggi è nel catalogo (la migrazione non toglie nessuna capacità) e ogni voce del catalogo serve a qualcosa (nessun interruttore finto) | verde |
 | Nessun permesso in più: nessuna azione non applicabile e nessuna funzione senza la pagina di oggi viene concessa | verde |
 | Numero di righe generate = numero atteso, per ogni pagina e per ogni scelta di squadre (nulla in più, nulla in meno) | verde |
 | Le **7 configurazioni reali** (anonime): decisioni identiche, «nascosto agli Admin» invariato | verde |
@@ -185,7 +186,7 @@ Sono **quelle del database reale** (nessun nome, nessun identificativo). Servono
 | Confronto (aggiunti/tolti) e **ripristino da istantanea** = configurazione identica | verde |
 | Developer: non declassabile, l'ultimo non si elimina | verde |
 
-**Limite dichiarato:** il prototipo dimostra le **decisioni «pagina/azione»**. Non prova ancora: dashboard, voci di menu, tour, **destinatari delle notifiche staff** e le **dipendenze incrociate** del documento tecnico (§3: numeri di telefono, salvataggio combinato convocate+formazioni, scorciatoie tra funzioni). Queste sono coperte dalla **mappa** e saranno verificate con le **prove B6** sul sito con account di prova.
+**Limite dichiarato:** l'equivalenza vale **sul catalogo** (verificato contro la mappa delle azioni reali). Il prototipo dimostra le **decisioni «pagina/azione»**. Non prova ancora: dashboard, voci di menu, tour, **destinatari delle notifiche staff** e le **dipendenze incrociate** del documento tecnico (§3: numeri di telefono, salvataggio combinato convocate+formazioni, scorciatoie tra funzioni). Queste sono coperte dalla **mappa** e saranno verificate con le **prove B6** sul sito con account di prova.
 
 ## 9. Domande per il proprietario (nessuna implica una modifica ora)
 1. **Solo permessi individuali o anche gruppi riutilizzabili?** Vedi §10 del documento tecnico: consiglio **solo individuali + «Copia permessi»**.

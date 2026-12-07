@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { ADMIN_PAGES, TEAMS, isPageAvailableForTeam, type AdminPage, type TrainingTeam } from "../src/lib/types";
 import {
-  ACTIONS, CATALOG, CATEGORY_CAPABLE, MINI_UNAVAILABLE_PAGES, OWNER_PAGE, RESOURCES,
+  ACTIONS, ACTION_REQUIREMENTS, CATALOG, CATEGORY_CAPABLE, MINI_UNAVAILABLE_PAGES, OWNER_PAGE, RESOURCES,
   canChangeRole, canDeleteStaff, canV2, canV2Developer, copyPermissions, diffPermissions, emptyPerson, isMeaningful, key, legacyDecision,
   restore, snapshot, translateLegacy, validatePerson,
 } from "../scripts/permissions-v2/model";
@@ -45,7 +45,9 @@ test("la traduzione dei permessi di oggi in righe individuali dà 0 differenze s
       }
     }
   }
-  expect(checked).toBeGreaterThan(1_000_000);
+  // 4096 sottoinsiemi × 3 insiemi di squadre × 2 squadre × 3 categorie × 60 coppie (funzione, azione) del catalogo
+  expect(checked).toBe(4096 * 3 * 2 * 3 * 60);
+  expect(RESOURCES.reduce((n, r) => n + CATALOG[r].length, 0)).toBe(60);
   expect(differences).toEqual([]);
 });
 
@@ -217,4 +219,21 @@ test("Developer: almeno uno deve esistere; non si declassa dalla pagina normale;
   expect(canDeleteStaff(one, "d1")).toBe(false);
   expect(canDeleteStaff(two, "d1")).toBe(true);
   expect(canDeleteStaff(one, "a1")).toBe(true);
+});
+
+// ---------- Il catalogo contro le azioni reali del sito ----------
+
+test("catalogo = azioni reali: ogni coppia richiesta dal sito è nel catalogo (la migrazione non toglie capacità) e ogni voce serve a qualcosa", () => {
+  const required = new Set<string>();
+  const missing: string[] = [];
+  for (const row of ACTION_REQUIREMENTS) {
+    for (const [resource, action] of row.needs) {
+      required.add(`${resource}:${action}`);
+      if (!CATALOG[resource].includes(action)) missing.push(`${row.source} → ${resource}:${action}`);
+    }
+  }
+  expect(missing).toEqual([]);
+  const phantom: string[] = [];
+  for (const resource of RESOURCES) for (const action of CATALOG[resource]) if (!required.has(`${resource}:${action}`)) phantom.push(`${resource}:${action}`);
+  expect(phantom).toEqual([]);
 });

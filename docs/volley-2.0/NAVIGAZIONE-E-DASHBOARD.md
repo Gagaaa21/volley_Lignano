@@ -110,12 +110,13 @@ Niente statistiche o grafici nuovi: **solo** questi blocchi, con nuova disposizi
 ## 4. Esempi (da configurazioni reali, non da ruoli)
 La barra si **deriva** dalla regola del §2.2 applicata alle funzioni disponibili. Esempi con tre **configurazioni reali** (anonime, lette in sola lettura; per ogni funzione si assume il permesso «vedere», squadra U14·U15 attiva). *Derivate dalla regola e dall'elenco delle pagine di oggi; **non** misurate sull'anteprima, che ha ancora il vecchio modello.*
 
-| Configurazione (cfr. «Gestione accessi», §7.1) | Funzioni disponibili | Barra in basso | Note |
+| Configurazione (cfr. «Gestione accessi», §7.1) | Voci di menu disponibili (pagine, non le 18 funzioni) | Barra in basso | Note |
 |---|---|---|---|
 | **A** (3 persone): allenamenti, partite, schede, presenze, test fisici, live score, scout, trasferte, certificati, guida | 10 → più di 5 | **Oggi · Partite · Presenze · Allenamenti · Altro** | tutto il resto in «Altro» (Gare, Squadra, Famiglie, Società) |
 | **B** (2 persone, nascoste agli Admin): live score, pronostici, trasferte | 3 | **Oggi · Trasferte · Live Score · Pronostici** (4 voci: tutte in barra, nessun «Altro») | dashboard: nessun blocco su partite e allenamenti; solo ciò che la persona può vedere |
 | **G** (1 persona): solo trasferte | 1 | **Oggi · Trasferte** | nessun «Altro» |
 | **Developer** | tutte quelle della squadra attiva (+ Gestione accessi e Sistema) | **Oggi · Partite · Presenze · Allenamenti · Altro** | con Minivolley attivo spariscono le voci inesistenti per il Minivolley |
+*Nota: nel menu le funzioni collegate a una pagina stanno **dentro** quella voce (Convocazioni, Formazioni, Assenze e Link famiglia nella partita; Atlete in Presenze; Rubrica genitori in Trasferte), quindi i numeri qui sono voci di menu, non le 18 funzioni di «Gestione accessi».*
 Due persone con la stessa qualifica ma funzioni diverse avranno **barre diverse**; due persone con le stesse funzioni avranno la stessa barra, qualunque sia la loro qualifica.
 
 > Scorciatoie aggiuntive «per qualifica» (ad es. «Nuovo test» per il preparatore) **non esistono oggi**: non sono incluse. Si possono proporre dopo, come funzione nuova da approvare.

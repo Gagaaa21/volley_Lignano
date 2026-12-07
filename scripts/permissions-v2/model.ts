@@ -59,6 +59,37 @@ export const CATALOG: Record<Resource, Action[]> = {
   staff: ["view"],
   guida: ["view"],
 };
+/**
+ * MAPPA delle azioni reali del sito sul catalogo (documento tecnico §9): per ogni gruppo di azioni del server, pagine e API di oggi, quali
+ * coppie (funzione, azione) servono. Una prova controlla che ogni coppia richiesta sia nel catalogo (altrimenti la migrazione toglierebbe
+ * una capacità che oggi esiste) e che ogni voce del catalogo sia richiesta da qualcosa (nessun interruttore finto).
+ */
+export const ACTION_REQUIREMENTS: { source: string; needs: [Resource, Action][] }[] = [
+  { source: "layout/pagine di ogni sezione (accesso)", needs: (Object.keys(OWNER_PAGE) as Resource[]).map((r): [Resource, Action] => [r, "view"]) },
+  { source: "allenamenti: saveTraining, setOccurrencePlan, removeOccurrencePlan, skip/restore/saveOccurrenceOverride", needs: [["allenamenti", "create"], ["allenamenti", "update"], ["allenamenti", "notify"], ["schede", "view"]] },
+  { source: "allenamenti: deleteTraining", needs: [["allenamenti", "delete"]] },
+  { source: "partite: saveMatch, saveMatchResult, official-actions (apply/confirm/dismiss/restore/refresh/link/update/markFriendly), importOfficialCalendar", needs: [["partite", "create"], ["partite", "update"], ["partite", "notify"]] },
+  { source: "partite: deleteMatch", needs: [["partite", "delete"]] },
+  { source: "partite: saveCallUpsAndLineup (convocate e formazioni insieme)", needs: [["convocazioni", "update"], ["formazioni", "update"]] },
+  { source: "API partite csv/pdf", needs: [["partite", "export"]] },
+  { source: "API convocazioni/formazioni pdf", needs: [["convocazioni", "export"], ["formazioni", "export"]] },
+  { source: "presenze: saveAttendance, saveMiniAttendance, deleteAttendanceSession", needs: [["presenze", "create"], ["presenze", "update"], ["presenze", "delete"]] },
+  { source: "API presenze csv/pdf (riepilogo, storico, atlete)", needs: [["presenze", "export"]] },
+  { source: "presenze/atlete: saveAthlete, setAthleteJersey, bulkCreate, deleteAthlete", needs: [["atlete", "create"], ["atlete", "update"], ["atlete", "delete"]] },
+  { source: "schede: createPlan, updateDetails, reorder, removeBlock, resplit, deletePlan", needs: [["schede", "create"], ["schede", "update"], ["schede", "delete"]] },
+  { source: "test-fisici: savePhysicalTest, saveTestBatch, updateTestSession, deletePhysicalTest, deleteSquatJumpSession", needs: [["test_fisici", "create"], ["test_fisici", "update"], ["test_fisici", "delete"]] },
+  { source: "API test-fisici riepilogo pdf", needs: [["test_fisici", "export"]] },
+  { source: "certificati: saveStaffCertificate, removePhoto (la scheda dell'atleta esiste già: si aggiorna)", needs: [["certificati", "update"]] },
+  { source: "certificati: clearStaffCertificate", needs: [["certificati", "delete"]] },
+  { source: "trasferte: vehicles, seats, moveAthlete, tripNotes, removeVehicle", needs: [["trasferte", "create"], ["trasferte", "update"], ["trasferte", "delete"]] },
+  { source: "trasferte/rubrica: saveContacts", needs: [["rubrica", "create"], ["rubrica", "update"]] },
+  { source: "pronostici: savePrediction", needs: [["pronostici", "create"], ["pronostici", "update"]] },
+  { source: "assenze: setStaffAbsence, updateMatchReporting, saveReportingRules", needs: [["assenze", "update"]] },
+  { source: "assenze/link: createFamilyLink, createMissing, rotate", needs: [["link_famiglia", "create"], ["link_famiglia", "update"]] },
+  { source: "scout: pulsantiera, diretta, scritture; API scout (lettura, scrittura, PDF)", needs: [["scout", "update"], ["scout", "export"]] },
+  { source: "API livescore (lettura e scrittura dello stato)", needs: [["live_score", "update"]] },
+];
+
 export const isMeaningful = (resource: Resource, action: Action) => CATALOG[resource].includes(action);
 
 /**

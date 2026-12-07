@@ -142,7 +142,7 @@ Schema «**espandi → ombra → commuta → (eventualmente) contrai**». **Il m
 
 **M2 — Generare le righe di permesso (idempotente):** per ogni Admin, in base a `allowed_pages` e `allowed_teams`, si scrivono le righe `(funzione, azione, ambito)` secondo la tabella di traduzione (documento «Gestione accessi», §7): ogni pagina concessa → **le azioni del catalogo** su tutte le funzioni collegate, con **ambito = squadra intera** (`u14u15` e/o `minivolley`); **nessun limite di categoria** (come oggi); **nessuna riga** per le funzioni che per il Minivolley non esistono. Account, password, `allowed_pages`, `allowed_teams`, `hidden_from_admins`: **non toccati**. Lo script è **deterministico** (stesso input → stesse righe) e si può rilanciare. La generazione scrive una riga di cronologia `migration.generated` per persona.
 
-**M3 — Prova di equivalenza (obbligatoria prima di commutare):** uno script di sola lettura confronta, per **ogni Admin × ogni funzione × squadra × categoria × azione**, la decisione del sistema attuale (`requireStaffPage` + `isPageAvailableForTeam`) con quella del nuovo. **Risultato richiesto: 0 differenze.** Il prototipo (`scripts/permissions-v2/model.ts` + `unit/permessi-v2-equivalenza.spec.ts`) lo ha già dimostrato **in teoria** su tutte le combinazioni possibili (> 4,4 milioni) e sulle 7 configurazioni reali; M3 lo ripete **sul database reale** dopo M2.
+**M3 — Prova di equivalenza (obbligatoria prima di commutare):** uno script di sola lettura confronta, per **ogni Admin × ogni funzione × squadra × categoria × azione**, la decisione del sistema attuale (`requireStaffPage` + `isPageAvailableForTeam`) con quella del nuovo. **Risultato richiesto: 0 differenze.** Il prototipo (`scripts/permissions-v2/model.ts` + `unit/permessi-v2-equivalenza.spec.ts`) lo ha già dimostrato **in teoria** su tutte le combinazioni possibili (esattamente 4.423.680 controlli) e sulle 7 configurazioni reali; **l'equivalenza vale sul catalogo delle azioni, e il catalogo è a sua volta verificato contro la mappa delle azioni reali del §9** (una prova controlla che ogni azione del sito sia nel catalogo, così la migrazione non toglie nulla, e che ogni voce del catalogo serva a qualcosa). M3 lo ripete **sul database reale** dopo M2.
 
 **M4 — Ombra (`shadow`):** il sito decide ancora col sistema attuale; il nuovo viene calcolato in parallelo e **ogni differenza è registrata** (solo funzione e azione, nessun dato personale). Almeno **una settimana di uso reale**. **Attenzione:** durante l'ombra i permessi si **modificano ancora con la vecchia matrice del Centro di controllo**; per non generare differenze finte si **congela** la vecchia matrice per tutta l'ombra (accordo) oppure si fa scrivere alle vecchie azioni anche le nuove righe (richiede di toccare `updateStaffPermissionsAction`: **da approvare a parte**).
 
@@ -198,7 +198,7 @@ Il passaggio di fase richiede la **tua conferma esplicita**.
 | `test-fisici` | savePhysicalTest, saveTestBatch | Test fisici · create |
 | | updateTestSession | Test fisici · update |
 | | deletePhysicalTest, deleteSquatJumpSession | Test fisici · delete |
-| `certificati` | saveStaffCertificate, removePhoto | Certificati · create/update |
+| `certificati` | saveStaffCertificate, removePhoto | Certificati · update (la scheda esiste già: si aggiorna) |
 | | clearStaffCertificate | Certificati · delete |
 | `trasferte` | vehicles, seats, moveAthlete, tripNotes | Trasferte · create/update; removeVehicle → delete |
 | `trasferte/rubrica` | saveContacts | Rubrica · create/update |
@@ -206,7 +206,7 @@ Il passaggio di fase richiede la **tua conferma esplicita**.
 | `assenze` | setStaffAbsence, updateMatchReporting, saveReportingRules | Assenze · update |
 | `assenze/link` | createFamilyLink, createMissing, rotate | Link famiglia · create/update |
 | `scout/pulsantiera`, `scout/diretta` | cue, suoni, silenzio, diretta | Scout · update |
-| API Scout/Live | lettura, scrittura, PDF, manuale | Scout/Live score · view/update/export |
+| API Scout/Live | lettura, scrittura, PDF, manuale | Scout · view/update/export; Live score · view/update |
 | `staff`, `centro-controllo`, `test-mode` | account, permessi, fonti, modalità prova | **solo Developer** (non cambia) |
 
 
@@ -243,7 +243,7 @@ Il passaggio di fase richiede la **tua conferma esplicita**.
 | 12 | **Persone senza permessi o con il solo «vedere Guida»** | possibile per errore | avviso nella scheda e nell'elenco |
 | 13 | **Rientro dopo l'attivazione** | modifiche successive non rispecchiate nei vecchi campi | esportazione delle istantanee prima di commutare; piano di rientro (§8) |
 | 14 | **Due pagine di gestione in transizione** | Staff + matrice attuale e Gestione accessi | la vecchia resta finché la nuova non è attiva; poi l'elenco account si assorbe qui |
-| 15 | **Prova combinatoria** | non si può provare ogni caso a mano | prove automatiche su tutte le combinazioni (già 4,4 milioni nel prototipo) + prove sul sito per pagine, API e azioni |
+| 15 | **Prova combinatoria** | non si può provare ogni caso a mano | prove automatiche su tutte le combinazioni (già 4.423.680 nel prototipo) + prove sul sito per pagine, API e azioni |
 | 16 | **Ripristino precedente** | richiede di salvare **tutto** a ogni modifica | la cronologia contiene l'istantanea intera, non solo la differenza |
 | 17 | **Navigazione** | le voci «frequenti» non dipendono più dalla qualifica | ordine **fisso e globale** filtrato su ciò che la persona può usare (vedi `NAVIGAZIONE-E-DASHBOARD.md` §2.2); un ordine **personale** deciso dal Developer sarebbe una funzione nuova, da proporre a parte |
 
