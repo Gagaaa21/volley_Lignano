@@ -207,7 +207,8 @@
   right: 16px;
   bottom: calc(22px + env(safe-area-inset-bottom, 0px));
   z-index: 50;
-  max-width: 30rem;
+  /* più larga con più voci, stretta con poche: la barra segue quello che c'è (--n = voci) */
+  max-width: min(30rem, calc(var(--n, 5) * 4.75rem + 1rem));
   margin-inline: auto;
   padding: 8px 4px;
   border-radius: 28px;
@@ -474,4 +475,41 @@
 .vl2-admin [data-dashboard-quick] button {
   border-radius: 999px;
   min-height: 44px;
+}
+
+/* ——— Navigazione più fluida ——— */
+/* la voce toccata si «accende» a metà finché la pagina nuova arriva */
+.vl2-dock-item {
+  position: relative;
+}
+.vl2-pend {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  pointer-events: none;
+}
+.vl2-pend[data-pending="true"] {
+  background: rgb(255 255 255 / 0.14);
+  animation: vl2-pulse 0.9s ease-in-out infinite;
+}
+@keyframes vl2-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+/* il contenuto della pagina entra con una dissolvenza breve invece di comparire di colpo */
+@keyframes vl2-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.vl2-admin main > * {
+  animation: vl2-enter 0.22s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vl2-admin main > *,
+  .vl2-pend[data-pending="true"] {
+    animation: none;
+  }
 }

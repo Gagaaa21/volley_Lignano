@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import {
   Activity,
   Binoculars,
@@ -163,10 +163,94 @@ function groupedItems(items: NavItem[]) {
   })).filter((group) => group.items.length > 0);
 }
 
+/** Quante volte, su questo dispositivo, si è toccata ogni sezione: serve solo a mettere in cima al menu «Altro» quelle che si usano di più. */
+const USAGE_KEY = "vl-uso-sezioni";
+
+function readUsageRaw(): string {
+  try {
+    return window.localStorage.getItem(USAGE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function parseUsage(raw: string): Record<string, number> {
+  try {
+    const parsed = raw ? (JSON.parse(raw) as unknown) : null;
+    return parsed && typeof parsed === "object" ? (parsed as Record<string, number>) : {};
+  } catch {
+    return {};
+  }
+}
+
+const noSubscribe = () => () => {};
+
+function useUsage() {
+  // sul server (e al primo disegno) non c'è memoria locale: niente differenze tra server e browser
+  const raw = useSyncExternalStore(noSubscribe, readUsageRaw, () => "");
+  const usage = useMemo(() => parseUsage(raw), [raw]);
+  const bump = (href: string) => {
+    try {
+      const next = parseUsage(readUsageRaw());
+      next[href] = (next[href] ?? 0) + 1;
+      window.localStorage.setItem(USAGE_KEY, JSON.stringify(next));
+    } catch {
+      /* senza memoria locale il menu resta nell'ordine di sempre */
+    }
+  };
+  return { usage, bump };
+}
+
+/** Le sezioni più usate (almeno 3 tocchi), escluse la Dashboard e quelle già in barra: al massimo 3. */
+function topUsed(items: NavItem[], usage: Record<string, number>, skip: Set<string>) {
+  return items
+    .filter((item) => item.href !== "/admin" && !skip.has(item.href) && (usage[item.href] ?? 0) >= 3)
+    .sort((a, b) => (usage[b.href] ?? 0) - (usage[a.href] ?? 0))
+    .slice(0, 3);
+}
+
+/** Dentro un Link: mentre la pagina di destinazione si carica la voce si «accende» a metà, così il tocco ha subito una risposta. */
+function LinkPending() {
+  const { pending } = useLinkStatus();
+  return <i className="vl2-pend" data-pending={pending ? "true" : undefined} aria-hidden />;
+}
+
 /** Le voci del pannello «Tutte le sezioni», raggruppate: le stesse nel pannello dell'intestazione e in quello della barra in basso. */
-function SectionGroups({ items, pathname }: { items: NavItem[]; pathname: string }) {
+function SectionGroups({
+  items,
+  pathname,
+  favourites = [],
+  onPick,
+}: {
+  items: NavItem[];
+  pathname: string;
+  favourites?: NavItem[];
+  onPick?: (href: string) => void;
+}) {
   return (
     <>
+      {favourites.length > 0 && (
+        <div data-sections-favourites>
+          <p className="mb-1.5 px-1 text-[11px] font-bold uppercase tracking-[0.09em] text-muted-foreground">Le tue più usate</p>
+          <div className="grid grid-cols-2 gap-1.5">
+            {favourites.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  prefetch={false}
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => onPick?.(item.href)}
+                  className="press flex items-center gap-2.5 rounded-xl bg-primary-soft px-3 py-2.5 text-sm font-semibold text-primary transition-colors"
+                >
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden />
+                  {item.label}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
       {groupedItems(items).map((group) => (
         <div key={group.title}>
           <p className="mb-1.5 px-1 text-[11px] font-bold uppercase tracking-[0.09em] text-muted-foreground">{group.title}</p>
@@ -181,6 +265,7 @@ function SectionGroups({ items, pathname }: { items: NavItem[]; pathname: string
                   href={item.href}
                   data-tour={item.tourId}
                   aria-current={active ? "page" : undefined}
+                  onClick={() => onPick?.(item.href)}
                   className={cn(
                     "press flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors",
                     active ? "bg-primary-soft text-primary" : "text-foreground hover:bg-muted",
@@ -392,6 +477,7 @@ function AdminDock({ items, pathname }: { items: NavItem[]; pathname: string }) 
   const ref = useRef<HTMLDivElement>(null);
   const close = () => setOpenAt(null);
   useDismiss(kind !== null, ref, close);
+  const { usage, bump } = useUsage();
 
   const find = (...hrefs: string[]) => hrefs.map((href) => items.find((item) => item.href === href)).find(Boolean);
   const home = items.find((item) => item.href === "/admin");
@@ -399,17 +485,28 @@ function AdminDock({ items, pathname }: { items: NavItem[]; pathname: string }) 
   const fourth = find("/admin/atlete", "/admin/presenze");
   const slots = [home, second].filter((item): item is NavItem => Boolean(item));
   const slotsAfter = [fourth].filter((item): item is NavItem => Boolean(item));
-  const create = CREATE_ACTIONS.filter((action) => items.some((item) => item.href === action.needs));
-  const count = slots.length + slotsAfter.length + (create.length ? 1 : 0) + 1;
+  // Il «＋» offre per prime le azioni che questa persona usa di più su questo dispositivo (a parità, l'ordine di sempre).
+  const create = CREATE_ACTIONS.filter((action) => items.some((item) => item.href === action.needs))
+    .map((action, index) => ({ action, index }))
+    .sort((a, b) => (usage[b.action.href] ?? 0) - (usage[a.action.href] ?? 0) || a.index - b.index)
+    .map(({ action }) => action);
+  // «Altro» serve solo se nell'elenco c'è qualcosa che nella barra non è già: chi ha poche funzioni non vede né «Altro» né «＋» vuoti.
+  const shown = new Set([...slots, ...slotsAfter].map((item) => item.href));
+  const hasMore = items.some((item) => !shown.has(item.href));
+  const favourites = topUsed(items, usage, shown);
+  const count = slots.length + slotsAfter.length + (create.length ? 1 : 0) + (hasMore ? 1 : 0);
+  // Una sola voce (la sola Dashboard) e niente da creare: la barra non servirebbe a nulla.
+  if (count <= 1 && !create.length && !hasMore) return null;
 
   const tab = (item: NavItem) => {
     const Icon = item.href === "/admin" ? House : item.icon;
     const active = isActive(pathname, item.href, item.exact);
     return (
       <li key={item.href}>
-        <Link prefetch={false} href={item.href} data-tour={item.tourId} aria-current={active ? "page" : undefined} className="vl2-dock-item" onClick={close}>
+        <Link href={item.href} data-tour={item.tourId} aria-current={active ? "page" : undefined} className="vl2-dock-item" onClick={() => { bump(item.href); close(); }}>
           <Icon aria-hidden strokeWidth={active ? 2.4 : 1.9} />
           <span>{item.href === "/admin" ? "Oggi" : item.label}</span>
+          <LinkPending />
         </Link>
       </li>
     );
@@ -423,7 +520,7 @@ function AdminDock({ items, pathname }: { items: NavItem[]; pathname: string }) 
           <span className="vl2-grab" aria-hidden />
           <h2 className="vl2-sheet-title">Tutte le sezioni</h2>
           <div className="space-y-3">
-            <SectionGroups items={items} pathname={pathname} />
+            <SectionGroups items={items} pathname={pathname} favourites={favourites} onPick={bump} />
           </div>
         </div>
       )}
@@ -435,7 +532,7 @@ function AdminDock({ items, pathname }: { items: NavItem[]; pathname: string }) 
             {create.map((action) => {
               const Icon = action.icon;
               return (
-                <Link prefetch={false} key={action.href} href={action.href} className="vl2-create" onClick={close}>
+                <Link prefetch={false} key={action.href} href={action.href} className="vl2-create" onClick={() => { bump(action.href); close(); }}>
                   <span className="vl2-create-ico">
                     <Icon aria-hidden />
                   </span>
@@ -449,7 +546,7 @@ function AdminDock({ items, pathname }: { items: NavItem[]; pathname: string }) 
           </div>
         </div>
       )}
-      <nav aria-label="Sezioni principali" className="vl2-dock">
+      <nav aria-label="Sezioni principali" className="vl2-dock" style={{ "--n": count } as CSSProperties}>
         <ul>
           {slots.map(tab)}
           {create.length > 0 && (
@@ -467,6 +564,7 @@ function AdminDock({ items, pathname }: { items: NavItem[]; pathname: string }) 
             </li>
           )}
           {slotsAfter.map(tab)}
+          {hasMore && (
           <li>
             <button
               type="button"
@@ -482,6 +580,7 @@ function AdminDock({ items, pathname }: { items: NavItem[]; pathname: string }) 
               <span>Altro</span>
             </button>
           </li>
+          )}
         </ul>
       </nav>
     </div>
