@@ -24,7 +24,7 @@ import {
   Volleyball,
 } from "lucide-react";
 import { getActiveRepo } from "@/lib/db";
-import { requireStaff, resolveActiveTeam, getOwnStaff } from "@/lib/auth/guard";
+import { requireStaff, resolveActiveTeam, getVisiblePages } from "@/lib/auth/guard";
 import { isAvailabilityTableMissing } from "@/lib/availability/missing";
 import { absentLabel } from "@/lib/availability/rules";
 import { eventHasPassed, expandTrainings, matchHasPassed, matchTitle, matchesToEvents, sortEvents } from "@/lib/calendar";
@@ -35,7 +35,7 @@ import { Countdown } from "@/components/dashboard/Countdown";
 import { StatTile } from "@/components/ui/StatTile";
 import { SectionHeading } from "@/components/ui/PageHeader";
 import { LinkButton } from "@/components/ui/LinkButton";
-import { ADMIN_PAGES, isPageAvailableForTeam, type AdminPage, type CalendarEvent } from "@/lib/types";
+import { isPageAvailableForTeam, type AdminPage, type CalendarEvent } from "@/lib/types";
 import { isMinivolleyDateRelevant } from "@/lib/minivolleyAttendance";
 import { scheduleFederationRefresh } from "@/lib/federation/auto";
 import { loadOfficialResults, officialTodoCount, officialTodoParts } from "@/lib/federation/load";
@@ -84,11 +84,7 @@ export default async function AdminDashboardPage({
   const showMatches = isPageAvailableForTeam("partite", team);
   const showPresenze = isPageAvailableForTeam("presenze", team);
 
-  let allowedPages: readonly AdminPage[] = ADMIN_PAGES;
-  if (session.role !== "dev") {
-    const staff = await getOwnStaff(session.sub);
-    allowedPages = staff?.allowedPages ?? [];
-  }
+  const allowedPages: readonly AdminPage[] = await getVisiblePages(session);
   const quickActions = QUICK_ACTIONS.filter(
     (action) => isPageAvailableForTeam(action.page, team) && allowedPages.includes(action.page),
   );

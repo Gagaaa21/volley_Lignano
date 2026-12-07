@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AlertTriangle, Clock } from "lucide-react";
 import { getActiveRepo } from "@/lib/db";
-import { getOwnStaff, requireStaffPage } from "@/lib/auth/guard";
+import { canSeeFunction, requireStaffPage } from "@/lib/auth/guard";
 import { matchTitle } from "@/lib/calendar";
 import { MATCH_NO_CATEGORY_LABEL } from "@/lib/category";
 import { formatDateLong } from "@/lib/format";
@@ -82,7 +82,7 @@ export default async function TripPage({
   const usedOwners = trips.flatMap((other) => other.vehicles.flatMap((vehicle) => (vehicle.ownerName ? [vehicle.ownerName] : [])));
   const ownerNames = [...new Set(["Società", ...driverNames, ...usedOwners])].sort((a, b) => a.localeCompare(b, "it"));
 
-  const canOpenMatch = session.role === "dev" || ((await getOwnStaff(session.sub))?.allowedPages.includes("partite") ?? false);
+  const canOpenMatch = await canSeeFunction(session, "partite");
   const meeting = [match.meetingTime ? `ore ${match.meetingTime}` : null, match.meetingLocation].filter(Boolean).join(" · ");
 
   return (

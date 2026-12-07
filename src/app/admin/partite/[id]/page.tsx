@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Binoculars, CalendarX2, Car } from "lucide-react";
 import { getActiveRepo } from "@/lib/db";
-import { getOwnStaff, requireStaff } from "@/lib/auth/guard";
+import { canSeeFunction, requireStaff } from "@/lib/auth/guard";
 import { isScoutable } from "@/lib/scout/match";
 import { isAvailabilityTableMissing } from "@/lib/availability/missing";
 import { describeAbsence, isAbsence } from "@/lib/availability/rules";
@@ -36,12 +36,12 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
   // Collegamento allo scout della partita, solo a chi ha il permesso (e per le partite che ne hanno uno).
   const canScout =
     isScoutable(match) &&
-    (session.role === "dev" || ((await getOwnStaff(session.sub))?.allowedPages.includes("scout") ?? false));
+    (await canSeeFunction(session, "scout"));
   // Idem per la trasferta (sezione riservata): il collegamento c'è solo per le partite fuori casa e solo a chi ha il permesso.
   const canTrip =
     match.team === "u14u15" &&
     !match.isHome &&
-    (session.role === "dev" || ((await getOwnStaff(session.sub))?.allowedPages.includes("trasferte") ?? false));
+    (await canSeeFunction(session, "trasferte"));
   // Le assenze di questa partita (solo U14/U15) stanno nella sezione Assenze: il collegamento evita di cercarla fra le altre.
   const canAbsences = match.team === "u14u15";
   // Solo atlete della stessa squadra della partita.

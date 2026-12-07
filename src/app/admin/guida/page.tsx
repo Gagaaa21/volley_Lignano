@@ -23,7 +23,7 @@ import {
   Video,
   Volleyball,
 } from "lucide-react";
-import { requireStaff, resolveActiveTeam, getOwnStaff } from "@/lib/auth/guard";
+import { requireStaff, resolveActiveTeam, getVisiblePages } from "@/lib/auth/guard";
 import { isPageAvailableForTeam, type AdminPage } from "@/lib/types";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -308,8 +308,7 @@ export default async function GuidaPage() {
     (section) => !section.page || isPageAvailableForTeam(section.page, team),
   );
   if (session.role !== "dev") {
-    const staff = await getOwnStaff(session.sub);
-    const allowedPages = staff?.allowedPages ?? [];
+    const allowedPages = await getVisiblePages(session);
     visibleSections = visibleSections.filter((section) => !section.page || allowedPages.includes(section.page));
   }
 

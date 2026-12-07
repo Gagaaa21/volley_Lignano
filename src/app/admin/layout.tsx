@@ -1,22 +1,21 @@
 import type { ReactNode } from "react";
 import { FlaskConical, LogOut } from "lucide-react";
-import { requireStaff, activeTeam, getOwnStaff } from "@/lib/auth/guard";
+import { requireStaff, activeTeam, getOwnStaff, getVisiblePages } from "@/lib/auth/guard";
 import { AdminHeader } from "@/components/layout/AdminHeader";
 import { AdminMain } from "@/components/layout/AdminMain";
 import { Tour } from "@/components/tour/Tour";
 import { isDemoMode } from "@/lib/db";
 import { exitTestModeAction } from "@/app/admin/test-mode/actions";
-import { ADMIN_PAGES, TEAMS } from "@/lib/types";
+import { TEAMS } from "@/lib/types";
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const session = await requireStaff();
   const demo = isDemoMode();
 
-  let allowedPages = ADMIN_PAGES;
+  const allowedPages = await getVisiblePages(session);
   let allowedTeams = TEAMS;
   if (session.role !== "dev") {
     const staff = await getOwnStaff(session.sub);
-    allowedPages = staff?.allowedPages ?? [];
     allowedTeams = staff?.allowedTeams ?? TEAMS;
   }
 

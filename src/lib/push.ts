@@ -1,6 +1,7 @@
 import "server-only";
 import webpush from "web-push";
 import { getRepo } from "@/lib/db";
+import { staffMemberSeesPage } from "@/lib/auth/guard";
 import { getSession } from "@/lib/auth/session";
 import { isAllowedPushEndpoint } from "@/lib/pushEndpoint";
 import type { AdminPage, PushSubscriptionRecord, TrainingTeam } from "@/lib/types";
@@ -146,12 +147,14 @@ export async function notifyStaffChange(
     const repo = await getRepo();
     const [subscriptions, staff] = await Promise.all([repo.listPushSubscriptions(), repo.listStaff()]);
     const staffById = new Map(staff.map((s) => [s.id, s] as const));
-    const targeted = subscriptions.filter((sub) => {
-      if (sub.staffId === null || sub.team !== team) return false;
+    const targeted: typeof subscriptions = [];
+    for (const sub of subscriptions) {
+      if (sub.staffId === null || sub.team !== team) continue;
       const member = staffById.get(sub.staffId);
-      if (!member) return false;
-      return member.role === "dev" || member.allowedPages.includes(page);
-    });
+      if (!member) continue;
+      // Chi può vedere la pagina: i permessi individuali se accesi per lui, altrimenti allowed_pages come prima.
+      if (await staffMemberSeesPage(member, page)) targeted.push(sub);
+    }
     if (targeted.length === 0) return NOTHING_SENT;
 
     const icon = payload.icon ?? (team === "minivolley" ? "/icons-s3/icon-192.png" : undefined);

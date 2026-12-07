@@ -15,6 +15,7 @@ import {
   type Resource,
 } from "@/lib/auth/permissions";
 import {
+  ADMIN_PAGES,
   TEAMS,
   isPageAvailableForTeam,
   type AdminPage,
@@ -240,6 +241,37 @@ export async function requirePermission(resource: Resource, action: Action, reco
   const session = await requireStaff();
   if (!(await canDo(session, resource, action, record))) redirect("/admin");
   return session;
+}
+
+/**
+ * Le pagine dell'area riservata che questa persona vede (voci di menu, scorciatoie della dashboard, guida, giro guidato): il Developer tutte;
+ * un Admin, con i permessi individuali accesi per lui, le pagine di cui ha «vedere» sulla funzione principale in una squadra dell'account;
+ * altrimenti `allowed_pages` come oggi. Con la modalità «off» è ESATTAMENTE la lettura di allowed_pages di prima.
+ */
+export async function getVisiblePages(session: SessionPayload): Promise<AdminPage[]> {
+  if (session.role === "dev") return [...ADMIN_PAGES];
+  const staff = await getOwnStaff(session.sub);
+  if (!staff) return [];
+  const mode = await getPermissionMode();
+  if (!(await v2DecidesFor(session, mode))) return [...staff.allowedPages];
+  const grants = await getOwnGrants(session.sub);
+  return ADMIN_PAGES.filter((page) => staff.allowedTeams.some((team) => canWithGrantsAnyScope(grants, PRIMARY_RESOURCE[page], "view", team)));
+}
+
+/** Questa persona può usare la funzione `resource` per `action` in qualche squadra? (collegamenti e scorciatoie; la verifica vera resta nella pagina). */
+export async function canSeeFunction(session: SessionPayload, resource: Resource, action: Action = "view"): Promise<boolean> {
+  return canDoFunction(session, resource, action);
+}
+
+/** Un altro account (non chi sta facendo la richiesta) vede questa pagina? Serve ai destinatari degli avvisi allo staff. */
+export async function staffMemberSeesPage(member: StaffMember, page: AdminPage): Promise<boolean> {
+  if (member.role === "dev") return true;
+  const mode = await getPermissionMode();
+  const decides = mode === "on" || (mode === "canary" && (await getCanaryStaff()).has(member.id));
+  if (!decides) return member.allowedPages.includes(page);
+  const repo = await getActiveRepo();
+  const grants = new Set(await repo.getStaffGrants(member.id));
+  return member.allowedTeams.some((team) => canWithGrantsAnyScope(grants, PRIMARY_RESOURCE[page], "view", team));
 }
 
 /** Squadra attiva nella sessione (switcher nell'header): default "u14u15"

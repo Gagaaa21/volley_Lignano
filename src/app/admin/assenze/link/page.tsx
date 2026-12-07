@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { FlaskConical, Info, Link2, MessageCircle, RefreshCw } from "lucide-react";
 import { getActiveRepo } from "@/lib/db";
-import { getOwnStaff, requireStaffPage } from "@/lib/auth/guard";
+import { canSeeFunction, requireStaffPage } from "@/lib/auth/guard";
 import { categoryDotClass, categoryLabel } from "@/lib/category";
 import { cn } from "@/lib/cn";
 import { missingAvailabilityTables } from "@/lib/availability/health";
@@ -130,7 +130,7 @@ export default async function FamilyLinksPage() {
   // Nella sezione Assenze, con il permesso «Partite» (che per il Minivolley non c'è: lì niente partite né link).
   const session = await requireStaffPage("partite");
   const repo = await getActiveRepo();
-  const canSeeNumbers = session.role === "dev" || ((await getOwnStaff(session.sub))?.allowedPages.includes("trasferte") ?? false);
+  const canSeeNumbers = await canSeeFunction(session, "rubrica");
 
   let athletes: Athlete[];
   let links: AthleteFamilyLink[];

@@ -10,6 +10,8 @@ export type ManifestKind = "page" | "api" | "action";
 export interface ManifestEntry { id: string; kind: ManifestKind; legacy: string; rule: string }
 export const MANIFEST: ManifestEntry[] = [
   { id: "/admin", kind: "page", legacy: "account", rule: "personal" },
+  { id: "/admin/accessi", kind: "page", legacy: "developer", rule: "developer" },
+  { id: "/admin/accessi/[id]", kind: "page", legacy: "developer", rule: "developer" },
   { id: "/admin/allenamenti", kind: "page", legacy: "allenamenti", rule: "allenamenti:view" },
   { id: "/admin/allenamenti/[id]", kind: "page", legacy: "allenamenti", rule: "allenamenti:view" },
   { id: "/admin/allenamenti/elenco", kind: "page", legacy: "allenamenti", rule: "allenamenti:view" },
@@ -88,6 +90,7 @@ export const MANIFEST: ManifestEntry[] = [
   { id: "/api/test-fisici/riepilogo/pdf", kind: "api", legacy: "testfisici", rule: "test_fisici:export" },
   { id: "/api/trasferte/[matchId]/pdf", kind: "api", legacy: "trasferte", rule: "trasferte:export" },
   { id: "admin/actions.ts#setActiveTeamAction", kind: "action", legacy: "account", rule: "personal" },
+  { id: "admin/accessi/actions.ts#saveAccessAction", kind: "action", legacy: "developer", rule: "developer" },
   { id: "admin/allenamenti/actions.ts#deleteTrainingAction", kind: "action", legacy: "allenamenti", rule: "allenamenti:delete+allenamenti:notify" },
   { id: "admin/allenamenti/actions.ts#removeOccurrencePlanAction", kind: "action", legacy: "allenamenti", rule: "allenamenti:update" },
   { id: "admin/allenamenti/actions.ts#restoreTrainingOccurrenceAction", kind: "action", legacy: "allenamenti", rule: "allenamenti:update+allenamenti:notify" },

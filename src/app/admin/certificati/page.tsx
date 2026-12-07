@@ -14,7 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { getActiveRepo } from "@/lib/db";
-import { getOwnStaff, requireStaffPage } from "@/lib/auth/guard";
+import { canSeeFunction, requireStaffPage } from "@/lib/auth/guard";
 import { cn } from "@/lib/cn";
 import { answerWhen } from "@/lib/availability/format";
 import { missingAvailabilityTables } from "@/lib/availability/health";
@@ -149,7 +149,7 @@ export default async function CertificatiPage() {
   const repo = await getActiveRepo();
   const today = todayIso();
   // Chi ha il permesso Trasferte ha anche i numeri dei genitori: WhatsApp si apre già sulla loro chat. Gli altri scelgono la chat.
-  const canSeeNumbers = session.role === "dev" || ((await getOwnStaff(session.sub))?.allowedPages.includes("trasferte") ?? false);
+  const canSeeNumbers = await canSeeFunction(session, "rubrica");
 
   const [athletes, certificates, links, contacts, staff, missingTables] = await Promise.all([
     repo.listAthletes({ team: "u14u15" }),
