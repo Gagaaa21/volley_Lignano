@@ -8,11 +8,12 @@ import { differenceInCalendarDays } from "date-fns";
  * (finestra di 7 giorni). Si calcola nel browser e si aggiorna ogni mezzo minuto; prima del primo disegno si mostra l'anello pieno e nessuna cifra,
  * così server e browser non discordano sull'ora. `at` è «YYYY-MM-DDTHH:mm» nell'ora locale.
  */
-const WINDOW_MIN = 7 * 24 * 60;
+export const WINDOW_MIN = 7 * 24 * 60;
 const R = 41;
 const C = 2 * Math.PI * R;
 
-export function RingCountdown({ at }: { at: string }) {
+/** Le parti del conto alla rovescia (minuti, giorni di calendario, ore e minuti rimasti, «ora»): calcolate nel browser ogni mezzo minuto. */
+export function useCountdownParts(at: string) {
   const [minutes, setMinutes] = useState<number | null>(null);
   // I giorni sono quelli del calendario («Tra 2 giorni» sopra, «2 giorni» nell'anello): prima l'anello divideva i minuti per 1440
   // e nella stessa carta le due scritte potevano discordare.
@@ -35,6 +36,11 @@ export function RingCountdown({ at }: { at: string }) {
   const mins = minutes === null ? null : Math.max(0, minutes) % 60;
   // «ora» solo per le tre ore dopo l'inizio (come il conto in cima alla carta): poi l'anello si spegne invece di restare «ora» per sempre.
   const live = minutes !== null && minutes <= 0 && minutes > -180;
+  return { minutes, left, days, hours, mins, live, ready: minutes !== null };
+}
+
+export function RingCountdown({ at }: { at: string }) {
+  const { minutes, left, days, hours, mins, live } = useCountdownParts(at);
 
   return (
     <div className="lgc-ring" data-countdown>

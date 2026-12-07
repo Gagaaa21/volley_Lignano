@@ -1,0 +1,810 @@
+/*
+ * Volley Lignano 2.0 — stile «Tribuna» per il sito pubblico U14/U15 (Oggi, Calendario, Classifica, Diretta).
+ * I colori restano quelli del «Mosaico» (blu e viola, sfondo aurora); cambiano le forme e la disposizione:
+ * titoli e numeri in Saira Condensed (parente della scritta «LIGNANO» dello stemma), la prossima partita come un biglietto con le
+ * due squadre in grande, la spirale dello stemma come conto alla rovescia e il talloncino tratteggiato con giorno, ora e categoria;
+ * i risultati come sul tabellone, le squadre in riquadri pieni con la forma delle ultime partite. Riquadri con bordi ben definiti.
+ * Si attiva solo dove c'è il marcatore .lgc--tribuna (messo da PublicChrome fuori dal Minivolley): Minivolley e area tecnici non cambiano.
+ */
+
+.lg:has(.lgc--tribuna) {
+  --lg-head: var(--font-saira), var(--lg-font);
+  --t-line: rgb(15 23 42 / 0.1);
+  --t-line-strong: rgb(15 23 42 / 0.2);
+  --lg-card-shadow: 0 0 0 1px var(--t-line), 0 10px 24px -18px rgb(31 55 140 / 0.45);
+  --t-u14: linear-gradient(135deg, #0a5f58, #0d8f84);
+  --t-u15: linear-gradient(135deg, #4c1d95, #7c3aed);
+  --t-board: #0b1730;
+}
+:root[data-color-scheme="dark"] .lg:has(.lgc--tribuna) {
+  --t-line: rgb(255 255 255 / 0.1);
+  --t-line-strong: rgb(255 255 255 / 0.2);
+  --lg-card-shadow: 0 0 0 1px var(--t-line), 0 14px 30px -18px rgb(0 0 0 / 0.8);
+  --t-board: #020814;
+}
+
+/* ---------- Titoli ---------- */
+.lg:has(.lgc--tribuna) .lg-title h1 {
+  font-family: var(--lg-head);
+  font-size: 2.75rem;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+}
+.lg:has(.lgc--tribuna) .lg-title small {
+  margin-bottom: 4px;
+  color: var(--lg-tint);
+  font-weight: 700;
+}
+.lg:has(.lgc--tribuna) .lg-sec-head h2,
+.lg:has(.lgc--tribuna) .lgc-card > h2,
+.lg:has(.lgc--tribuna) .lgc-head h2 {
+  font-family: var(--lg-head);
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--lg-ink);
+}
+.lg:has(.lgc--tribuna) .lg-brand-name,
+.lg:has(.lgc--tribuna) .lg-bar-title {
+  font-family: var(--lg-head);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+@media (min-width: 900px) {
+  .lg:has(.lgc--tribuna) .lg-title h1 {
+    font-size: 3.6rem;
+  }
+}
+
+/* ---------- Barra in alto: compare una linea solo quando si scorre ---------- */
+.lg:has(.lgc--tribuna) .lg-bar {
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+html[data-lg-compact] .lg:has(.lgc--tribuna) .lg-bar {
+  border-bottom-color: var(--t-line);
+}
+.lg:has(.lgc--tribuna) .lg-iconbtn,
+.lg:has(.lgc--tribuna) .lg-theme [data-theme-popover] {
+  background: var(--lg-card);
+  box-shadow: 0 0 0 1px var(--t-line);
+}
+/* Le voci sul computer: 44 px di altezza come ogni altro tocco */
+.lg:has(.lgc--tribuna) .lg-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+}
+
+/* ---------- Il biglietto della prossima partita ---------- */
+.lg:has(.lgc--tribuna) .lgs-ticket {
+  --k-ink: #fff;
+  --k-ink-2: rgb(255 255 255 / 0.8);
+  --k-line: rgb(255 255 255 / 0.4);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 12px;
+  padding: 20px 20px 22px;
+  border-radius: 28px;
+  color: var(--k-ink);
+  box-shadow: 0 20px 40px -24px rgb(76 29 149 / 0.8);
+}
+.lg:has(.lgc--tribuna) .lgs-ticket[data-kind="training"] {
+  background:
+    radial-gradient(320px 200px at 100% 110%, rgb(255 255 255 / 0.14), transparent 70%),
+    linear-gradient(155deg, #0a1f44, #14377a);
+}
+.lgs-ticket .lg-widget-top {
+  grid-column: 1 / -1;
+}
+.lgs-ticket .lg-cap--glass {
+  font-size: 0.8rem;
+}
+.lgs-ticket .lg-widget-count {
+  color: var(--k-ink-2);
+  font-size: 0.85rem;
+}
+
+/* Le due squadre in grande, una sopra l'altra, con i loghi */
+.lg:has(.lgc--tribuna) .lgs-ticket h2.lgs-teams {
+  margin: 16px 0 0;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font-family: var(--lg-head);
+  font-size: 2.15rem;
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+.lgs-team {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.lgs-team > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lgs-teams small {
+  display: block;
+  margin: 2px 0 2px 46px;
+  font-family: var(--lg-font);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--k-ink-2);
+}
+.lgs-ticket .lgt {
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.9);
+}
+.lgs-ticket .lgt--init,
+:root[data-color-scheme="dark"] .lgs-ticket .lgt--init {
+  background: #fff;
+  color: #1c2a4a;
+}
+
+/* Spirale dello stemma: conto alla rovescia */
+.lgs-sun {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  margin-top: 14px;
+  align-self: start;
+}
+.lgs-sun svg {
+  width: 100%;
+  height: 100%;
+}
+.lgs-sun path {
+  fill: none;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.lgs-sun-track {
+  stroke: #fff;
+  opacity: 0.22;
+}
+.lgs-sun-fill {
+  stroke: #ffe9a8;
+  animation: lgs-wind 1.4s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+@keyframes lgs-wind {
+  from {
+    stroke-dashoffset: var(--w, 1);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.lgs-sun-in {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.lgs-sun-in b {
+  font-family: var(--lg-head);
+  font-size: 1.7rem;
+  font-weight: 800;
+}
+.lgs-sun-in small {
+  margin-top: 1px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--k-ink-2);
+}
+.lgs-sun[data-live] svg {
+  animation: lgs-spin 6s linear infinite;
+}
+@keyframes lgs-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Il talloncino: linea tratteggiata, poi giorno, ora e categoria */
+.lgs-stub {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+  margin: 18px 0 0;
+  padding-top: 16px;
+  border-top: 2px dashed var(--k-line);
+}
+.lgs-stub div {
+  display: grid;
+  gap: 2px;
+}
+.lgs-stub dt {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--k-ink-2);
+}
+.lgs-stub dd {
+  margin: 0;
+  font-family: var(--lg-head);
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.lg:has(.lgc--tribuna) .lgs-ticket .lgs-where {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-weight: 600;
+  color: var(--k-ink);
+}
+.lgs-ticket .lg-widget-actions {
+  grid-column: 1 / -1;
+  margin-top: 18px;
+}
+.lgs-ticket .lg-btn--glass {
+  background: rgb(255 255 255 / 0.14);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45);
+}
+/* Tondi solo icona (Indicazioni, Condividi): 48 px come gli altri pulsanti */
+.lg-btn--icon {
+  width: 48px;
+  padding: 0;
+}
+
+/* ---------- Riquadri della pagina «Oggi» ---------- */
+.lg:has(.lgc--tribuna) .lgc-card,
+.lg:has(.lgc--tribuna) .lg-list,
+.lg:has(.lgc--tribuna) .lg-month {
+  border-radius: 22px;
+  box-shadow: var(--lg-card-shadow);
+}
+.lg:has(.lgc--tribuna) .lgc-tl time {
+  font-family: var(--lg-head);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+/* Le squadre: riquadro pieno del colore della categoria, piazzamento in grande, forma delle ultime partite */
+.lg:has(.lgc--tribuna) .lgc-tile {
+  align-content: space-between;
+  min-height: 168px;
+  border-radius: 22px;
+  color: #fff;
+  box-shadow: 0 16px 30px -20px rgb(31 55 140 / 0.7);
+}
+.lg:has(.lgc--tribuna) .lgc-tile[data-cat="U14"] {
+  background: var(--t-u14);
+}
+.lg:has(.lgc--tribuna) .lgc-tile[data-cat="U15"] {
+  background: var(--t-u15);
+}
+.lg:has(.lgc--tribuna) .lgc-tile-cat {
+  color: #fff;
+  font-size: 0.85rem;
+}
+.lg:has(.lgc--tribuna) .lgc-tile .lg-cat {
+  background: rgb(255 255 255 / 0.18);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.55);
+}
+.lg:has(.lgc--tribuna) .lgc-rank b {
+  font-size: 4rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 0.85;
+}
+/* Il segno «°» del carattere sta già in alto: niente rialzo, solo più piccolo. */
+.lg:has(.lgc--tribuna) .lgc-rank sup {
+  margin: 0 0 0 1px;
+  font-size: 0.6em;
+  vertical-align: baseline;
+  line-height: 0;
+}
+.lg:has(.lgc--tribuna) .lgc-rank > span,
+.lg:has(.lgc--tribuna) .lgc-tile-rec {
+  color: rgb(255 255 255 / 0.9);
+  font-size: 0.85rem;
+}
+.lg:has(.lgc--tribuna) .lgc-tile:focus-visible {
+  outline-color: var(--lg-ink);
+}
+.lgt-form {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 10px 0 6px;
+}
+.lgt-form i {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  font-family: var(--lg-head);
+  font-style: normal;
+  font-size: 0.85rem;
+  font-weight: 800;
+  background: rgb(255 255 255 / 0.95);
+  color: #15803d;
+}
+.lgt-form i[data-won="false"] {
+  background: transparent;
+  color: #fff;
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.7);
+}
+.lgt-form i[data-empty] {
+  background: rgb(255 255 255 / 0.18);
+  box-shadow: none;
+}
+
+/* Ultimi risultati: il punteggio come sul tabellone (vinte col colore del sito) */
+.lg:has(.lgc--tribuna) .lgc-score {
+  min-width: 58px;
+  padding: 6px 10px 5px;
+  border-radius: 10px;
+  background: var(--t-board);
+  color: rgb(255 255 255 / 0.66);
+  font-family: var(--lg-head);
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-align: center;
+}
+.lg:has(.lgc--tribuna) .lgc-res:has(.lgc-vp[data-won="true"]) .lgc-score {
+  background: var(--lg-grad);
+  color: #fff;
+}
+.lg:has(.lgc--tribuna) .lgc-vp {
+  font-family: var(--lg-head);
+  font-size: 1.05rem;
+}
+
+/* Pulsante del PDF: bianco con bordo */
+.lg:has(.lgc--tribuna) .lgc-grid > .lg-btn--tinted {
+  background: var(--lg-card);
+  color: var(--lg-tint);
+  box-shadow: 0 0 0 1px var(--t-line-strong);
+}
+
+/* ---------- Selettori (categoria, classifica/bilancio): la scelta è una pillola piena ---------- */
+.lg:has(.lgc--tribuna) .lg-seg {
+  padding: 3px;
+  border-radius: 14px;
+  background: var(--lg-card);
+  box-shadow: 0 0 0 1px var(--t-line);
+}
+.lg:has(.lgc--tribuna) .lg-seg a {
+  border-radius: 11px;
+  font-weight: 700;
+  color: var(--lg-ink-2);
+}
+.lg:has(.lgc--tribuna) .lg-seg a[aria-current="true"],
+:root[data-color-scheme="dark"] .lg:has(.lgc--tribuna) .lg-seg a[aria-current="true"] {
+  background: var(--lg-grad);
+  color: #fff;
+  box-shadow: 0 8px 18px -10px rgb(91 63 224 / 0.8);
+}
+
+/* ---------- Calendario ---------- */
+.lg:has(.lgc--tribuna) .lg-monthbar h2 {
+  font-family: var(--lg-head);
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.lg:has(.lgc--tribuna) .lg-weekdays span {
+  text-transform: none;
+}
+.lg:has(.lgc--tribuna) .lg-day {
+  font-family: var(--lg-head);
+  font-size: 1.1rem;
+}
+.lg:has(.lgc--tribuna) .lg-lead,
+.lg:has(.lgc--tribuna) .lg-trail strong,
+.lg:has(.lgc--tribuna) .lgt,
+.lg:has(.lgc--tribuna) .lgt-res,
+.lg:has(.lgc--tribuna) .lgt-pts strong,
+.lg:has(.lgc--tribuna) .lgt-pos {
+  font-family: var(--lg-head);
+}
+.lg:has(.lgc--tribuna) .lg-lead b {
+  font-size: 1.5rem;
+}
+.lg:has(.lgc--tribuna) .lg-lead span {
+  letter-spacing: 0;
+  text-transform: none;
+}
+.lg:has(.lgc--tribuna) .lg-trail strong {
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.lg:has(.lgc--tribuna) .lgt-res {
+  font-size: 1rem;
+}
+.lgk-hint {
+  display: none;
+}
+@media (min-width: 900px) and (hover: hover) {
+  .lgk-hint {
+    display: block;
+    margin: -8px 4px 0;
+    font-size: 0.8125rem;
+    color: var(--lg-ink-2);
+  }
+  .lgk-hint kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 5px;
+    border-radius: 6px;
+    background: var(--lg-card);
+    box-shadow: 0 0 0 1px var(--t-line-strong), 0 1px 0 var(--t-line-strong);
+    font: 700 0.75rem var(--lg-font);
+    color: var(--lg-ink);
+  }
+}
+
+/* ---------- Classifica ---------- */
+.lg:has(.lgc--tribuna) .lgt-me {
+  border-radius: 22px;
+}
+.lg:has(.lgc--tribuna) .lgt-me b {
+  font-family: var(--lg-head);
+  font-size: 3rem;
+  letter-spacing: -0.01em;
+}
+.lg:has(.lgc--tribuna) .lgt-me-rec b {
+  font-size: 2.6rem;
+}
+.lg:has(.lgc--tribuna) .lgt-pts strong {
+  font-size: 1.3rem;
+}
+
+/* ---------- Funzioni in più: barra di caricamento, torna su, avvisi ---------- */
+/* Barra sottile in cima mentre si apre un'altra pagina */
+.lgx-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 70;
+  height: 3px;
+  width: 100%;
+  transform-origin: 0 50%;
+  background: var(--lg-grad, linear-gradient(90deg, #1f5fd9, #7c3aed));
+  box-shadow: 0 0 10px rgb(91 63 224 / 0.6);
+  pointer-events: none;
+  transform: scaleX(0);
+  opacity: 0;
+}
+.lgx-progress[data-state="loading"] {
+  opacity: 1;
+  animation: lgx-load 8s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+}
+.lgx-progress[data-state="done"] {
+  opacity: 0;
+  transform: scaleX(1);
+  transition: transform 0.2s ease-out, opacity 0.3s 0.2s;
+}
+@keyframes lgx-load {
+  from {
+    transform: scaleX(0.05);
+  }
+  to {
+    transform: scaleX(0.9);
+  }
+}
+
+/* «Torna su»: compare dopo un po' che si scorre, sopra la barra in basso */
+.lgx-top {
+  position: fixed;
+  right: 16px;
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 84px);
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--lg-glass);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  backdrop-filter: blur(20px) saturate(1.8);
+  color: var(--lg-tint);
+  box-shadow: 0 0 0 1px var(--t-line, rgb(15 23 42 / 0.1)), var(--lg-shadow);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(12px) scale(0.9);
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.lgx-top[data-show] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+@media (min-width: 900px) {
+  .lgx-top {
+    right: 28px;
+    bottom: 28px;
+  }
+}
+
+/* Avviso breve in basso («Link copiato») */
+.lgx-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 84px);
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 32px);
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: #0b1730;
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  box-shadow: 0 16px 30px -14px rgb(0 0 0 / 0.6);
+  transform: translateX(-50%);
+  animation: lgx-toast-in 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+:root[data-color-scheme="dark"] .lgx-toast {
+  background: #fff;
+  color: #0b1730;
+}
+.lgx-toast svg {
+  color: #4ade80;
+  flex: none;
+}
+:root[data-color-scheme="dark"] .lgx-toast svg {
+  color: #15803d;
+}
+@keyframes lgx-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+}
+@media (min-width: 900px) {
+  .lgx-toast {
+    bottom: 32px;
+  }
+}
+
+/* ---------- Movimento: la spirale e poco altro; niente entrate a cascata ---------- */
+.lg:has(.lgc--tribuna) .lg-rise {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lgs-sun-fill,
+  .lgs-sun[data-live] svg,
+  .lgx-progress[data-state="loading"],
+  .lgx-toast {
+    animation: none;
+  }
+  .lgx-top,
+  .lgx-progress[data-state="done"] {
+    transition: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .lg:has(.lgc--tribuna) .lgs-ticket h2.lgs-teams {
+    font-size: 1.75rem;
+  }
+  .lgs-sun {
+    width: 84px;
+    height: 84px;
+  }
+  .lgs-sun-in b {
+    font-size: 1.4rem;
+  }
+  .lgs-stub {
+    gap: 8px 18px;
+  }
+}
+
+@media print {
+  .lgx-top,
+  .lgx-toast,
+  .lgx-progress,
+  .lg-tabbar,
+  .lg-bar {
+    display: none !important;
+  }
+}
+
+/* Azioni nel foglio di un appuntamento: Indicazioni e Condividi, affiancate */
+.lgx-sheet-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* ---------- Idee prese dalle app sportive (Apple Sports, Sofascore, F1, Imoco) ---------- */
+/* Il biglietto: il colore scorre piano (un solo movimento continuo nella pagina) */
+.lg:has(.lgc--tribuna) .lgs-ticket[data-kind="match"] {
+  background:
+    radial-gradient(320px 200px at 100% 110%, rgb(255 255 255 / 0.16), transparent 70%),
+    linear-gradient(120deg, #1f5fd9, #5b3fe0 35%, #7c3aed 55%, #5b3fe0 75%, #1f5fd9);
+  background-size: 100% 100%, 300% 100%;
+  animation: lgs-flow 14s ease-in-out infinite alternate;
+}
+@keyframes lgs-flow {
+  from {
+    background-position: 0 0, 0% 0;
+  }
+  to {
+    background-position: 0 0, 100% 0;
+  }
+}
+/* Azioni del biglietto: «Aggiungi» prende lo spazio, le altre sono tondi con l'icona */
+.lgs-ticket .lg-widget-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+.lgs-ticket .lg-widget-actions > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 220px;
+}
+.lgs-ticket .lg-widget-actions > .lg-btn--icon {
+  flex: none;
+}
+
+/* Squadre: il piazzamento in grande come filigrana, e la prossima partita */
+.lg:has(.lgc--tribuna) .lgc-tile {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.lgt-ghost {
+  position: absolute;
+  right: -6px;
+  bottom: -38px;
+  z-index: -1;
+  font-family: var(--lg-head);
+  font-size: 11rem;
+  font-weight: 800;
+  line-height: 1;
+  color: rgb(255 255 255 / 0.1);
+  pointer-events: none;
+}
+.lgt-next {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid rgb(255 255 255 / 0.22);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: rgb(255 255 255 / 0.92);
+  overflow-wrap: anywhere;
+}
+
+/* Ultimi risultati: chi vince in grassetto, chi perde attenuato; i punti guadagnati; una striscia a sinistra */
+.lgc-res b [data-side="lose"] {
+  font-weight: 500;
+  color: var(--lg-ink-2);
+}
+.lgc-res small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.lgc-pts {
+  display: inline-flex;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--lg-tint-soft);
+  color: var(--lg-tint);
+}
+.lgc-pts[data-pts="0"] {
+  background: var(--lg-fill);
+  color: var(--lg-ink-2);
+}
+.lg:has(.lgc--tribuna) .lgc-res {
+  position: relative;
+}
+.lg:has(.lgc--tribuna) .lgc-res[data-won="true"]::before {
+  content: "";
+  position: absolute;
+  left: -16px;
+  top: 10px;
+  bottom: 10px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--lg-green);
+}
+
+/* Classifica: barra dei punti rispetto alla capolista */
+.lgt-bar {
+  display: block;
+  height: 4px;
+  margin-top: 6px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--lg-ink-3), var(--lg-ink-3)) 0 0 / var(--p, 0%) 100% no-repeat, var(--lg-fill);
+}
+.lg-row--us .lgt-bar {
+  background:
+    var(--lg-grad) 0 0 / var(--p, 0%) 100% no-repeat,
+    var(--lg-fill);
+}
+
+/* Calendario: il giorno resta in vista mentre si scorre la sua lista; i passati attenuati */
+.lg:has(.lgc--tribuna) [aria-label="Agenda"] .lg-sec > .lg-sec-head {
+  position: sticky;
+  top: calc(52px + env(safe-area-inset-top, 0px));
+  z-index: 5;
+  margin-inline: -4px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--lg-bg) 70%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.lg-row[data-past] {
+  opacity: 0.55;
+}
+
+/* Tocco: i riquadri si abbassano appena, come un pulsante fisico */
+.lg:has(.lgc--tribuna) .lgc-card,
+.lg:has(.lgc--tribuna) .lgs-ticket {
+  transition: transform 0.15s;
+}
+.lg:has(.lgc--tribuna) a.lg-row:active {
+  background: var(--lg-tint-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg:has(.lgc--tribuna) .lgs-ticket[data-kind="match"] {
+    animation: none;
+  }
+}
+
+/* Foglio di un appuntamento: titolo nel carattere dei titoli, il «faccia a faccia» dei loghi sul colore del sito */
+.lg:has(.lgc--tribuna) .lg-sheet h2 {
+  font-family: var(--lg-head);
+  letter-spacing: 0;
+}
+.lg:has(.lgc--tribuna) .lg-sheet > div > div > h2 {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+.lg:has(.lgc--tribuna) .lgt-vs,
+.lg:has(.lgc--tribuna) .lgt-vs[data-cat="U14"],
+.lg:has(.lgc--tribuna) .lgt-vs[data-cat="U15"] {
+  background: var(--lg-grad);
+  box-shadow: none;
+}
+.lg:has(.lgc--tribuna) .lgt-vs[data-cat="U14"] {
+  background: var(--t-u14);
+}
+.lg:has(.lgc--tribuna) .lgt-vs[data-cat="U15"] {
+  background: var(--t-u15);
+}
+.lg:has(.lgc--tribuna) .lgt-vs > span[aria-hidden] {
+  font-size: 1.1rem;
+  color: rgb(255 255 255 / 0.85);
+}

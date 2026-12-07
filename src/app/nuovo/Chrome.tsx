@@ -10,6 +10,7 @@ import crest from "@/assets/lignano-crest.png";
 import crestMini from "@/assets/minivolley-crest.png";
 import { lg } from "./base";
 import { markTabNav, useSwipeTabs } from "@/components/layout/useSwipeTabs";
+import { PageExtras } from "./Extras";
 
 interface Tab {
   href: string;
@@ -85,7 +86,8 @@ export function PublicChrome({ mini = false }: { mini?: boolean }) {
   const tabs = mini ? MINI_TABS : TABS;
   return (
     <>
-      <span className={mini ? "lgc lgc--mini" : "lgc"} hidden />
+      {/* Marcatore dello stile: «Mosaico» per il Minivolley, «Tribuna» (forme nuove, stessi colori blu e viola: lgc--tribuna) per U14/U15. */}
+      <span className={mini ? "lgc lgc--mini" : "lgc lgc--tribuna"} hidden />
       <Bar
         brand={mini ? "Minivolley" : "Volley Lignano"}
         mini={mini}
@@ -107,6 +109,7 @@ export function PublicChrome({ mini = false }: { mini?: boolean }) {
         }
       />
       <TabBar tabs={tabs} />
+      <PageExtras />
     </>
   );
 }

@@ -7,6 +7,7 @@ import { CATEGORY_LABELS } from "@/lib/category";
 import { eventHasPassed, groupEventsByDate } from "@/lib/calendar";
 import { formatMonthParam } from "@/lib/month";
 import { PublicChrome } from "./Chrome";
+import { CalendarKeys } from "./Extras";
 import { EventSheet } from "./EventSheet";
 import { LargeTitle } from "./LargeTitle";
 import { loadMonth, one, parseCat } from "./data";
@@ -86,6 +87,13 @@ export async function CalendarView({ params, team = "u14u15" }: { params: Record
             </details>
           </span>
         </div>
+
+        <CalendarKeys prev={qs({ month: prev })} next={qs({ month: next })} today={qs({ month: formatMonthParam(today) })} />
+        {!mini && (
+          <p className="lgk-hint">
+            Dalla tastiera: <kbd>←</kbd> <kbd>→</kbd> per cambiare mese, <kbd>T</kbd> per tornare a oggi.
+          </p>
+        )}
 
         <section className="lg-month" aria-label="Mese">
           <div className="lg-weekdays" aria-hidden>

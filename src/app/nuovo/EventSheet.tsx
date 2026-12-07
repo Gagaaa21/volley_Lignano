@@ -8,6 +8,7 @@ import type { MonthData } from "./data";
 import { CatPill, eventKind, eventTitle } from "./Parts";
 import { TeamBadge } from "./TeamBadge";
 import { logoKey, type LogoMap } from "./logoKey";
+import { DirectionsLink, SheetEscape, ShareButton } from "./Extras";
 
 const STATUS: Record<string, string> = { present: "Presente", absent_justified: "Assente giustificata", absent_unjustified: "Assente", absent: "Assente" };
 
@@ -21,6 +22,7 @@ export function EventSheet({ event, data, closeHref, logos }: { event: CalendarE
   return (
     <div className="lg-sheet-wrap" role="dialog" aria-modal="true" aria-label={eventTitle(event)} data-nuovo-sheet>
       <Link href={closeHref} scroll={false} prefetch={false} className="lg-sheet-close" aria-label="Chiudi" />
+      <SheetEscape closeHref={closeHref} />
       <div className="lg-sheet">
         <div className="lg-grabber" aria-hidden />
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start", gap: 12 }}>
@@ -62,6 +64,17 @@ export function EventSheet({ event, data, closeHref, logos }: { event: CalendarE
               </span>
             </div>
           )}
+        </div>
+        {/* Arrivare e far sapere: le mappe per il luogo, il foglio di condivisione del telefono per l'appuntamento. */}
+        <div className="lgx-sheet-actions">
+          {event.location && (
+            <DirectionsLink location={event.location} className="lg-btn lg-btn--tinted">
+              Indicazioni
+            </DirectionsLink>
+          )}
+          <ShareButton title={eventTitle(event)} text={`${eventTitle(event)} — ${when}${event.location ? ` · ${event.location}` : ""}`} className="lg-btn lg-btn--tinted">
+            Condividi
+          </ShareButton>
         </div>
         {isMatch && event.resultSetsWon !== null && event.resultSetsLost !== null && (
           <section className="lg-sec">

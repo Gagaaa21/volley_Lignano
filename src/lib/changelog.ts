@@ -14,6 +14,12 @@ export interface ChangelogEntry {
 /** Dalla più recente alla più vecchia. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "sito-pubblico-tribuna",
+    date: "2026-12-08",
+    title: "Sito 2.0: nuove forme e funzioni in più",
+    body: "Nel sito pubblico 2.0 la prossima partita è un «biglietto» con le due squadre in grande, la spirale dello stemma che conta i giorni e sotto giorno, ora e categoria; i risultati come sul tabellone, con i punti guadagnati; le squadre con la forma delle ultime partite e la prossima avversaria; in classifica la barra dei punti rispetto alla prima. In più: Indicazioni (mappe) e Condividi per ogni appuntamento, «Torna su», giorni del calendario che restano in vista mentre si scorre, tasti ← → e T sul computer, Esc per chiudere. Colori blu e viola come prima.",
+  },
+  {
     id: "scout-punteggio-sempre",
     date: "2026-12-07",
     title: "Scout: il punteggio resta sempre in vista",
