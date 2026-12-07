@@ -4,6 +4,7 @@ import type { NextConfig } from "next";
 // (/, /calendario, /classifica, /diretta, /minivolley…). In produzione e in locale (prove comprese) non cambia nulla: il sito di oggi
 // resta agli stessi indirizzi e il nuovo design vive solo su /nuovo (che in produzione risponde 404). Vedi src/app/nuovo/base.ts.
 // Il progetto Vercel dedicato al sito 2.0 imposta anche VL_NEW_DESIGN=1: vale pure se un giorno quel ramo diventa la sua «produzione».
+// (Quel progetto ha le stesse variabili per «Production» e «Preview»: i rami diversi dalla produzione sono anteprime.)
 const NEW_DESIGN_AT_REAL_URLS = process.env.VERCEL_ENV === "preview" || process.env.VL_NEW_DESIGN === "1";
 
 const nextConfig: NextConfig = {
