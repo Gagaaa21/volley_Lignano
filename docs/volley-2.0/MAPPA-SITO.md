@@ -277,3 +277,10 @@ Principio del 2.0: si riscrivono **componenti e pagine** (aspetto, navigazione);
 4. **Accessibilità** (contrasto, dimensione del testo, «Vinta/Persa» non solo a colori, tocchi grandi, movimento ridotto) e **prestazioni** su telefoni modesti con rete di palestra.
 5. **Privacy dei minorenni** nei nuovi disegni (nomi, numeri, foto: mai foto in questo progetto).
 6. **Ordine di migrazione** delle pagine per rischiare il meno possibile.
+
+---
+
+## 16. Aggiornamento del 7 dicembre 2026
+Il proprietario ha **approvato la direzione generale** e deciso di procedere per fasi. Decisioni: dashboard amministrativa **solo con blocchi e dati già esistenti**; calendario completo (mese, agenda, PDF, ICS); **Classifica e Bilancio** nella stessa scheda con selettore; pagina Diretta progettata; colori U14 (verde acqua) / U15 (viola) e identità Minivolley (corallo e turchese) ripristinati; navigazione basata sui **permessi effettivi**; partita come centro, **scheda atleta unica**, federazione dentro Partite, guida unificata, esportazioni contestuali; **Rubrica genitori mantenuta**; **Assenze e Link famiglia con permessi indipendenti** (dopo la V2); **ruoli personalizzabili** con permessi per azione, squadra e categoria, gestiti dal Developer in «Persone e ruoli» (solo progettazione: nessuna migrazione/schema/permesso modificato).
+Documenti nuovi in `docs/volley-2.0/`: `REVISIONE-ANTEPRIMA-E-PROPOSTE.md`, `AUDIT-FUNZIONALE-E-RUOLI.md`, `NAVIGAZIONE-E-DASHBOARD-PER-RUOLO.md`, `PERSONE-E-RUOLI-PAGINA-E-MATRICE.md`, `PERMESSI-V2-PROPOSTA-TECNICA.md`, `PIANO-DI-SVILUPPO.md`.
+Fatti verificati nel codice: i permessi si leggono dal database a ogni richiesta (non dal cookie); 54 file usano `requireStaffPage`, soprattutto 13 layout di sezione; la categoria U14/U15 oggi non è un permesso; le pagine Assenze e Link famiglia sono protette da «Partite»; la visibilità dei telefoni nelle pagine Certificati e Link segue «Trasferte».
