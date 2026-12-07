@@ -26,6 +26,7 @@ Permessi **individuali**, **nessun gruppo** · «Copia permessi» con differenze
 | Documento | Modifica | Ragione |
 |---|---|---|
 | `PERMESSI-V2-PROPOSTA-TECNICA.md` | **§8 rollback riscritto** (proiezione prudente, verifica «mai più ampio», rapporto, conferma, ordine campi→interruttore, canarini solo di prova) | criticità 5.1: l'«off» semplice amplierebbe gli accessi |
+| | **§5.2 nuovo:** il trigger su `staff` agisce da M1 (non dipende dall'interruttore) e l'**annullamento ha un ordine** (trigger e funzione prima delle tabelle), provato; nomi delle colonne controllati su `schema.sql` (`full_name`, non `name`); rollback: si scrive **solo `allowed_pages`** | revisione finale: evitare un ampliamento nascosto e un blocco delle eliminazioni |
 | | **§5.1 nuovo e SQL corretto**: registro **senza FK** verso `staff`, trigger di istantanea alla cancellazione, blocco `TRUNCATE`; provato su Postgres in memoria | criticità 5.2: l'eliminazione di un account falliva |
 | | **§3.2 nuovo**: salvataggio combinato tutto o niente | criticità 5.3 |
 | | **§3.1 nuovo**: notifiche in tre operazioni (famiglie, staff, manuale), con il caso `deleteTraining` | criticità 5.4 |
@@ -40,7 +41,7 @@ Permessi **individuali**, **nessun gruppo** · «Copia permessi» con differenze
 | **Nuovo** `INVENTARIO-ACCESSI.md` | elenco generato in sola lettura di pagine, API, azioni e guardie; 27 file che leggono `allowedPages` | base della verifica 5.6 |
 | **Nuovo** `FLUSSI-OPERATIVI.md` | 8 flussi con partenza, tocchi, schermate, operazioni, riduzione, permessi | direttiva 8 |
 | **Nuovo** `DECISIONI-E-RIEPILOGO-8-DIC.md` | questo documento | direttiva 11, punti 7 e 8 |
-| Prototipo e prove (fuori dal sito) | `scripts/permissions-v2/model.ts` e `unit/permessi-v2-equivalenza.spec.ts` (21 prove): catalogo contro azioni reali, proiezione di rientro, salvataggio combinato, navigazione, senza «nega vince»; `inventario.py`; `prova-registro-pglite.mjs` | dimostrare, non solo descrivere |
+| Prototipo e prove (fuori dal sito) | `scripts/permissions-v2/model.ts` e `unit/permessi-v2-equivalenza.spec.ts` (22 prove): catalogo contro azioni reali, proiezione di rientro, salvataggio combinato, navigazione, senza «nega vince»; `inventario.py`; `prova-registro-pglite.mjs` | dimostrare, non solo descrivere |
 
 ## 4. Che cosa NON è stato fatto
 Nessun SQL sul database reale, nessuna tabella creata, nessuna modifica a schema, permessi attuali, `requireStaffPage`, autenticazione, API, azioni del server, motori Scout/Live Score; nessuna scrittura sul database reale; nessuna pubblicazione in produzione; nessuna pagina o funzione eliminata; nessun porting delle pagine reali. L'unica prova «sul database» è stata fatta su un **Postgres in memoria** (PGlite), nella cartella temporanea, **senza collegamento a Supabase**.

@@ -130,7 +130,7 @@ Fatto in autonomia **solo** dentro l'anteprima privata e la documentazione (ness
 **Fase attuale: solo analisi, progettazione e aggiornamento dei documenti.** Non sono stati eseguiti SQL né migrazioni, non è stato toccato lo schema, l'autenticazione, `requireStaffPage`, le API, le azioni del server, i permessi di produzione; nessuna pagina o funzione eliminata; nessuna pubblicazione in produzione; nessuna scrittura sul database reale (solo letture e conteggi).
 - **Documenti aggiornati al modello individuale:** `GESTIONE-ACCESSI-PAGINA-E-MATRICE.md` (ex «Persone e ruoli»), `PERMESSI-V2-PROPOSTA-TECNICA.md`, `NAVIGAZIONE-E-DASHBOARD.md` (ex «…per ruolo»), questo piano, `AUDIT-FUNZIONALE-E-RUOLI.md` (sezioni sui ruoli segnate come superate), `MAPPA-SITO.md`, `RESOCONTO-PER-CHATGPT.md`.
 - **Prototipo (fuori dal sito) aggiornato:** `scripts/permissions-v2/model.ts` ora modella persone senza ruoli: righe (funzione, azione, ambito), catalogo delle azioni sensate, categoria solo dove verificabile, «Copia permessi» (immutabile), confronto, istantanee e ripristino, invarianti del Developer.
-- **Prove:** `unit/permessi-v2-equivalenza.spec.ts` (21 prove): 0 differenze su 4.423.680 combinazioni, sulle **7 configurazioni reali dei 10 Admin** (anonime), più le prove su categoria, copia, confronto/ripristino, Developer e **catalogo = azioni reali del sito**.
+- **Prove:** `unit/permessi-v2-equivalenza.spec.ts` (22 prove): 0 differenze su 4.423.680 combinazioni, sulle **7 configurazioni reali dei 10 Admin** (anonime), più le prove su categoria, copia, confronto/ripristino, Developer e **catalogo = azioni reali del sito**.
 - **Anteprima grafica dei permessi:** ancora a ruoli → **superata**, non da valutare.
 
 ---
@@ -142,4 +142,4 @@ Recepita **solo come analisi e documentazione** (nessun SQL sul database reale, 
 - **Salvataggio combinato** tutto-o-niente (§3.2); **notifiche** in tre operazioni distinte (§3.1); **«nega vince» eliminato** dal modello e dalla documentazione.
 - **Verifica degli accessi** ampliata e basata sull'inventario (52 pagine, 26 API, 78 azioni; 27 file leggono `allowedPages`; 4 API con controllo proprio).
 - **Flussi operativi** documentati (8 flussi) in `FLUSSI-OPERATIVI.md`; **decisioni** raccolte in `DECISIONI-E-RIEPILOGO-8-DIC.md`.
-- Prototipo e prove: 21 prove sul modello individuale (proiezione di rientro, salvataggio combinato, navigazione dalle 7 configurazioni reali, catalogo = azioni reali).
+- Prototipo e prove: 22 prove sul modello individuale (proiezione di rientro, salvataggio combinato, navigazione dalle 7 configurazioni reali, catalogo = azioni reali).

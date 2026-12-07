@@ -200,20 +200,14 @@ const RESOURCES_OF_PAGE = (page: AdminPage): Resource[] => RESOURCES.filter((r) 
 const TEAM_SCOPE: Record<TrainingTeam, Scope> = { u14u15: "u14u15", minivolley: "minivolley" };
 
 /**
- * PROIEZIONE sul vecchio sistema (`allowed_pages`, `allowed_teams`), calcolata dai permessi ATTUALI della persona, mai da una copia vecchia.
+ * PROIEZIONE sul vecchio sistema: calcola `allowed_pages` dai permessi ATTUALI della persona, mai da una copia vecchia.
+ * Si scrive SOLO `allowed_pages`: `allowed_teams` resta quello della persona (in uso anche dal nuovo sistema) e viene restituito invariato.
  * Regola: una pagina si concede solo se la persona ha **tutte** le azioni del catalogo di **tutte** le funzioni di quella pagina su **tutta**
- * la squadra, per ogni squadra concessa su cui la pagina esiste (perché il vecchio sistema dà «tutto o niente» su tutte le categorie e su
- * tutte le squadre concesse). Nel dubbio la pagina NON si concede: il risultato non è mai più ampio dei permessi attuali.
+ * la squadra, per **ogni squadra di `allowed_teams`** su cui la pagina esiste (il vecchio sistema è «tutto o niente» su tutte le squadre
+ * concesse e su tutte le categorie). Nel dubbio la pagina NON si concede: il risultato non è mai più ampio dei permessi attuali.
  */
-export function projectToLegacy(person: Person, currentAllowedTeams?: TrainingTeam[]): { allowedPages: AdminPage[]; allowedTeams: TrainingTeam[] } {
-  const hasAny = (team: TrainingTeam) =>
-    [...person.grants].some((g) => {
-      const scope = g.split(":")[2] as Scope;
-      return team === "minivolley" ? scope === "minivolley" : scope === "u14u15" || scope === "U14" || scope === "U15";
-    });
-  // Le squadre non si ampliano mai: se si conoscono quelle attuali (`allowed_teams`), si resta dentro quelle.
-  const allowedTeams = (["u14u15", "minivolley"] as TrainingTeam[]).filter((team) => hasAny(team) && (!currentAllowedTeams || currentAllowedTeams.includes(team)));
-  if (allowedTeams.length === 0) return { allowedPages: [], allowedTeams: [] };
+export function projectToLegacy(person: Person, allowedTeams: TrainingTeam[]): { allowedPages: AdminPage[]; allowedTeams: TrainingTeam[] } {
+  if (allowedTeams.length === 0) return { allowedPages: [], allowedTeams };
   const allowedPages = ADMIN_PAGES.filter((page) =>
     allowedTeams.every((team) => {
       if (!isPageAvailableForTeam(page, team)) return true; // la pagina non esiste per quella squadra: non concede nulla

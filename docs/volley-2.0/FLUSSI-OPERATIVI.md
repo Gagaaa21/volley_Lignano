@@ -15,7 +15,7 @@ Documento di **sola analisi** (8 dicembre 2026). Obiettivo: **ridurre i passaggi
 | **3. Schermate** | Oggi → *Registra presenze* (`/admin/presenze/registra/[regola]/[data]`) · oppure Presenze → stessa pagina |
 | **4. Operazioni** | scrive il registro della seduta (presente/assente per atleta); nel Minivolley `saveMiniAttendance` |
 | **5. Ridurre** | tenere il pulsante «Registra» in **Oggi** come ingresso principale (già c'è); in barra, la voce Presenze apre **direttamente la prima seduta da registrare** quando ce n'è una sola; contatore e «Salva» sempre visibili in basso (solo disposizione). Nessuna preselezione nuova: se la pagina di oggi parte da un valore, resta quello |
-| **6. Permessi** | Presenze · vedere + creare/modificare (registrare) · Atlete · vedere (l'elenco). Il pulsante in Oggi richiede «creare» su Presenze. Squadra: controllo `requireTeam` come oggi |
+| **6. Permessi** | Presenze · vedere + creare/modificare (registrare). I nomi delle atlete nell'elenco restano visibili a chi ha Presenze (decisione n. 7, da confermare): non serve un permesso su «Atlete». Il pulsante in Oggi richiede «creare» su Presenze. Squadra: controllo `requireTeam` come oggi |
 
 ## 2. Convocazioni
 | | |

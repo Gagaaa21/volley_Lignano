@@ -245,7 +245,7 @@ test("rollback: dal sistema tradotto si torna alle stesse decisioni di oggi (and
   const differences: string[] = [];
   for (const pages of subsets<AdminPage>([...ADMIN_PAGES])) {
     for (const teams of TEAM_SETS) {
-      const projected = projectToLegacy(translateLegacy(pages, teams));
+      const projected = projectToLegacy(translateLegacy(pages, teams), teams);
       for (const page of ADMIN_PAGES) {
         for (const team of TEAMS) {
           if (legacyDecision(projected.allowedPages, projected.allowedTeams, page, team) !== legacyDecision(pages, teams, page, team) && differences.length < 5) {
@@ -284,8 +284,8 @@ test("rollback: dopo modifiche dei permessi (anche solo una categoria) NON si co
     if (validatePerson(person).length > 0) continue; // coppie non valide non sono configurazioni reali
     checkedPeople++;
     const projected = projectToLegacy(person, teams);
-    // le squadre non si ampliano mai rispetto a quelle attuali
-    for (const team of projected.allowedTeams) if (!teams.includes(team)) wider++;
+    // si scrive solo `allowed_pages`: le squadre restano quelle ORIGINALI della persona
+    if (projected.allowedTeams !== teams) wider++;
     for (const page of ADMIN_PAGES) {
       for (const team of TEAMS) {
         if (!legacyDecision(projected.allowedPages, projected.allowedTeams, page, team)) continue;
@@ -307,7 +307,7 @@ test("rollback: l'esempio del consulente — chi aveva tutte le partite e ora ve
     for (const action of CATALOG[resource]) person.grants.delete(key(resource, action, "u14u15"));
   }
   person.grants.add(key("partite", "view", "U15"));
-  const projected = projectToLegacy(person);
+  const projected = projectToLegacy(person, ["u14u15"]);
   expect(projected.allowedPages).not.toContain("partite");
   expect(legacyDecision(projected.allowedPages, projected.allowedTeams, "partite", "u14u15")).toBe(false);
   expect(projected.allowedPages).toContain("guida");
@@ -386,4 +386,18 @@ test("navigazione: due persone con le stesse funzioni hanno la stessa barra, qua
   expect(barFor(availableVoices(a, "u14u15"))).toEqual(barFor(availableVoices(b, "u14u15")));
   expect(availableVoices("developer", "minivolley")).toEqual(NAV_ORDER.filter((p) => isPageAvailableForTeam(p, "minivolley")));
   expect(availableVoices("developer", "u14u15")).toEqual(NAV_ORDER);
+});
+
+test("rollback: due squadre e Presenze piene solo su U14·U15 — scrivendo SOLO allowed_pages non si apre il Minivolley", () => {
+  const person = translateLegacy(["presenze", "guida"], ["u14u15"]);
+  const original: TrainingTeam[] = ["u14u15", "minivolley"]; // la persona ha entrambe le squadre, ma i permessi del Minivolley non ci sono
+  const projected = projectToLegacy(person, original);
+  expect(projected.allowedTeams).toBe(original); // le squadre non si toccano
+  expect(projected.allowedPages).not.toContain("presenze"); // niente Presenze: coprirebbe anche il Minivolley
+  for (const page of ADMIN_PAGES) {
+    for (const team of TEAMS) {
+      if (!legacyDecision(projected.allowedPages, original, page, team)) continue;
+      for (const resource of RESOURCES.filter((r) => OWNER_PAGE[r] === page)) for (const action of CATALOG[resource]) expect(canV2(person, resource, action, team, null)).toBe(true);
+    }
+  }
 });

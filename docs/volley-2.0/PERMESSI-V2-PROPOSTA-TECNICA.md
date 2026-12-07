@@ -144,7 +144,7 @@ create trigger permission_audit_log_no_truncate before truncate on permission_au
 create or replace function staff_delete_audit() returns trigger language plpgsql as $$
 begin
   insert into permission_audit_log(subject_staff_id, subject_label, kind, before_snapshot)
-  values (old.id, old.name, 'account.deleted', jsonb_build_object(
+  values (old.id, old.full_name, 'account.deleted', jsonb_build_object(
     'role', old.role,
     'grants', coalesce((select jsonb_agg(resource||':'||action||':'||scope order by resource, action, scope) from staff_permissions where staff_id = old.id), '[]'::jsonb),
     'legacy', jsonb_build_object('pages', to_jsonb(old.allowed_pages), 'teams', to_jsonb(old.allowed_teams))));
@@ -156,7 +156,7 @@ create index if not exists permission_audit_log_subject_idx on permission_audit_
 alter table staff_permissions enable row level security;
 alter table permission_audit_log enable row level security;
 ```
-*(Il nome del campo `staff.name` e dei campi `allowed_pages`/`allowed_teams` va confermato con lo schema reale in B1; nel resto del progetto il nome visualizzato dello staff è già un dato dello staff.)*
+*(I nomi delle colonne di `staff` — `full_name`, `role`, `allowed_pages`, `allowed_teams` — sono stati **controllati su `supabase/schema.sql`** (un nome sbagliato in questo trigger farebbe fallire ogni eliminazione di account); in B1 si ricontrolla con lo schema reale del database.)*
 
 ### 5.1 Verifica concreta: chiavi esterne `ON DELETE SET NULL` e registro immutabile
 **Il problema esiste.** La versione del 8 dicembre mattina aveva `actor_id`/`subject_staff_id` con `references staff(id) on delete set null` **e** un trigger che vieta ogni `UPDATE`/`DELETE` sul registro. Quando si elimina un account, PostgreSQL esegue la **azione referenziale** `SET NULL`, cioè un **UPDATE** sulle righe del registro: il trigger scatta e **l'eliminazione dell'account fallisce**.
@@ -166,6 +166,11 @@ alter table permission_audit_log enable row level security;
 | FK `ON DELETE SET NULL` + trigger (versione precedente) | **ERRORE** «permission_audit_log è in sola aggiunta»; l'account resta | bloccati |
 | **Senza FK** + trigger + istantanea alla cancellazione (questa versione) | **riuscita**; il registro conserva le righe e aggiunge `account.deleted` con le ultime istantanee | **bloccati** (anche `TRUNCATE`) |
 **Soluzione adottata:** nessuna FK dal registro verso `staff` (gli identificativi restano come valori, più il nome al momento dell'evento, quindi la storia è leggibile anche dopo l'eliminazione); trigger `BEFORE DELETE` su `staff` che scrive l'ultima istantanea **prima** della cascata; blocco anche di `TRUNCATE`. Anche `staff_permissions.created_by` è senza FK (stesso motivo, e la tabella non deve dipendere dalla vita dell'autore). **Garantisce:** cronologia immutabile · eliminazione degli account senza errori · storia conservata · nessuna informazione persa per ricostruire una configurazione. *Limite:* un superutente del database può sempre eliminare i trigger: la protezione è contro il codice dell'applicazione e gli errori, non contro chi ha il controllo totale del database (per quello c'è il backup).
+
+### 5.2 Il trigger su `staff` agisce da M1, qualunque sia l'interruttore — e l'annullamento ha un ordine
+- **Conseguenza da dire chiaramente:** il trigger `staff_delete_audit_trg` è un oggetto del database **attivo appena creato (M1)**, non dipende da `permissions_v2_mode`. Quindi, già in M1, **eliminare un account scrive una riga nel registro**. Il sito, per il resto, si comporta come oggi, ma **«con `off` tutto è identico a oggi» non è vero per l'eliminazione degli account**: da M1 cambia (in modo solo aggiuntivo) e **portare l'interruttore a `off` non lo annulla**. Si annulla solo con lo SQL di annullamento.
+- **Ordine obbligatorio dell'annullamento** (lo SQL di annullamento di B1 lo seguirà): **(1)** `drop trigger staff_delete_audit_trg on staff;` **(2)** `drop function staff_delete_audit();` **(3)** poi `drop table staff_permissions;` e `drop table permission_audit_log;`. **Provato** (scenario C della prova locale): se si eliminano le tabelle lasciando il trigger, **ogni eliminazione di account fallisce** («relation permission_audit_log does not exist»); con l'ordine corretto riesce.
+- La prova locale usa i nomi reali delle colonne e un Postgres in memoria; non tocca Supabase.
 
 **Interruttore di attivazione:** nessuna nuova colonna; tabella esistente `app_settings`: `permissions_v2_mode` = `off` · `shadow` · `canary` (solo per gli account elencati in `permissions_v2_staff`, che devono essere **account di prova**) · `on`.
 **Il Developer non compare** in `staff_permissions`: i suoi privilegi derivano da `staff.role`.
@@ -180,7 +185,7 @@ Schema «**espandi → ombra → commuta → (eventualmente) contrai**». **Il n
 
 **M0 — Prima di tutto (nessuna scrittura):** copia di sicurezza fresca `.vlbackup` e verifica che si apra; lettura e conteggio di `staff`, `allowed_pages`, `allowed_teams`, `hidden_from_admins` (solo numeri).
 
-**M1 — Espandi (richiede la tua approvazione):** creare le 2 tabelle e i trigger sopra. **Nessun dato esistente viene toccato.** Con `permissions_v2_mode = off` il sito si comporta esattamente come oggi.
+**M1 — Espandi (richiede la tua approvazione):** creare le 2 tabelle, la funzione e i trigger sopra. **Nessun dato esistente viene toccato.** Con `permissions_v2_mode = off` i **permessi** si comportano esattamente come oggi; **unica differenza:** il trigger su `staff` è attivo da subito e, eliminando un account, scrive una riga nel registro (§5.2); l'interruttore non lo disattiva.
 
 **M2 — Generare le righe (idempotente):** per ogni Admin, da `allowed_pages` e `allowed_teams`: ogni pagina concessa → **le azioni del catalogo** su tutte le funzioni collegate, **ambito = squadra intera** (`u14u15`/`minivolley`); nessun limite di categoria (come oggi); nessuna riga per le funzioni inesistenti nel Minivolley. Account, password, `allowed_pages`, `allowed_teams`, `hidden_from_admins`: **non toccati**. Deterministico e rilanciabile. Per ogni persona si scrive nel registro `migration.generated` con l'istantanea **dei vecchi campi** (`legacy`) e delle nuove righe.
 
@@ -190,7 +195,7 @@ Schema «**espandi → ombra → commuta → (eventualmente) contrai**». **Il n
 
 **M5 — Canarino (`canary`):** decide il nuovo **solo per account di prova** (mai per persone reali). Si eseguono le prove di sicurezza (§12) e la **prova di rientro a secco** (§8) sull'anteprima.
 
-**M6 — Attivazione (`on`):** **prima**: prova di rientro a secco su tutti gli account reali, rapporto approvato dal proprietario, istantanee esportate. **Poi** si commuta. Da quel momento il salvataggio in «Gestione accessi» aggiorna **nella stessa operazione** anche la **proiezione prudente** dei vecchi campi (§8), così i vecchi campi non sono mai più ampi dei nuovi permessi.
+**M6 — Attivazione (`on`):** **prima**: prova di rientro a secco su tutti gli account reali, rapporto approvato dal proprietario, istantanee esportate. **Poi** si commuta. Da quel momento il salvataggio in «Gestione accessi» aggiorna **nella stessa operazione** anche `allowed_pages` con la **proiezione prudente** (§8), così il vecchio campo non è mai più ampio dei nuovi permessi. **Si scrive solo `allowed_pages`**: `allowed_teams` **non si modifica** (resta in uso anche dal nuovo sistema, dove ogni ambito deve stare dentro le squadre della persona).
 
 **M7 — Contrai (facoltativa, approvazione separata):** togliere dal codice l'uso della vecchia `allowed_pages`; nessuna cancellazione di dati. Non prima di una stagione.
 
@@ -201,13 +206,13 @@ Schema «**espandi → ombra → commuta → (eventualmente) contrai**». **Il n
 
 **Principio.** Il rientro **non ripristina mai una copia vecchia** dei vecchi campi: li **ricalcola dai permessi attuali** con una **proiezione prudente**, che **non può essere più ampia** dei permessi di oggi della persona. Le istantanee nel registro **servono a ricostruire e a confrontare**, non a decidere il rientro.
 
-**Proiezione prudente** (implementata e provata nel prototipo, `projectToLegacy`): una pagina del vecchio sistema si concede solo se la persona ha **tutte le azioni del catalogo di tutte le funzioni di quella pagina, su tutta la squadra, per ogni squadra concessa dove la pagina esiste** (il vecchio sistema è «tutto o niente» su tutte le categorie). Nel dubbio la pagina **non** si concede; le squadre non si ampliano mai rispetto a `allowed_teams`.
+**Proiezione prudente** (implementata e provata nel prototipo, `projectToLegacy`): una pagina del vecchio sistema si concede solo se la persona ha **tutte le azioni del catalogo di tutte le funzioni di quella pagina, su tutta la squadra, per ogni squadra del suo `allowed_teams` su cui la pagina esiste** (il vecchio sistema è «tutto o niente» su tutte le squadre concesse e su tutte le categorie). Nel dubbio la pagina **non** si concede. **Si scrive solo `allowed_pages`; `allowed_teams` resta quello della persona**. Esempio: chi ha entrambe le squadre ma «Presenze» completo solo per U14·U15 **non** riceve la pagina Presenze nel vecchio sistema (la riceverebbe anche per il Minivolley).
 
 **Procedura di rientro (mai automatica, mai «off» da solo):**
 1. **Preparazione (sola lettura):** per ogni persona si calcola la proiezione e si **verifica** che nessuna decisione del vecchio sistema (pagina × squadra) sia più ampia di quella del nuovo (stessa prova di proprietà dello script di equivalenza, invertita). **Se anche un solo controllo fallisce, il rientro non parte.**
 2. **Rapporto per persona:** «con il rientro perderebbe accesso a: …» (limiti per categoria, azioni parziali, Assenze/Link famiglia separate…). Mostrato al proprietario; nulla si applica finché non lo conferma.
-3. **Istantanee:** si scrive nel registro `rollback.prepared` con (a) i permessi nuovi di ogni persona e (b) i vecchi campi **prima** della sovrascrittura.
-4. **Esecuzione, in questo ordine e solo con conferma:** (a) si scrivono i vecchi campi con la proiezione; (b) **poi** si porta `permissions_v2_mode` a `off`. Così non esiste mai un momento con «off» e vecchi campi più ampi.
+3. **Istantanee:** si scrive nel registro `rollback.prepared` con (a) i permessi nuovi di ogni persona e (b) `allowed_pages` **prima** della sovrascrittura.
+4. **Esecuzione, in questo ordine e solo con conferma:** (a) si scrive `allowed_pages` con la proiezione (`allowed_teams` non si tocca); (b) **poi** si porta `permissions_v2_mode` a `off`. Così non esiste mai un momento con «off» e vecchi campi più ampi.
 5. **Dopo il rientro** le tabelle nuove restano intatte (nessuna cancellazione): si può riattivare. Chi ha perso accesso per limiti non rappresentabili nel vecchio sistema viene **riabilitato a mano dal Developer** nella vecchia matrice, a scelta consapevole.
 6. **Preferenza:** se qualcosa non va, si **corregge in avanti** (modificando i permessi nel nuovo sistema, effetto immediato). Il rientro è l'ultima risorsa.
 
@@ -216,11 +221,11 @@ Schema «**espandi → ombra → commuta → (eventualmente) contrai**». **Il n
 | Quando | Come si torna indietro | Effetto |
 |---|---|---|
 | Prima di M1 | nulla da fare | nessuna modifica |
-| M1–M5 | `permissions_v2_mode = off` (immediato); le tabelle restano (si eliminano **solo su tua richiesta**, con lo SQL di annullamento) | sito identico a oggi; nessun ampliamento (i vecchi campi non sono mai stati toccati; i canarini sono account di prova) |
+| M1–M5 | `permissions_v2_mode = off` (immediato); le tabelle restano (si eliminano **solo su tua richiesta**, con lo SQL di annullamento **nell'ordine del §5.2: prima trigger e funzione su `staff`, poi le tabelle**) | sito identico a oggi; nessun ampliamento (i vecchi campi non sono mai stati toccati; i canarini sono account di prova) |
 | M6 `on`, rientro | procedura sopra (proiezione + verifica + rapporto + conferma) | accessi **uguali o più stretti**, mai più ampi; rapporto di chi perde che cosa |
 | Righe di permesso sbagliate | «Ripristina configurazione precedente» per la persona (dalle istantanee) o correzione in avanti | ripristino della persona |
 
-**Come si verifica (prove automatiche, già in parte nel prototipo):** (1) andata e ritorno: dal sistema tradotto la proiezione dà **le stesse decisioni** di oggi su **tutte** le 4096×3 combinazioni; (2) **proprietà «mai più ampio»** su migliaia di configurazioni modificate casualmente (permessi tolti, ristretti a una categoria, aggiunti); (3) **l'esempio del consulente**: chi aveva tutte le partite e ora vede solo le U15 **non** riottiene le partite U14; (4) a M5 e a M6 una **prova di rientro a secco** sui dati reali (sola lettura) con rapporto.
+**Come si verifica (prove automatiche, già in parte nel prototipo):** (1) andata e ritorno: dal sistema tradotto la proiezione dà **le stesse decisioni** di oggi su **tutte** le 4096×3 combinazioni; (2) **proprietà «mai più ampio»** su 6.000 configurazioni modificate casualmente (permessi tolti, ristretti a una categoria, aggiunti), valutata con **le squadre originali della persona**; (2b) il caso «due squadre, Presenze piene solo su U14·U15»; (3) **l'esempio del consulente**: chi aveva tutte le partite e ora vede solo le U15 **non** riottiene le partite U14; (4) a M5 e a M6 una **prova di rientro a secco** sui dati reali (sola lettura) con rapporto.
 **Non basta** aver salvato le istantanee: servono la proiezione, la verifica e il rapporto.
 
 ## 9. Punti da modificare (mappa del lavoro) — nessuno è stato toccato
