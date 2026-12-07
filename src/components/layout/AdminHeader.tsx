@@ -376,7 +376,7 @@ function AdminTabBar({ items, pathname }: { items: NavItem[]; pathname: string }
   const scrolls = ordered.length > TAB_BAR_FIT;
   // Scorrere di lato sulla pagina porta alla scheda accanto, nell'ordine della barra.
   const tabHrefs = ordered.map((item) => item.href);
-  useSwipeTabs(tabHrefs, pathname);
+  useSwipeTabs(tabHrefs, pathname, scrolls ? () => setOpenAt(pathname) : undefined);
 
   // La voce attiva al centro della capsula, con una scorrimento morbido (se la capsula scorre).
   useEffect(() => {
