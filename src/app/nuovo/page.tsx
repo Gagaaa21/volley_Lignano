@@ -3,6 +3,7 @@ import { format, parseISO } from "date-fns";
 import { it } from "date-fns/locale";
 import { CalendarPlus, FileDown, MapPin } from "lucide-react";
 import { Countdown } from "@/components/dashboard/Countdown";
+import { FileLink } from "@/components/files/FileLink";
 import { CATEGORY_LABELS } from "@/lib/category";
 import { getPublicRecentResults, getPublicSeasonRecord, getPublicStandings } from "@/lib/publicCalendarData";
 import type { Category } from "@/lib/types";
@@ -14,6 +15,9 @@ import { CatPill, eventKind, eventTitle, rise } from "./Parts";
 import { lg } from "./base";
 
 export const maxDuration = 60;
+// La pagina non legge indirizzo né cookie: senza questo Next la costruirebbe una volta sola e «Lunedì 7 dicembre», la partita in
+// evidenza e «Prossimi impegni» resterebbero quelli del giorno della pubblicazione. Ogni visita la rifà; i dati restano in cache.
+export const dynamic = "force-dynamic";
 
 /** Pallone stilizzato sullo sfondo della partita in evidenza (solo decorazione). */
 function Ball() {
@@ -52,8 +56,8 @@ export default async function Oggi() {
                 <Countdown at={eventStart(hero)} className="lg-widget-count" />
               </div>
               <h2>
-                {hero.kind === "match" ? (hero.isHome ? "Lignano" : hero.opponent) : hero.title}
-                {hero.kind === "match" && <small>contro {hero.isHome ? hero.opponent : "Lignano"}</small>}
+                {hero.kind === "match" && !hero.isTournament ? (hero.isHome ? "Lignano" : hero.opponent) : hero.kind === "match" ? hero.opponent : hero.title}
+                {hero.kind === "match" && !hero.isTournament && <small>contro {hero.isHome ? hero.opponent : "Lignano"}</small>}
               </h2>
               <RingCountdown at={eventStart(hero)} />
               <p className="lg-widget-meta">
@@ -66,9 +70,11 @@ export default async function Oggi() {
                 </p>
               )}
               <div className="lg-widget-actions">
-                <Link href="/calendario.ics" className="lg-btn lg-btn--white">
+                {/* FileLink e non un link semplice: nell'app sulla schermata Home dell'iPhone un file si apre nella stessa finestra,
+                    senza «indietro» e senza salvataggio. */}
+                <FileLink href="/calendario.ics" sheetTitle="Calendario Volley Lignano" className="lg-btn lg-btn--white">
                   <CalendarPlus size={18} aria-hidden /> Aggiungi
-                </Link>
+                </FileLink>
               </div>
             </article>
           ) : (
@@ -167,9 +173,9 @@ export default async function Oggi() {
             )}
           </section>
 
-          <a href="/calendario-partite.pdf" className="lg-btn lg-btn--tinted lg-btn--block lgc-wide lgc-wide--full">
+          <FileLink href="/calendario-partite.pdf" sheetTitle="Calendario partite · Volley Lignano" className="lg-btn lg-btn--tinted lg-btn--block lgc-wide lgc-wide--full">
             <FileDown size={18} aria-hidden /> Scarica le partite (PDF)
-          </a>
+          </FileLink>
         </div>
       </main>
     </>

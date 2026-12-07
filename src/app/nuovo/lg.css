@@ -17,7 +17,7 @@
   --lg-card: #ffffff;
   --lg-fill: rgb(120 120 128 / 0.12);
   --lg-ink: #0b1730;
-  --lg-ink-2: rgb(60 60 67 / 0.68);
+  --lg-ink-2: rgb(60 60 67 / 0.78);
   --lg-ink-3: rgb(60 60 67 / 0.42);
   --lg-sep: rgb(60 60 67 / 0.16);
   --lg-green: #1c8c45;
@@ -81,10 +81,18 @@
   padding: 0;
   list-style: none;
 }
+/* L'anello segue la forma dell'elemento (tondo, pillola, riga): prima `border-radius: 10px` qui la cambiava in un quadrato
+   arrotondato appena si arrivava con la tastiera. Le righe stanno in un contenitore che taglia: l'anello va dentro. */
 .lg :focus-visible {
   outline: 3px solid var(--lg-tint);
   outline-offset: 2px;
-  border-radius: 10px;
+}
+.lg a.lg-row:focus-visible {
+  outline-offset: -3px;
+}
+/* Sulla carta blu in evidenza l'anello blu non si vedeva (circa 1,1:1): lì è bianco. */
+.lg-widget :focus-visible {
+  outline-color: #fff;
 }
 
 /* ---------- Struttura ---------- */
@@ -877,7 +885,8 @@ a.lg-row:active {
   }
 }
 .lg-rise {
-  animation: lg-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  /* `backwards` e non `both`: finita l'entrata lo stato finale non resta «incollato» e il tocco (:active) può rimpicciolire l'elemento. */
+  animation: lg-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   animation-delay: calc(var(--i, 0) * 70ms);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1061,7 +1070,7 @@ a.lg-row:active {
   background: var(--lg-fill);
 }
 .lg-day[data-out] {
-  color: var(--lg-ink-3);
+  color: var(--lg-ink-2);
 }
 .lg-day[data-today] > b {
   display: grid;
@@ -1143,8 +1152,6 @@ a.lg-row:active {
   padding: 6px;
   border-radius: 18px;
   background: var(--lg-sheet);
-  -webkit-backdrop-filter: blur(28px) saturate(1.8);
-  backdrop-filter: blur(28px) saturate(1.8);
   border: 0.5px solid var(--lg-glass-line);
   box-shadow: var(--lg-shadow);
 }
@@ -1196,9 +1203,8 @@ a.lg-row:active {
   transform: translateX(-50%);
   padding: 8px 18px calc(24px + env(safe-area-inset-bottom, 0px));
   border-radius: 28px 28px 0 0;
+  /* Sfondo opaco al 90%: la sfocatura non si vedeva e costava su un foglio alto fino a 88vh. */
   background: var(--lg-sheet);
-  -webkit-backdrop-filter: blur(30px) saturate(1.8);
-  backdrop-filter: blur(30px) saturate(1.8);
   border: 0.5px solid var(--lg-glass-line);
   box-shadow: 0 -20px 60px -20px rgb(0 0 0 / 0.45);
   animation: lg-sheet-up 0.38s cubic-bezier(0.2, 0.9, 0.25, 1) both;
@@ -1276,18 +1282,16 @@ a.lg-row:active {
   color: var(--lg-ink-2);
   font-size: 0.95rem;
 }
+/* Scheletro di caricamento: respira con la sola opacità (la anima il compositore); prima si muoveva lo sfondo e la pagina si
+   ridisegnava a ogni fotogramma proprio mentre carica. */
 .lg-skel {
   border-radius: 14px;
-  background: linear-gradient(90deg, var(--lg-fill) 25%, rgb(120 120 128 / 0.2) 37%, var(--lg-fill) 63%);
-  background-size: 400% 100%;
-  animation: lg-shimmer 1.4s ease infinite;
+  background: var(--lg-fill);
+  animation: lg-shimmer 1.4s ease-in-out infinite;
 }
 @keyframes lg-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: 0 0;
+  50% {
+    opacity: 0.45;
   }
 }
 .lg-btn:disabled,
@@ -1323,8 +1327,6 @@ a.lg-row:active {
   padding: 12px 16px;
   border-radius: 18px;
   background: var(--lg-sheet);
-  -webkit-backdrop-filter: blur(24px) saturate(1.8);
-  backdrop-filter: blur(24px) saturate(1.8);
   border: 0.5px solid var(--lg-glass-line);
   box-shadow: var(--lg-shadow);
   font-weight: 600;
@@ -1879,9 +1881,80 @@ button.lg-segbtn[aria-pressed="true"] {
   border-bottom-color: transparent;
 }
 .lg:has(.lgc) .lg-title small {
-  text-transform: capitalize;
+  /* In italiano solo l'iniziale è maiuscola («Tutte le categorie», «Dati federali e stagione», «Lunedì 7 dicembre»): con
+     `capitalize` ogni parola diventava «Tutte Le Categorie». */
+  text-transform: none;
   letter-spacing: 0;
   font-size: 0.9rem;
+}
+.lg:has(.lgc) .lg-title small::first-letter {
+  text-transform: uppercase;
+}
+
+/* Rifiniture: titoli bilanciati, testi brevi senza parola sola all'ultima riga, cifre che non ballano mentre cambiano e un
+   tocco che risponde. Non aggiungono niente alla pagina. */
+.lg-title h1,
+.lg-widget h2,
+.lg-sheet h2,
+.lg-state h2,
+.lg-body b,
+.lgc-res b,
+.lgc-tl b {
+  text-wrap: balance;
+}
+.lg-empty,
+.lgc-empty,
+.lg-note,
+.lg-block p,
+.lg-state p {
+  text-wrap: pretty;
+}
+.lg-widget-count,
+.lg-stepper output,
+.lgc-ring-in,
+.lgc-score,
+.lgc-tl time {
+  font-variant-numeric: tabular-nums;
+}
+.lg-iconbtn,
+.lg-seg a,
+.lg-tabs a {
+  transition:
+    transform 0.15s,
+    background-color 0.2s,
+    box-shadow 0.2s;
+}
+.lg-iconbtn:active,
+.lg-seg a:active,
+.lg-tabs a:active {
+  transform: scale(0.94);
+}
+.lgc-tl {
+  transition: opacity 0.15s;
+}
+.lgc-tl:active {
+  opacity: 0.55;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lg-iconbtn,
+  .lg-seg a,
+  .lg-tabs a,
+  .lgc-tl,
+  .lgc-tile {
+    transition: none;
+  }
+  .lg-btn:active,
+  .lg-tabbar a:active,
+  .lg-quick a:active,
+  .lgc-tile:active,
+  .lg-iconbtn:active,
+  .lg-seg a:active,
+  .lg-tabs a:active {
+    transform: none;
+  }
+  .lg-skel {
+    animation: none;
+  }
 }
 .lg:has(.lgc) .lg-title h1,
 .lg:has(.lgc) .lg-sec-head h2,
@@ -1909,10 +1982,7 @@ button.lg-segbtn[aria-pressed="true"] {
   font-family: var(--lg-head);
 }
 
-/* Barra in basso: pillola colorata sulla scheda attiva */
-.lg:has(.lgc) .lg-tabbar {
-  border-radius: 28px;
-}
+/* Barra in basso: pillola colorata sulla scheda attiva (il raggio resta quello di base: pillola 24 + margine 6 = 30) */
 .lg:has(.lgc) .lg-tabbar a[aria-current="page"] {
   background: var(--lg-grad);
   color: #fff;
@@ -2427,7 +2497,7 @@ button.lg-segbtn[aria-pressed="true"] {
   background: linear-gradient(135deg, var(--lg-u14-soft) 50%, var(--lg-u15-soft) 50%);
 }
 .lg-day[data-out] {
-  opacity: 0.55;
+  opacity: 0.7;
 }
 .lg-dots i {
   width: 7px;
@@ -2464,7 +2534,7 @@ button.lg-segbtn[aria-pressed="true"] {
   font-family: var(--lg-round);
   font-size: 1rem;
   font-weight: 800;
-  color: var(--lg-ink-3);
+  color: var(--lg-ink-2);
   font-variant-numeric: tabular-nums;
 }
 .lgt-pos[data-pos="1"],

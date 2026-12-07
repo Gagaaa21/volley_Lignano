@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { differenceInCalendarDays } from "date-fns";
 
 /**
  * Anello del conto alla rovescia (proposta «Mosaico»): giorni mancanti al centro, l'arco si accorcia man mano che l'appuntamento si avvicina
@@ -13,10 +14,15 @@ const C = 2 * Math.PI * R;
 
 export function RingCountdown({ at }: { at: string }) {
   const [minutes, setMinutes] = useState<number | null>(null);
+  // I giorni sono quelli del calendario («Tra 2 giorni» sopra, «2 giorni» nell'anello): prima l'anello divideva i minuti per 1440
+  // e nella stessa carta le due scritte potevano discordare.
+  const [calendarDays, setCalendarDays] = useState<number | null>(null);
   useEffect(() => {
     const tick = () => {
-      const start = new Date(at.slice(0, 16)).getTime();
+      const startDate = new Date(at.slice(0, 16));
+      const start = startDate.getTime();
       setMinutes(Number.isNaN(start) ? null : Math.round((start - Date.now()) / 60_000));
+      setCalendarDays(Number.isNaN(start) ? null : differenceInCalendarDays(startDate, new Date()));
     };
     tick();
     const timer = setInterval(tick, 30_000);
@@ -24,10 +30,11 @@ export function RingCountdown({ at }: { at: string }) {
   }, [at]);
 
   const left = minutes === null ? WINDOW_MIN : Math.max(0, Math.min(WINDOW_MIN, minutes));
-  const days = minutes === null ? null : Math.floor(Math.max(0, minutes) / 1440);
+  const days = minutes === null ? null : calendarDays;
   const hours = minutes === null ? null : Math.floor((Math.max(0, minutes) % 1440) / 60);
   const mins = minutes === null ? null : Math.max(0, minutes) % 60;
-  const live = minutes !== null && minutes <= 0;
+  // «ora» solo per le tre ore dopo l'inizio (come il conto in cima alla carta): poi l'anello si spegne invece di restare «ora» per sempre.
+  const live = minutes !== null && minutes <= 0 && minutes > -180;
 
   return (
     <div className="lgc-ring" data-countdown>
@@ -49,7 +56,7 @@ export function RingCountdown({ at }: { at: string }) {
             <b>{days}</b>
             <small>{days === 1 ? "GIORNO" : "GIORNI"}</small>
           </>
-        ) : days === 0 ? (
+        ) : days === 0 && minutes !== null && minutes > 0 ? (
           <>
             <b>{hours}h</b>
             <small>{mins} MIN</small>

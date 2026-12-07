@@ -29,7 +29,7 @@ export function EventSheet({ event, data, closeHref, logos }: { event: CalendarE
               <span className="lg-cap lg-cap--blue">{eventKind(event)}</span>
               {isMatch && <CatPill category={event.category} />}
             </div>
-            {isMatch ? (
+            {isMatch && !event.isTournament ? (
               <div className="lgt-vs" data-cat={event.category ?? undefined}>
                 <TeamBadge name={event.isHome ? "Volley Lignano" : event.opponent} ours={event.isHome} src={event.isHome ? null : logos?.[logoKey(event.category, event.opponent)]} size="lg" />
                 <span aria-hidden>vs</span>
