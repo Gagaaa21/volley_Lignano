@@ -36,7 +36,7 @@ Permessi **individuali**, **nessun gruppo** · «Copia permessi» con differenze
 | `GESTIONE-ACCESSI-PAGINA-E-MATRICE.md` | catalogo (Convocazioni con «notificare», 61 coppie); §3.1 notifiche in tre operazioni; «Perché può?» e «persone senza permessi»; tabella di verifica con rientro, salvataggio combinato, navigazione; domande aggiornate | direttive 4, 5.4, 6 |
 | `NAVIGAZIONE-E-DASHBOARD.md` | barra «cinque posti compresi Oggi»; **verifica sulle 7 configurazioni reali** (A–G, due squadre, Developer) al posto degli esempi dimostrativi | direttiva 7 |
 | `PIANO-DI-SVILUPPO.md` | B0–B8 precisati (rientro, manifesto, FK); **tabella delle dipendenze**; §10 aggiornamento | direttive 10 e 11 |
-| `RESOCONTO-PER-CHATGPT.md` | §00 e §9 riscritti; elenco documenti; conteggi (1012 prove) | resoconto coerente con i documenti |
+| `RESOCONTO-PER-CHATGPT.md` | §00 e §9 riscritti; elenco documenti; conteggi (1013 prove) | resoconto coerente con i documenti |
 | `AUDIT-FUNZIONALE-E-RUOLI.md`, `MAPPA-SITO.md`, `AUDIT.md`, `REVISIONE-ANTEPRIMA-E-PROPOSTE.md` | note e righe sui ruoli segnate come superate; niente «nega vince» | eliminare le contraddizioni col vecchio modello |
 | **Nuovo** `INVENTARIO-ACCESSI.md` | elenco generato in sola lettura di pagine, API, azioni e guardie; 27 file che leggono `allowedPages` | base della verifica 5.6 |
 | **Nuovo** `FLUSSI-OPERATIVI.md` | 8 flussi con partenza, tocchi, schermate, operazioni, riduzione, permessi | direttiva 8 |
