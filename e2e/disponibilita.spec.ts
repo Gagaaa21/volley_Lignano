@@ -135,7 +135,7 @@ test("il genitore dice solo «Non ci sarà» dal suo link; lo staff vede le asse
     // Le assenze hanno la loro sezione nel menu, con i link per i genitori; in Atlete non ci sono più.
     await page.goto("/admin/presenze/atlete");
     await expect(page.getByRole("link", { name: "Link per i genitori" })).toHaveCount(0);
-    await page.locator('[data-tour="nav-assenze"]').click();
+    await page.locator('[data-tour="nav-assenze"]:visible').first().click();
     await page.waitForURL(/\/admin\/assenze$/);
     await page.locator('[data-tour="section-assenze-tabs"]').getByRole("link", { name: "Link per i genitori" }).click();
     await page.waitForURL(/\/admin\/assenze\/link$/);
