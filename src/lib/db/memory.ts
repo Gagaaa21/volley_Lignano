@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import type { PermissionLogEntry } from "@/lib/auth/permissions";
 import { seedDemo } from "@/lib/db/demoSeed";
 import { ADMIN_PAGES, CATEGORIES, LIVE_SCORE_TTL_MS, TEAMS } from "@/lib/types";
 import type {
@@ -92,6 +93,9 @@ export interface MemoryStore {
   pushSubscriptions: PushSubscriptionRecord[];
   staff: StaffMember[];
   staffSeeded: boolean;
+  /** Permessi individuali per persona e registro delle modifiche (prove locali e modalità prova). */
+  staffGrants: Record<string, string[]>;
+  permissionLog: PermissionLogEntry[];
   liveScoreState: { state: LiveScoreState; updatedAt: string } | null;
 }
 
@@ -119,6 +123,8 @@ export function createEmptyStore(): MemoryStore {
     pushSubscriptions: [],
     staff: [],
     staffSeeded: false,
+    staffGrants: {},
+    permissionLog: [],
     liveScoreState: null,
   };
 }
@@ -168,6 +174,8 @@ export function createMemoryRepo(store: MemoryStore): Repo {
   store.federationDecisions ??= [];
   store.appSettings ??= {};
   store.certificatePhotos ??= {};
+  store.staffGrants ??= {};
+  store.permissionLog ??= [];
   const federationSources = store.federationSources;
   const federationSnapshots = store.federationSnapshots;
   const federationDecisions = store.federationDecisions;
@@ -569,6 +577,37 @@ export function createMemoryRepo(store: MemoryStore): Repo {
         updatedAt: now,
       };
       return matchPredictions[idx];
+    },
+
+    async listAllStaffGrants() {
+      return Object.fromEntries(Object.entries(store.staffGrants).map(([id, grants]) => [id, [...grants]]));
+    },
+    async getStaffGrants(staffId) {
+      return [...(store.staffGrants[staffId] ?? [])];
+    },
+    async replaceStaffGrants(input) {
+      const before = [...(store.staffGrants[input.staffId] ?? [])].sort();
+      const after = [...new Set(input.grants)].sort();
+      store.staffGrants[input.staffId] = after;
+      store.permissionLog.push({
+        id: store.permissionLog.length + 1,
+        at: new Date().toISOString(),
+        actorId: input.actorId,
+        actorLabel: input.actorLabel,
+        subjectStaffId: input.staffId,
+        subjectLabel: input.subjectLabel,
+        kind: input.kind,
+        copiedFrom: input.copiedFrom ?? null,
+        before,
+        after,
+      });
+    },
+    async listPermissionLog(staffId, limit) {
+      return store.permissionLog
+        .filter((entry) => staffId === null || entry.subjectStaffId === staffId)
+        .slice()
+        .reverse()
+        .slice(0, limit);
     },
 
     async listStaff() {

@@ -6,6 +6,7 @@ import type {
   FederationSourceInput,
 } from "@/lib/federation/types";
 import type { MatchScout, MatchScoutInput, SaveMatchScoutResult } from "@/lib/scout/types";
+import type { PermissionLogEntry, ReplaceGrantsInput } from "@/lib/auth/permissions";
 import type { AthleteFamilyLink, MatchAvailability, MatchAvailabilityInput } from "@/lib/availability/types";
 import type { MatchReporting, ReportingRules } from "@/lib/availability/reporting";
 import type { MedicalCertificate } from "@/lib/medical/certificate";
@@ -198,6 +199,14 @@ export interface Repo {
     staffId: string,
     input: MatchPredictionInput,
   ): Promise<MatchPrediction>;
+
+  // Permessi individuali (V2): righe «funzione:azione:ambito» per persona e registro delle modifiche (in sola aggiunta).
+  /** Tutti i permessi, per persona (chiave = id dello staff). Solo lettura: il sito decide ancora con i permessi di oggi finché la modalità è «off». */
+  listAllStaffGrants(): Promise<Record<string, string[]>>;
+  getStaffGrants(staffId: string): Promise<string[]>;
+  /** Sostituisce i permessi di UNA persona e scrive nel registro l'istantanea completa prima/dopo. Non tocca altro. */
+  replaceStaffGrants(input: ReplaceGrantsInput): Promise<void>;
+  listPermissionLog(staffId: string | null, limit: number): Promise<PermissionLogEntry[]>;
 
   // Staff
   listStaff(): Promise<StaffMember[]>;

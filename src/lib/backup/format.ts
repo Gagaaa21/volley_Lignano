@@ -29,6 +29,8 @@ const PAGE_SIZE = 1000;
  */
 export const BACKUP_TABLES: readonly { name: string; key: readonly string[] }[] = [
   { name: "staff", key: ["id"] },
+  { name: "staff_permissions", key: ["staff_id", "resource", "action", "scope"] },
+  { name: "permission_audit_log", key: ["id"] },
   { name: "athletes", key: ["id"] },
   { name: "matches", key: ["id"] },
   { name: "training_sessions", key: ["id"] },

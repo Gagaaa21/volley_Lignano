@@ -1,4 +1,5 @@
 import "server-only";
+import type { PermissionLogEntry } from "@/lib/auth/permissions";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
 import { CATEGORIES, LIVE_SCORE_TTL_MS, TEAMS } from "@/lib/types";
 import type {
@@ -1127,6 +1128,75 @@ export const supabaseRepo: Repo = {
       .select("*")
       .single();
     return matchPredictionFromRow(unwrap(result) as MatchPredictionRow);
+  },
+
+  async listAllStaffGrants() {
+    const db = getSupabaseAdmin();
+    const { data, error } = await db.from("staff_permissions").select("staff_id, resource, action, scope");
+    if (error) throw new Error(error.message);
+    const out: Record<string, string[]> = {};
+    for (const row of (data ?? []) as { staff_id: string; resource: string; action: string; scope: string }[]) {
+      (out[row.staff_id] ??= []).push(`${row.resource}:${row.action}:${row.scope}`);
+    }
+    return out;
+  },
+  async getStaffGrants(staffId) {
+    const db = getSupabaseAdmin();
+    const { data, error } = await db.from("staff_permissions").select("resource, action, scope").eq("staff_id", staffId);
+    if (error) throw new Error(error.message);
+    return ((data ?? []) as { resource: string; action: string; scope: string }[]).map((row) => `${row.resource}:${row.action}:${row.scope}`);
+  },
+  async replaceStaffGrants(input) {
+    const db = getSupabaseAdmin();
+    const before = (await supabaseRepo.getStaffGrants(input.staffId)).sort();
+    const after = [...new Set(input.grants)].sort();
+    const beforeSet = new Set(before);
+    const afterSet = new Set(after);
+    // Prima si aggiunge, poi si toglie: se qualcosa si interrompe a metà, la persona non resta mai con meno del necessario di quanto
+    // previsto per errore (e il registro, scritto per ultimo, non descrive una modifica non avvenuta).
+    const toAdd = after.filter((g) => !beforeSet.has(g)).map((g) => {
+      const [resource, action, scope] = g.split(":");
+      return { staff_id: input.staffId, resource, action, scope, created_by: input.actorId };
+    });
+    if (toAdd.length > 0) {
+      const { error } = await db.from("staff_permissions").insert(toAdd);
+      if (error) throw new Error(error.message);
+    }
+    for (const g of before.filter((x) => !afterSet.has(x))) {
+      const [resource, action, scope] = g.split(":");
+      const { error } = await db.from("staff_permissions").delete().eq("staff_id", input.staffId).eq("resource", resource).eq("action", action).eq("scope", scope);
+      if (error) throw new Error(error.message);
+    }
+    const { error: logError } = await db.from("permission_audit_log").insert({
+      actor_id: input.actorId,
+      actor_label: input.actorLabel,
+      subject_staff_id: input.staffId,
+      subject_label: input.subjectLabel,
+      kind: input.kind,
+      copied_from: input.copiedFrom ?? null,
+      before_snapshot: { grants: before },
+      after_snapshot: { grants: after },
+    });
+    if (logError) throw new Error(logError.message);
+  },
+  async listPermissionLog(staffId, limit) {
+    const db = getSupabaseAdmin();
+    let query = db.from("permission_audit_log").select("*").order("id", { ascending: false }).limit(limit);
+    if (staffId !== null) query = query.eq("subject_staff_id", staffId);
+    const { data, error } = await query;
+    if (error) throw new Error(error.message);
+    return ((data ?? []) as Record<string, unknown>[]).map((row): PermissionLogEntry => ({
+      id: Number(row.id),
+      at: String(row.at),
+      actorId: (row.actor_id as string | null) ?? null,
+      actorLabel: (row.actor_label as string | null) ?? null,
+      subjectStaffId: (row.subject_staff_id as string | null) ?? null,
+      subjectLabel: (row.subject_label as string | null) ?? null,
+      kind: String(row.kind),
+      copiedFrom: (row.copied_from as string | null) ?? null,
+      before: ((row.before_snapshot as { grants?: string[] } | null)?.grants ?? null),
+      after: ((row.after_snapshot as { grants?: string[] } | null)?.grants ?? null),
+    }));
   },
 
   async listStaff() {

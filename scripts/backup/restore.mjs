@@ -28,6 +28,8 @@ const PHOTO_BUCKET = "medical-certificates";
 /** Le tabelle nell'ordine in cui si possono scrivere (prima i genitori, poi le figlie). */
 export const RESTORE_ORDER = [
   "staff",
+  "staff_permissions",
+  "permission_audit_log",
   "athletes",
   "matches",
   "training_sessions",
@@ -54,6 +56,8 @@ export const RESTORE_ORDER = [
 /** La chiave primaria di ogni tabella (per l'upsert). */
 const CONFLICT = {
   staff: "id",
+  staff_permissions: "staff_id,resource,action,scope",
+  permission_audit_log: "id",
   athletes: "id",
   matches: "id",
   training_sessions: "id",
@@ -129,6 +133,11 @@ export function summarize(doc) {
   }
   const extra = Object.keys(doc.tables ?? {}).filter((name) => !RESTORE_ORDER.includes(name));
   if (extra.length > 0) lines.push(`  ATTENZIONE: tabelle nel file ma non nell'elenco del ripristino: ${extra.join(", ")}`);
+  if ((doc.tables?.permission_audit_log ?? []).length > 0) {
+    console.log("\nDa fare nell'editor SQL dopo il ripristino (il contatore del registro dei permessi riparte da 1):");
+    console.log("  select setval(pg_get_serial_sequence('public.permission_audit_log','id'), (select coalesce(max(id), 1) from public.permission_audit_log));");
+  }
+
   const photos = doc.storage?.[PHOTO_BUCKET] ?? [];
   lines.push(`  ${"foto dei certificati".padEnd(28)} ${String(photos.length).padStart(6)} file`);
   lines.push(`Totale: ${total} righe.`);
@@ -146,7 +155,9 @@ async function restore(doc) {
     const rows = doc.tables?.[name] ?? [];
     for (let i = 0; i < rows.length; i += 200) {
       const chunk = rows.slice(i, i + 200);
-      const { error } = await db.from(name).upsert(chunk, { onConflict: CONFLICT[name] });
+      // Il registro dei permessi è in sola aggiunta (un trigger blocca ogni UPDATE): si inseriscono solo le righe che mancano.
+      const options = name === "permission_audit_log" ? { onConflict: CONFLICT[name], ignoreDuplicates: true } : { onConflict: CONFLICT[name] };
+      const { error } = await db.from(name).upsert(chunk, options);
       if (error) throw new Error(`${name}: ${error.message}`);
     }
     const { count, error } = await db.from(name).select("*", { count: "exact", head: true });

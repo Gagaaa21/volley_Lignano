@@ -188,6 +188,10 @@ const ALWAYS_REAL_METHODS = new Set<keyof Repo>([
   "setStaffPassword",
   "markGuideSeen",
   "deleteStaff",
+  "listAllStaffGrants",
+  "getStaffGrants",
+  "replaceStaffGrants",
+  "listPermissionLog",
   // Dati esterni (federazione): letti e aggiornati sempre sull'archivio vero.
   // Solo le decisioni degli admin, che riguardano le partite, seguono la sandbox.
   "listFederationSources",

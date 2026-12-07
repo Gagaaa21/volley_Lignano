@@ -4,6 +4,17 @@ import { redirect } from "next/navigation";
 import { getActiveRepo } from "@/lib/db";
 import { getSession, type SessionPayload } from "@/lib/auth/session";
 import {
+  OWNER_PAGE,
+  PRIMARY_RESOURCE,
+  canDeveloper,
+  canWithGrants,
+  canWithGrantsAnyScope,
+  parseMode,
+  type Action,
+  type PermissionMode,
+  type Resource,
+} from "@/lib/auth/permissions";
+import {
   TEAMS,
   isPageAvailableForTeam,
   type AdminPage,
@@ -63,11 +74,128 @@ export async function requireStaffPage(page: AdminPage): Promise<SessionPayload>
   const team = await resolveActiveTeam(session);
   if (!isPageAvailableForTeam(page, team)) redirect("/admin");
 
+  // Permessi individuali (V2): con la modalità accesa per questa persona decidono loro («vedere» la funzione principale della pagina);
+  // altrimenti, e con la modalità «off» o «ombra», decide il sistema di oggi, identico a prima.
+  const mode = await getPermissionMode();
+  if (await v2DecidesFor(session, mode)) {
+    if (!(await v2Allows(session, PRIMARY_RESOURCE[page], "view", { team }))) redirect("/admin");
+    return session;
+  }
+
   if (session.role === "dev") return session;
 
   const staff = await getOwnStaff(session.sub);
   if (!staff || !staff.allowedPages.includes(page)) redirect("/admin");
 
+  if (mode === "shadow") await shadowCompare(session, PRIMARY_RESOURCE[page], "view", { team }, true);
+  return session;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// Permessi individuali (Volley Lignano 2.0). Con la modalità «off» (predefinita) NIENTE di ciò che segue cambia il comportamento
+// del sito: requirePermission() si appoggia a requireStaffPage() della pagina di oggi. Vedi docs/volley-2.0/PERMESSI-V2-PROPOSTA-TECNICA.md.
+// ---------------------------------------------------------------------------------------------------------------------------
+
+/**
+ * Modalità di attivazione: «off» (solo il sistema di oggi) · «shadow» (decide quello di oggi, il nuovo si calcola e si registra la
+ * differenza) · «canary» (decide il nuovo solo per le persone elencate in `permissions_v2_staff`) · «on» (decide il nuovo per tutti).
+ * La variabile VL_PERMISSIONS_V2_MODE serve SOLO alle prove locali. Assente o sconosciuta = «off».
+ */
+export const getPermissionMode = cache(async (): Promise<PermissionMode> => {
+  const forced = process.env.VL_PERMISSIONS_V2_MODE;
+  if (forced) return parseMode(forced);
+  return (await readSetting("permissions_v2_mode")) as PermissionMode;
+});
+
+const getCanaryStaff = cache(async (): Promise<Set<string>> => {
+  const forced = process.env.VL_PERMISSIONS_V2_STAFF;
+  const raw = forced ?? (await readSetting("permissions_v2_staff", false)) ?? "";
+  return new Set(raw.split(",").map((value) => value.trim()).filter(Boolean));
+});
+
+// Le due impostazioni si leggono dal database al massimo ogni 10 secondi per ogni istanza del server (non a ogni richiesta): una
+// modifica vale entro pochi secondi, e con la modalità «off» le pagine non fanno una lettura in più ogni volta.
+const SETTING_TTL_MS = 10_000;
+const settingCache = new Map<string, { value: string | null; at: number }>();
+async function readSetting(key: string, asMode = true): Promise<string | null> {
+  const hit = settingCache.get(key);
+  if (hit && Date.now() - hit.at < SETTING_TTL_MS) return asMode ? parseMode(hit.value) : hit.value;
+  const repo = await getActiveRepo();
+  const value = await repo.getAppSetting(key);
+  settingCache.set(key, { value, at: Date.now() });
+  return asMode ? parseMode(value) : value;
+}
+
+/** I permessi individuali di una persona (una lettura per richiesta, come getOwnStaff). */
+export const getOwnGrants = cache(async (id: string): Promise<Set<string>> => {
+  const repo = await getActiveRepo();
+  return new Set(await repo.getStaffGrants(id));
+});
+
+async function v2DecidesFor(session: SessionPayload, mode: PermissionMode): Promise<boolean> {
+  if (mode === "on") return true;
+  if (mode === "canary") return (await getCanaryStaff()).has(session.sub);
+  return false;
+}
+
+export interface PermissionRecord {
+  /** Squadra e categoria del DATO richiesto, ricavate dal record sul server (mai dal client o dal cookie). */
+  team?: TrainingTeam;
+  category?: string | null;
+}
+
+/** La decisione del sistema nuovo. Un Developer: sempre sì dove la funzione esiste per la squadra; un Admin: serve una riga che copra il dato. */
+async function v2Allows(session: SessionPayload, resource: Resource, action: Action, record: PermissionRecord): Promise<boolean> {
+  const team = record.team ?? (await resolveActiveTeam(session));
+  if (session.role === "dev") return canDeveloper(resource, action, team);
+  const staff = await getOwnStaff(session.sub);
+  if (!staff || !staff.allowedTeams.includes(team)) return false;
+  const grants = await getOwnGrants(session.sub);
+  return record.category === undefined
+    ? canWithGrantsAnyScope(grants, resource, action, team)
+    : canWithGrants(grants, resource, action, team, record.category);
+}
+
+/** La decisione del sistema di oggi per (funzione, azione): la pagina «proprietaria» della funzione, come requireStaffPage(). */
+async function legacyAllows(session: SessionPayload, resource: Resource, record: PermissionRecord): Promise<boolean> {
+  const page = OWNER_PAGE[resource];
+  const team = record.team ?? (await resolveActiveTeam(session));
+  if (!isPageAvailableForTeam(page, team)) return false;
+  if (session.role === "dev") return true;
+  const staff = await getOwnStaff(session.sub);
+  return !!staff && staff.allowedPages.includes(page);
+}
+
+/** Modalità «ombra»: decide il sistema di oggi; se il nuovo avrebbe deciso diversamente si registra SOLO funzione e azione (nessun dato personale). */
+async function shadowCompare(session: SessionPayload, resource: Resource, action: Action, record: PermissionRecord, legacy: boolean): Promise<void> {
+  try {
+    const v2 = await v2Allows(session, resource, action, record);
+    if (v2 !== legacy) console.warn(`[permessi-v2] differenza in ombra: ${resource}:${action} oggi=${legacy ? "sì" : "no"} nuovo=${v2 ? "sì" : "no"}`);
+  } catch (error) {
+    console.error("[permessi-v2] confronto in ombra fallito:", error);
+  }
+}
+
+/** Questa persona può fare `action` su `resource`? (booleano: per API e pulsanti; per pagine e azioni usa requirePermission). */
+export async function canDo(session: SessionPayload, resource: Resource, action: Action, record: PermissionRecord = {}): Promise<boolean> {
+  const mode = await getPermissionMode();
+  if (await v2DecidesFor(session, mode)) return v2Allows(session, resource, action, record);
+  const legacy = await legacyAllows(session, resource, record);
+  if (mode === "shadow") await shadowCompare(session, resource, action, record, legacy);
+  return legacy;
+}
+
+/**
+ * Come requireStaffPage(), ma per (funzione, azione) e, dove serve, per il record: chi non può torna alla dashboard.
+ * Con la modalità «off» equivale ESATTAMENTE a requireStaffPage(pagina della funzione).
+ * Va chiamata PRIMA di qualunque scrittura; per le azioni che cambiano comportamento secondo i dati (crea o modifica, avviso richiesto)
+ * si chiama dopo aver letto l'input e prima di scrivere.
+ */
+export async function requirePermission(resource: Resource, action: Action, record: PermissionRecord = {}): Promise<SessionPayload> {
+  const mode = await getPermissionMode();
+  if (mode === "off") return requireStaffPage(OWNER_PAGE[resource]);
+  const session = await requireStaff();
+  if (!(await canDo(session, resource, action, record))) redirect("/admin");
   return session;
 }
 
