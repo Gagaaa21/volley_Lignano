@@ -2,7 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { requireStaffPage } from "@/lib/auth/guard";
+import { requirePermission } from "@/lib/auth/guard";
 import { getRepo } from "@/lib/db";
 import { ringCue } from "@/lib/diretta/realtimeServer";
 import {
@@ -38,7 +38,7 @@ const TEST_MODE_ERROR = "In «Modalità prova» la pulsantiera non va in diretta
  * grafica legge l'archivio vero.
  */
 export async function sendCueAction(kind: string): Promise<CueResult> {
-  const session = await requireStaffPage("scout");
+  const session = await requirePermission("scout", "update");
   if (!isCueKind(kind)) return { ok: false, error: "Tasto sconosciuto." };
   if (session.testMode) return { ok: false, error: TEST_MODE_ERROR };
   try {
@@ -67,7 +67,7 @@ export async function sendCueAction(kind: string): Promise<CueResult> {
 
 /** Carica un file audio per un tasto, al posto del suono di partenza o dove non c'è (mp3, m4a, ogg, wav; al massimo 400 kB). */
 export async function uploadCueSoundAction(formData: FormData): Promise<CueResult> {
-  const session = await requireStaffPage("scout");
+  const session = await requirePermission("scout", "update");
   const kind = String(formData.get("kind") ?? "");
   const file = formData.get("file");
   if (!isCueKind(kind)) return { ok: false, error: "Tasto sconosciuto." };
@@ -94,7 +94,7 @@ export async function uploadCueSoundAction(formData: FormData): Promise<CueResul
 
 /** Toglie il suono caricato: il Monster block torna al suo grido, gli altri tasti tornano senza suono. */
 export async function removeCueSoundAction(kind: string): Promise<CueResult> {
-  const session = await requireStaffPage("scout");
+  const session = await requirePermission("scout", "update");
   if (!isCueKind(kind)) return { ok: false, error: "Tasto sconosciuto." };
   if (session.testMode) return { ok: false, error: TEST_MODE_ERROR };
   try {
@@ -118,7 +118,7 @@ export type SilenceResult = { ok: true; message: string; silence: { id: string; 
  * nasconde tutto il resto; il campanello la fa comparire subito. Si spegne con «Termina» o da sola dopo qualche minuto.
  */
 export async function startSilenceAction(text: string): Promise<SilenceResult> {
-  const session = await requireStaffPage("scout");
+  const session = await requirePermission("scout", "update");
   if (session.testMode) return { ok: false, error: TEST_MODE_ERROR };
   try {
     const repo = await getRepo();
@@ -136,7 +136,7 @@ export async function startSilenceAction(text: string): Promise<SilenceResult> {
 
 /** Spegne il minuto di silenzio: la grafica torna com'era. */
 export async function stopSilenceAction(): Promise<SilenceResult> {
-  const session = await requireStaffPage("scout");
+  const session = await requirePermission("scout", "update");
   if (session.testMode) return { ok: false, error: TEST_MODE_ERROR };
   try {
     const repo = await getRepo();

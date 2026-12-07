@@ -40,7 +40,7 @@ type RouteContext = { params: Promise<{ matchId: string }> };
 
 export async function GET(_request: Request, { params }: RouteContext) {
   const { matchId } = await params;
-  const access = await requireScoutAccess(matchId);
+  const access = await requireScoutAccess(matchId, "view");
   if (!access.ok) return access.response;
 
   const scout = await withScoutStore(() => access.repo.getMatchScout(matchId));
@@ -50,7 +50,7 @@ export async function GET(_request: Request, { params }: RouteContext) {
 
 export async function PUT(request: Request, { params }: RouteContext) {
   const { matchId } = await params;
-  const access = await requireScoutAccess(matchId);
+  const access = await requireScoutAccess(matchId, "update");
   if (!access.ok) return access.response;
 
   const body = await request.json().catch(() => null);
@@ -85,7 +85,7 @@ export async function PUT(request: Request, { params }: RouteContext) {
 
 export async function DELETE(_request: Request, { params }: RouteContext) {
   const { matchId } = await params;
-  const access = await requireScoutAccess(matchId);
+  const access = await requireScoutAccess(matchId, "update");
   if (!access.ok) return access.response;
 
   const done = await withScoutStore(() => access.repo.deleteMatchScout(matchId));

@@ -8,7 +8,7 @@ import { it } from "date-fns/locale";
 import { z } from "zod";
 import { getActiveRepo } from "@/lib/db";
 import { expandTrainings } from "@/lib/calendar";
-import { canUseTeam, requireStaffPage, requireTeam } from "@/lib/auth/guard";
+import { canUseTeam, requireTeam, requirePermission } from "@/lib/auth/guard";
 import { notifyCalendarChange, notifyStaffChange } from "@/lib/push";
 import { formatDateLong, formatDateShort, formatWeekdays } from "@/lib/format";
 import { PUBLIC_CALENDAR_TAG } from "@/lib/publicCalendarData";
@@ -135,7 +135,7 @@ export async function saveTrainingAction(
   _prevState: TrainingFormState,
   formData: FormData,
 ): Promise<TrainingFormState> {
-  const session = await requireStaffPage("allenamenti");
+  const session = await requirePermission("allenamenti", "view");
   const values = readRawValues(formData);
   const parsed = parseTrainingForm(formData);
   if (!parsed.success) {
@@ -144,6 +144,9 @@ export async function saveTrainingAction(
 
   const id = formData.get("id")?.toString();
   const notify = formData.get("notify") === "on";
+  // Crea o modifica: il permesso giusto si sceglie dopo aver letto l'input e PRIMA di qualunque scrittura; un avviso richiesto senza «Notificare» si rifiuta.
+  await requirePermission("allenamenti", id ? "update" : "create");
+  if (notify) await requirePermission("allenamenti", "notify");
   // Un torneo è per natura un evento singolo: forza "once" anche se il
   // checkbox è stato spuntato senza passare dai radio Settimanale/Singolo
   // giorno (es. submit rapido), qualunque cosa sia arrivata dal client.
@@ -228,7 +231,7 @@ export async function saveTrainingAction(
 }
 
 export async function setOccurrencePlanAction(formData: FormData): Promise<void> {
-  const session = await requireStaffPage("allenamenti");
+  const session = await requirePermission("allenamenti", "update");
   const ruleId = formData.get("ruleId")?.toString();
   const date = formData.get("date")?.toString();
   const planId = formData.get("planId")?.toString();
@@ -258,7 +261,7 @@ export async function setOccurrencePlanAction(formData: FormData): Promise<void>
 }
 
 export async function removeOccurrencePlanAction(formData: FormData): Promise<void> {
-  const session = await requireStaffPage("allenamenti");
+  const session = await requirePermission("allenamenti", "update");
   const ruleId = formData.get("ruleId")?.toString();
   const date = formData.get("date")?.toString();
   if (!ruleId || !date) return;
@@ -276,7 +279,8 @@ export async function removeOccurrencePlanAction(formData: FormData): Promise<vo
 }
 
 export async function deleteTrainingAction(formData: FormData): Promise<void> {
-  const session = await requireStaffPage("allenamenti");
+  const session = await requirePermission("allenamenti", "delete");
+  await requirePermission("allenamenti", "notify");
   const id = formData.get("id")?.toString();
   if (!id) return;
   const repo = await getActiveRepo();
@@ -309,10 +313,11 @@ export async function deleteTrainingAction(formData: FormData): Promise<void> {
  * "notify" avvisa chi segue il calendario; con "redirectTo" (solo pagine
  * dell'area tecnici) ci torna dopo, es. dalla pagina del giorno annullato. */
 export async function skipTrainingOccurrenceAction(formData: FormData): Promise<void> {
-  const session = await requireStaffPage("allenamenti");
+  const session = await requirePermission("allenamenti", "update");
   const ruleId = formData.get("ruleId")?.toString();
   const date = formData.get("date")?.toString();
   const notify = formData.get("notify") === "on";
+  if (notify) await requirePermission("allenamenti", "notify");
   const redirectTo = formData.get("redirectTo")?.toString();
   if (!ruleId || !date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
 
@@ -352,10 +357,11 @@ export async function skipTrainingOccurrenceAction(formData: FormData): Promise<
 
 /** Ripristina una data precedentemente saltata (vedi skipTrainingOccurrenceAction). */
 export async function restoreTrainingOccurrenceAction(formData: FormData): Promise<void> {
-  const session = await requireStaffPage("allenamenti");
+  const session = await requirePermission("allenamenti", "update");
   const ruleId = formData.get("ruleId")?.toString();
   const date = formData.get("date")?.toString();
   const notify = formData.get("notify") === "on";
+  if (notify) await requirePermission("allenamenti", "notify");
   if (!ruleId || !date) return;
 
   const repo = await getActiveRepo();
@@ -420,9 +426,10 @@ export async function saveOccurrenceOverrideAction(
   _prevState: OccurrenceOverrideState,
   formData: FormData,
 ): Promise<OccurrenceOverrideState> {
-  const session = await requireStaffPage("allenamenti");
+  const session = await requirePermission("allenamenti", "update");
   const reset = formData.get("intent") === "reset";
   const notify = formData.get("notify") === "on";
+  if (notify) await requirePermission("allenamenti", "notify");
   const parsed = occurrenceOverrideSchema.safeParse({
     ruleId: formData.get("ruleId")?.toString() ?? "",
     date: formData.get("date")?.toString() ?? "",

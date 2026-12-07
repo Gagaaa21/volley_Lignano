@@ -1,5 +1,5 @@
 import { getActiveRepo } from "@/lib/db";
-import { requireStaffPage, resolveActiveTeam } from "@/lib/auth/guard";
+import { requirePermission, resolveActiveTeam } from "@/lib/auth/guard";
 import { summarizeAttendance } from "@/lib/attendanceSummary";
 import { buildCsv } from "@/lib/csv";
 import { isAttendanceSessionCounted } from "@/lib/minivolleyAttendance";
@@ -11,7 +11,7 @@ import { CATEGORY_LABELS, MINIVOLLEY_GROUP_LABELS } from "@/lib/category";
  * totale è il numero di sedute registrate per la squadra, non la somma
  * degli status nel record dell'atleta. */
 export async function GET() {
-  const session = await requireStaffPage("presenze");
+  const session = await requirePermission("presenze", "export");
   const team = await resolveActiveTeam(session);
   const isMini = team === "minivolley";
   const repo = await getActiveRepo();

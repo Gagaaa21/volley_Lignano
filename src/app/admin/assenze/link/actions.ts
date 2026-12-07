@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getActiveRepo } from "@/lib/db";
-import { requireStaffPage } from "@/lib/auth/guard";
+import { requirePermission } from "@/lib/auth/guard";
 import { isAvailabilityTableMissing } from "@/lib/availability/missing";
 import { canUseFamilyLink } from "@/lib/availability/rules";
 import { newFamilyToken } from "@/lib/availability/token";
@@ -14,8 +14,8 @@ import { newFamilyToken } from "@/lib/availability/token";
 
 const PAGE = "/admin/assenze/link";
 
-async function guard() {
-  await requireStaffPage("partite");
+async function guard(action: "create" | "update") {
+  await requirePermission("link_famiglia", action);
   return getActiveRepo();
 }
 
@@ -33,7 +33,7 @@ const athleteIdOf = (formData: FormData) => formData.get("athleteId")?.toString(
 
 /** Crea il link di un'atleta che non ce l'ha. */
 export async function createFamilyLinkAction(formData: FormData) {
-  const repo = await guard();
+  const repo = await guard("create");
   const athleteId = athleteIdOf(formData);
   await guarded(async () => {
     const athlete = await repo.getAthlete(athleteId);
@@ -43,7 +43,7 @@ export async function createFamilyLinkAction(formData: FormData) {
 
 /** Crea i link a tutte le atlete attive che non ne hanno uno. */
 export async function createMissingFamilyLinksAction() {
-  const repo = await guard();
+  const repo = await guard("create");
   await guarded(async () => {
     const [athletes, links] = await Promise.all([repo.listAthletes({ team: "u14u15" }), repo.listAthleteFamilyLinks()]);
     const have = new Set(links.map((link) => link.athleteId));
@@ -57,7 +57,7 @@ export async function createMissingFamilyLinksAction() {
 
 /** Sostituisce il codice del link: quello vecchio smette subito di funzionare. */
 export async function rotateFamilyLinkAction(formData: FormData) {
-  const repo = await guard();
+  const repo = await guard("update");
   const athleteId = athleteIdOf(formData);
   await guarded(async () => {
     const athlete = await repo.getAthlete(athleteId);

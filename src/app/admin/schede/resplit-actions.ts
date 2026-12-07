@@ -2,7 +2,7 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { getActiveRepo } from "@/lib/db";
-import { requireStaffPage } from "@/lib/auth/guard";
+import { requirePermission } from "@/lib/auth/guard";
 import { splitTrainingPlanWithAI, type AIFailure } from "@/lib/aiTrainingPlanParser";
 import {
   cleanTrainingText,
@@ -47,7 +47,7 @@ export interface PlanSplitCheck {
  * nuovo. Non salva nulla: restituisce le proposte, da confermare una per una.
  */
 export async function checkPlanSplitsAction(planIds: string[]): Promise<PlanSplitCheck> {
-  await requireStaffPage("schede");
+  await requirePermission("schede", "update");
   const repo = await getActiveRepo();
   const ids = [...new Set(planIds)].slice(0, MAX_PLANS_PER_CHECK);
 
@@ -90,7 +90,7 @@ export interface ApplyPlanSplitState {
  * nessun testo arriva dal browser, quindi nulla può essere inventato o perso.
  */
 export async function applyPlanSplitAction(planId: string, headings: BlockHeading[]): Promise<ApplyPlanSplitState> {
-  await requireStaffPage("schede");
+  await requirePermission("schede", "update");
   if (!Array.isArray(headings) || headings.length === 0 || headings.length > 60) {
     return { error: "Proposta non valida." };
   }

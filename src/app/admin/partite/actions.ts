@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { updateTag } from "next/cache";
 import { z } from "zod";
 import { getActiveRepo } from "@/lib/db";
-import { requireStaffPage } from "@/lib/auth/guard";
+import { canDo, getPermissionMode, requirePermission } from "@/lib/auth/guard";
 import { notifyCalendarChange } from "@/lib/push";
 import { canPlayInCategory, categoryLabel } from "@/lib/category";
 import { parseClockTime } from "@/lib/clockTime";
@@ -123,7 +123,7 @@ export async function saveMatchAction(
   _prevState: MatchFormState,
   formData: FormData,
 ): Promise<MatchFormState> {
-  const session = await requireStaffPage("partite");
+  const session = await requirePermission("partite", "view");
   const values = readRawValues(formData);
   const parsed = parseMatchForm(formData);
   if (!parsed.success) {
@@ -132,6 +132,9 @@ export async function saveMatchAction(
 
   const id = formData.get("id")?.toString();
   const notify = formData.get("notify") === "on";
+  // Crea o modifica: il permesso giusto si sceglie dopo aver letto l'input e PRIMA di qualunque scrittura; un avviso richiesto senza «Notificare» si rifiuta.
+  await requirePermission("partite", id ? "update" : "create");
+  if (notify) await requirePermission("partite", "notify");
 
   // Un errore qui (es. Supabase lento/irraggiungibile) non deve far perdere
   // quanto digitato: si torna al form con un messaggio invece di lasciar
@@ -206,7 +209,7 @@ export interface MatchResultFormState {
 /** Il risultato di una partita giocata, dal suo riquadro «Risultato»: parziali set per set (o, per un torneo, una partita per
  * avversaria). Si salva da solo, senza toccare i dettagli, e avvisa con «Vinta 3-1» e i parziali. */
 export async function saveMatchResultAction(_prevState: MatchResultFormState, formData: FormData): Promise<MatchResultFormState> {
-  await requireStaffPage("partite");
+  await requirePermission("partite", "update");
   const id = formData.get("id")?.toString();
   if (!id) return { error: "Partita non valida." };
   const values = {
@@ -215,6 +218,7 @@ export async function saveMatchResultAction(_prevState: MatchResultFormState, fo
     tournamentGames: formData.get("tournamentGames")?.toString() ?? "[]",
   };
   const notify = formData.get("notify") === "on";
+  if (notify) await requirePermission("partite", "notify");
 
   try {
     const repo = await getActiveRepo();
@@ -261,7 +265,8 @@ export async function saveMatchResultAction(_prevState: MatchResultFormState, fo
 const DELETE_RETURN_PATHS = new Set(["/admin/partite", "/admin/partite/portale"]);
 
 export async function deleteMatchAction(formData: FormData): Promise<void> {
-  await requireStaffPage("partite");
+  await requirePermission("partite", "delete");
+  if (formData.get("notify") === "on") await requirePermission("partite", "notify");
   const id = formData.get("id")?.toString();
   if (!id) return;
   const requestedReturn = formData.get("returnTo")?.toString() ?? "";
@@ -359,7 +364,8 @@ export async function saveCallUpsAndLineupAction(
   _prevState: CallUpsAndLineupFormState,
   formData: FormData,
 ): Promise<CallUpsAndLineupFormState> {
-  const session = await requireStaffPage("partite");
+  // Il permesso preciso (convocazioni/formazioni/avviso) si controlla più sotto, dopo aver calcolato che cosa cambia e PRIMA di scrivere.
+  const session = await requirePermission("convocazioni", "view");
   const matchId = formData.get("matchId")?.toString();
   if (!matchId) return { error: "Partita non valida." };
 
@@ -397,14 +403,31 @@ export async function saveCallUpsAndLineupAction(
     }
   }
 
+  // SALVATAGGIO COMBINATO «tutto o niente»: con i permessi individuali si calcola che cosa è cambiato davvero, si verifica TUTTO ciò che serve
+  // (convocazioni, formazioni, avviso) prima di scrivere e, se manca anche solo un permesso, si rifiuta l'intero salvataggio dicendo quale.
+  // Con la modalità «off» si scrive come sempre entrambe le parti: nessun cambiamento di comportamento.
+  const strict = (await getPermissionMode()) !== "off";
+  const sameIds = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((id) => b.includes(id));
+  const storedLineup = strict ? await repo.getMatchLineup(matchId) : null;
+  const callUpsChanged = !strict || !sameIds(match.calledUpAthleteIds, calledUpAthleteIds);
+  const lineupChanged =
+    !strict ||
+    JSON.stringify(normalizeSets(parsed.data.sets, calledUpAthleteIds)) !== JSON.stringify(normalizeSets(storedLineup?.sets ?? [], calledUpAthleteIds));
+  const record = { team: match.team, category: match.category ?? null };
+  const missing: string[] = [];
+  if (callUpsChanged && !(await canDo(session, "convocazioni", "update", record))) missing.push("Convocazioni: modificare");
+  if (lineupChanged && !(await canDo(session, "formazioni", "update", record))) missing.push("Formazioni: modificare");
+  if (notify && !(await canDo(session, "convocazioni", "notify", record))) missing.push("Convocazioni: notificare");
+  if (missing.length > 0) {
+    return { error: `Non hai l'autorizzazione necessaria (${missing.join(", ")}). Nessuna modifica è stata salvata.` };
+  }
+
   const input: MatchInput = { ...matchToInput(match), calledUpAthleteIds };
   try {
-    await repo.updateMatch(matchId, input);
-    await repo.saveMatchLineup(
-      matchId,
-      { sets: normalizeSets(parsed.data.sets, calledUpAthleteIds) },
-      session.sub,
-    );
+    if (callUpsChanged) await repo.updateMatch(matchId, input);
+    if (lineupChanged) {
+      await repo.saveMatchLineup(matchId, { sets: normalizeSets(parsed.data.sets, calledUpAthleteIds) }, session.sub);
+    }
     // Avvisa solo se la lista delle convocate è cambiata (le formazioni restano allo staff).
     if (notify) await sendMatchNotice(callUpsNotice(match, match.calledUpAthleteIds, calledUpAthleteIds), match, matchId);
     revalidatePath(`/admin/partite/${matchId}`);

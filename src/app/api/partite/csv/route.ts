@@ -1,5 +1,5 @@
 import { getActiveRepo } from "@/lib/db";
-import { requireStaffPage, resolveActiveTeam } from "@/lib/auth/guard";
+import { filterByRecordPermission, requirePermission, resolveActiveTeam } from "@/lib/auth/guard";
 import { buildCsv } from "@/lib/csv";
 import { CATEGORY_LABELS, MATCH_NO_CATEGORY_LABEL } from "@/lib/category";
 import type { Match } from "@/lib/types";
@@ -28,10 +28,11 @@ function setsLabel(match: Match): string {
 }
 
 export async function GET() {
-  const session = await requireStaffPage("partite");
+  const session = await requirePermission("partite", "export");
   const team = await resolveActiveTeam(session);
   const repo = await getActiveRepo();
-  const matches = await repo.listMatches({ team });
+  // Con i permessi individuali accesi: solo le partite delle categorie esportabili (senza categoria solo con l'ambito di squadra intera).
+  const matches = await filterByRecordPermission(session, "partite", "export", await repo.listMatches({ team }), (m) => ({ team: m.team, category: m.category }));
 
   const rows = matches
     .slice()

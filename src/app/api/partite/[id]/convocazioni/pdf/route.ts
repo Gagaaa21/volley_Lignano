@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getActiveRepo } from "@/lib/db";
-import { getOwnStaff } from "@/lib/auth/guard";
+import { canDoFunction, canDoOnRecord } from "@/lib/auth/guard";
 import { getSession } from "@/lib/auth/session";
 import { buildConvocationPdf, resolveConvocatedIds } from "@/lib/pdf/convocationPdf";
 import { pdfFilename, pdfResponse } from "@/lib/pdf/report";
@@ -19,18 +19,16 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const session = await getSession();
   if (!session) return fail("Sessione scaduta: accedi di nuovo.", 401);
 
-  let allowedTeams: readonly string[] | null = null; // null = il Developer, senza limiti
-  if (session.role !== "dev") {
-    const staff = await getOwnStaff(session.sub);
-    if (!staff || !staff.allowedPages.includes("partite")) return fail("Non hai accesso alle partite.", 403);
-    allowedTeams = staff.allowedTeams;
-  }
+  // Prima la funzione (senza rivelare se la partita esiste), poi il dato: squadra e categoria si leggono dalla partita.
+  if (!(await canDoFunction(session, "convocazioni", "export"))) return fail("Non hai accesso alle partite.", 403);
 
   const { id } = await params;
   const repo = await getActiveRepo();
   const match = await repo.getMatch(id);
   if (!match) return fail("Partita non trovata.", 404);
-  if (allowedTeams && !allowedTeams.includes(match.team)) return fail("Non hai accesso a questa squadra.", 403);
+  if (!(await canDoOnRecord(session, "convocazioni", "export", { team: match.team, category: match.category ?? null }))) {
+    return fail("Non hai accesso a questa squadra.", 403);
+  }
 
   const wanted = resolveConvocatedIds(new URL(request.url).searchParams.get("ids"), match.calledUpAthleteIds);
   const athletes = (await repo.listAthletes({ team: match.team })).filter((athlete) => wanted.has(athlete.id));

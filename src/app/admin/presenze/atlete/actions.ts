@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { getActiveRepo } from "@/lib/db";
-import { requireStaffPage, resolveActiveTeam } from "@/lib/auth/guard";
+import { resolveActiveTeam, requirePermission } from "@/lib/auth/guard";
 import { parseMinivolleyBulkLine } from "@/lib/text";
 import { nameKey, parseAthleteBulkLine, parseJerseyNumber } from "@/lib/jersey";
 import type { Athlete, AthleteInput } from "@/lib/types";
@@ -38,7 +38,7 @@ export async function saveAthleteAction(
   _prevState: AthleteFormState,
   formData: FormData,
 ): Promise<AthleteFormState> {
-  const session = await requireStaffPage("presenze");
+  const session = await requirePermission("atlete", "view");
   const rawCategory = formData.get("category")?.toString().trim();
   const rawGroup = formData.get("group")?.toString().trim();
   const jerseyNumber = parseJerseyNumber(formData.get("jerseyNumber")?.toString());
@@ -57,6 +57,7 @@ export async function saveAthleteAction(
   }
 
   const id = formData.get("id")?.toString();
+  await requirePermission("atlete", id ? "update" : "create");
   let numberLost = false;
 
   // Un errore qui (es. Supabase lento/irraggiungibile) non deve far perdere
@@ -127,7 +128,7 @@ export async function bulkCreateAthletesAction(
   _prevState: BulkAthleteFormState,
   formData: FormData,
 ): Promise<BulkAthleteFormState> {
-  const session = await requireStaffPage("presenze");
+  const session = await requirePermission("atlete", "create");
   const team = await resolveActiveTeam(session);
 
   const rawCategory = formData.get("category")?.toString().trim();
@@ -230,7 +231,7 @@ export type SetJerseyResult = { ok: true; jerseyNumber: number | null } | { ok: 
 
 /** Cambia il solo numero di maglia di un'atleta, dall'elenco (campo accanto al nome). */
 export async function setAthleteJerseyAction(id: string, value: string): Promise<SetJerseyResult> {
-  const session = await requireStaffPage("presenze");
+  const session = await requirePermission("atlete", "update");
   const jerseyNumber = parseJerseyNumber(value);
   if (jerseyNumber === undefined) return { ok: false, error: "Scrivi un numero da 0 a 99." };
   try {
@@ -252,7 +253,7 @@ export async function setAthleteJerseyAction(id: string, value: string): Promise
 }
 
 export async function deleteAthleteAction(formData: FormData): Promise<void> {
-  await requireStaffPage("presenze");
+  await requirePermission("atlete", "delete");
   const id = formData.get("id")?.toString();
   if (!id) return;
   const repo = await getActiveRepo();

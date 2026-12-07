@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath, updateTag } from "next/cache";
 import { getActiveRepo } from "@/lib/db";
 import type { Repo } from "@/lib/db/repo";
-import { canUseTeam, requireStaffPage, resolveActiveTeam } from "@/lib/auth/guard";
+import { canDo, canUseTeam, requirePermission, resolveActiveTeam } from "@/lib/auth/guard";
 import { PUBLIC_CALENDAR_TAG } from "@/lib/publicCalendarData";
 import type { AttendanceSession, AttendanceSessionInput, AttendanceStatus, TrainingTeam } from "@/lib/types";
 import type { SessionPayload } from "@/lib/auth/session";
@@ -53,7 +53,7 @@ async function saveAttendance(
   readRecords: (athleteIds: string[]) => Record<string, AttendanceStatus>,
   where: string,
 ): Promise<{ error: string } | undefined> {
-  const session = await requireStaffPage("presenze");
+  const session = await requirePermission("presenze", "view");
 
   const sessionId = formData.get("sessionId")?.toString() || undefined;
   const trainingRuleId = formData.get("trainingRuleId")?.toString() || null;
@@ -70,6 +70,10 @@ async function saveAttendance(
     const repo = await getActiveRepo();
     const { existing, team } = await resolveExistingAndTeam(repo, session, sessionId, trainingRuleId, sessionDate);
     if (!(await canUseTeam(session, team))) return { error: "Non puoi registrare le presenze di questa squadra." };
+    // Crea o modifica: il permesso giusto, prima di qualunque scrittura (e senza redirect: qui si risponde con un messaggio).
+    if (!(await canDo(session, "presenze", sessionId || existing ? "update" : "create", { team }))) {
+      return { error: "Non hai il permesso di registrare o modificare le presenze di questa squadra." };
+    }
     const ofTeam = new Set((await repo.listAthletes({ team })).map((athlete) => athlete.id));
     const records = readRecords(athleteIds.filter((id) => ofTeam.has(id)));
 
@@ -130,7 +134,7 @@ export async function saveMiniAttendanceAction(
 }
 
 export async function deleteAttendanceSessionAction(formData: FormData): Promise<void> {
-  const session = await requireStaffPage("presenze");
+  const session = await requirePermission("presenze", "delete");
   const id = formData.get("id")?.toString();
   if (!id) return;
   const repo = await getActiveRepo();

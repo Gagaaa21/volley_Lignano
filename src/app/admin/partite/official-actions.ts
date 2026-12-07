@@ -3,7 +3,7 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { matchToInput } from "@/lib/matchInput";
 import { getActiveRepo, getRepo, type Repo } from "@/lib/db";
-import { requireStaffPage } from "@/lib/auth/guard";
+import { requirePermission } from "@/lib/auth/guard";
 import { CATEGORY_LABELS } from "@/lib/category";
 import { matchInputFromOfficial } from "@/lib/federation/calendarImport";
 import { MIN_NAME_SCORE, nameSimilarity, ourSide } from "@/lib/federation/matching";
@@ -120,7 +120,7 @@ export async function applyOfficialResultAction(
   _prevState: OfficialResultFormState,
   formData: FormData,
 ): Promise<OfficialResultFormState> {
-  const session = await requireStaffPage("partite");
+  const session = await requirePermission("partite", "update");
   const category = parseCategory(formData.get("category"));
   const externalId = text(formData.get("externalId"));
   const matchId = text(formData.get("matchId"));
@@ -184,7 +184,7 @@ export async function confirmAllResultsAction(
   _prevState: OfficialResultFormState,
   formData: FormData,
 ): Promise<OfficialResultFormState> {
-  const session = await requireStaffPage("partite");
+  const session = await requirePermission("partite", "update");
   const only = parseCategory(formData.get("category"));
   const categories: Category[] = only ? [only] : ["U14", "U15"];
 
@@ -232,7 +232,7 @@ export async function dismissOfficialResultAction(
   _prevState: OfficialResultFormState,
   formData: FormData,
 ): Promise<OfficialResultFormState> {
-  const session = await requireStaffPage("partite");
+  const session = await requirePermission("partite", "update");
   const category = parseCategory(formData.get("category"));
   const externalId = text(formData.get("externalId"));
   if (!category || !externalId) return { error: "Dati mancanti: aggiorna la pagina e riprova." };
@@ -258,7 +258,7 @@ export async function restoreOfficialResultAction(
   _prevState: OfficialResultFormState,
   formData: FormData,
 ): Promise<OfficialResultFormState> {
-  await requireStaffPage("partite");
+  await requirePermission("partite", "update");
   const category = parseCategory(formData.get("category"));
   const externalId = text(formData.get("externalId"));
   if (!category || !externalId) return { error: "Dati mancanti: aggiorna la pagina e riprova." };
@@ -276,7 +276,7 @@ export async function restoreOfficialResultAction(
 /** Pulsante «Aggiorna ora»: rilegge subito i gironi dal portale, al massimo
  * una volta ogni due minuti. */
 export async function refreshOfficialResultsAction(): Promise<OfficialResultFormState> {
-  await requireStaffPage("partite");
+  await requirePermission("partite", "update");
   try {
     const outcomes = await refreshFederation(await getRepo(), { minIntervalMs: MANUAL_REFRESH_MIN_INTERVAL_MS });
     revalidateAll();
@@ -307,10 +307,11 @@ export async function importOfficialCalendarAction(
   _prevState: OfficialResultFormState,
   formData: FormData,
 ): Promise<OfficialResultFormState> {
-  const session = await requireStaffPage("partite");
+  const session = await requirePermission("partite", "create");
   const category = parseCategory(formData.get("category"));
   const wanted = new Set(formData.getAll("externalId").map((value) => value.toString()));
   const notify = formData.get("notify") === "on";
+  if (notify) await requirePermission("partite", "notify");
   if (!category) return { error: "Dati mancanti: aggiorna la pagina e riprova." };
   if (wanted.size === 0) return { error: "Scegli almeno una partita da aggiungere." };
 
@@ -380,7 +381,7 @@ export async function linkOfficialGameAction(
   _prevState: OfficialResultFormState,
   formData: FormData,
 ): Promise<OfficialResultFormState> {
-  const session = await requireStaffPage("partite");
+  const session = await requirePermission("partite", "update");
   const category = parseCategory(formData.get("category"));
   const externalId = text(formData.get("externalId"));
   const matchId = text(formData.get("matchId"));
@@ -464,10 +465,11 @@ export async function updateOfficialGamesAction(
   _prevState: OfficialResultFormState,
   formData: FormData,
 ): Promise<OfficialResultFormState> {
-  await requireStaffPage("partite");
+  await requirePermission("partite", "update");
   const category = parseCategory(formData.get("category"));
   const wanted = new Set(formData.getAll("externalId").map((value) => value.toString()));
   const notify = formData.get("notify") === "on";
+  if (notify) await requirePermission("partite", "notify");
   if (!category) return { error: "Dati mancanti: aggiorna la pagina e riprova." };
   if (wanted.size === 0) return { error: "Scegli almeno una partita da aggiornare." };
 
@@ -519,7 +521,7 @@ export async function markFriendlyAction(
   _prevState: OfficialResultFormState,
   formData: FormData,
 ): Promise<OfficialResultFormState> {
-  await requireStaffPage("partite");
+  await requirePermission("partite", "update");
   const matchId = text(formData.get("matchId"));
   if (!matchId) return { error: "Dati mancanti: aggiorna la pagina e riprova." };
   try {

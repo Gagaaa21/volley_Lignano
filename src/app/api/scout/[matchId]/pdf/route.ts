@@ -8,7 +8,7 @@ import { requireScoutAccess, withScoutStore } from "@/lib/scout/access";
 /** Tabellino dello scout in PDF: il foglio come quelli delle leghe, sempre su tutta la partita. */
 export async function GET(_request: Request, { params }: { params: Promise<{ matchId: string }> }) {
   const { matchId } = await params;
-  const access = await requireScoutAccess(matchId);
+  const access = await requireScoutAccess(matchId, "export");
   if (!access.ok) return access.response;
 
   const scout = await withScoutStore(() => access.repo.getMatchScout(matchId));

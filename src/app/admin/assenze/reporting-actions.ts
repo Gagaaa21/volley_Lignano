@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getActiveRepo } from "@/lib/db";
-import { requireStaffPage } from "@/lib/auth/guard";
+import { requirePermission } from "@/lib/auth/guard";
 import { isAppSettingsMissing } from "@/lib/availability/missing";
 import {
   MAX_MATCH_MESSAGE_LENGTH,
@@ -43,7 +43,7 @@ function revalidateReporting(matchId?: string) {
 }
 
 export async function updateMatchReportingAction(matchId: string, change: ReportingChange): Promise<ReportingResult> {
-  const session = await requireStaffPage("partite");
+  const session = await requirePermission("assenze", "update");
   const id = typeof matchId === "string" ? matchId.trim().slice(0, 100) : "";
   const repo = await getActiveRepo();
   const match = id ? await repo.getMatch(id) : null;
@@ -111,7 +111,7 @@ export interface RulesFormState {
 
 /** Le regole per tutte le partite: giorni prima, ora di chiusura, pausa, avviso per i genitori. */
 export async function saveReportingRulesAction(_previous: RulesFormState, formData: FormData): Promise<RulesFormState> {
-  const session = await requireStaffPage("partite");
+  const session = await requirePermission("assenze", "update");
   const parsed = rulesFromInput({
     daysBefore: formData.get("daysBefore"),
     closingMode: formData.get("closingMode"),

@@ -2,7 +2,7 @@ import "server-only";
 import { NextResponse } from "next/server";
 import { getActiveRepo } from "@/lib/db";
 import type { Repo } from "@/lib/db/repo";
-import { getOwnStaff } from "@/lib/auth/guard";
+import { canDoFunction, canDoOnRecord } from "@/lib/auth/guard";
 import { getSession, type SessionPayload } from "@/lib/auth/session";
 import { isScoutable } from "@/lib/scout/match";
 import { isScoutTableMissing } from "@/lib/scout/missing";
@@ -30,22 +30,19 @@ function fail(message: string, status: number): ScoutAccess {
  * partita deve esistere, essere di campionato (o amichevole) di U14/U15 e di
  * una squadra che l'account può gestire.
  */
-export async function requireScoutAccess(matchId: string): Promise<ScoutAccess> {
+export async function requireScoutAccess(matchId: string, action: "view" | "update" | "export" = "view"): Promise<ScoutAccess> {
   const session = await getSession();
   if (!session) return fail("Sessione scaduta: accedi di nuovo.", 401);
 
-  let allowedTeams: readonly string[] | null = null; // null = il Developer, senza limiti
-  if (session.role !== "dev") {
-    const staff = await getOwnStaff(session.sub);
-    if (!staff || !staff.allowedPages.includes("scout")) return fail("Non hai accesso allo Scout.", 403);
-    allowedTeams = staff.allowedTeams;
-  }
+  if (!(await canDoFunction(session, "scout", action))) return fail("Non hai accesso allo Scout.", 403);
 
   const repo = await getActiveRepo();
   const match = await repo.getMatch(matchId);
   if (!match) return fail("Partita non trovata.", 404);
   if (!isScoutable(match)) return fail("Lo scout è disponibile per le partite di U14/U15, non per i tornei.", 400);
-  if (allowedTeams && !allowedTeams.includes(match.team)) return fail("Non hai accesso a questa squadra.", 403);
+  if (!(await canDoOnRecord(session, "scout", action, { team: match.team, category: match.category ?? null }))) {
+    return fail("Non hai accesso a questa squadra.", 403);
+  }
 
   return { ok: true, session, match, repo, sandboxed: session.role === "dev" && session.testMode === true };
 }
@@ -74,14 +71,11 @@ export type ScoutPermission = { ok: true; session: SessionPayload } | { ok: fals
  * partita in particolare (il manuale d'uso in PDF). Stesso controllo di
  * requireScoutAccess, con uno stato HTTP al posto del redirect.
  */
-export async function requireScoutPermission(): Promise<ScoutPermission> {
+export async function requireScoutPermission(action: "view" | "update" | "export" = "view"): Promise<ScoutPermission> {
   const session = await getSession();
   if (!session) return { ok: false, response: NextResponse.json({ error: "Sessione scaduta: accedi di nuovo." }, { status: 401 }) };
-  if (session.role !== "dev") {
-    const staff = await getOwnStaff(session.sub);
-    if (!staff || !staff.allowedPages.includes("scout")) {
-      return { ok: false, response: NextResponse.json({ error: "Non hai accesso allo Scout." }, { status: 403 }) };
-    }
+  if (!(await canDoFunction(session, "scout", action))) {
+    return { ok: false, response: NextResponse.json({ error: "Non hai accesso allo Scout." }, { status: 403 }) };
   }
   return { ok: true, session };
 }

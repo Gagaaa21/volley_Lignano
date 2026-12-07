@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getActiveRepo } from "@/lib/db";
-import { requireStaffPage } from "@/lib/auth/guard";
+import { requirePermission } from "@/lib/auth/guard";
 import { formatDateShort } from "@/lib/format";
 import {
   BODY_MEASURE_FIELDS,
@@ -31,7 +31,7 @@ export async function savePhysicalTestAction(
   _prevState: PhysicalTestFormState,
   formData: FormData,
 ): Promise<PhysicalTestFormState> {
-  const session = await requireStaffPage("testfisici");
+  const session = await requirePermission("test_fisici", "create");
   const parsed = schema.safeParse({
     athleteId: formData.get("athleteId")?.toString() ?? "",
     testName: formData.get("testName")?.toString().trim() ?? "",
@@ -147,7 +147,7 @@ export async function saveTestBatchAction(
   _prevState: PhysicalTestBatchFormState,
   formData: FormData,
 ): Promise<PhysicalTestBatchFormState> {
-  const session = await requireStaffPage("testfisici");
+  const session = await requirePermission("test_fisici", "create");
   const parsed = batchSchema.safeParse({
     athleteId: formData.get("athleteId")?.toString() ?? "",
     date: formData.get("date")?.toString() ?? "",
@@ -215,7 +215,7 @@ export async function updateTestSessionAction(
   _prevState: PhysicalTestBatchFormState,
   formData: FormData,
 ): Promise<PhysicalTestBatchFormState> {
-  const session = await requireStaffPage("testfisici");
+  const session = await requirePermission("test_fisici", "update");
   const parsed = updateSessionSchema.safeParse({
     athleteId: formData.get("athleteId")?.toString() ?? "",
     originalDate: formData.get("originalDate")?.toString() ?? "",
@@ -289,7 +289,7 @@ export async function updateTestSessionAction(
 }
 
 export async function deletePhysicalTestAction(formData: FormData): Promise<void> {
-  await requireStaffPage("testfisici");
+  await requirePermission("test_fisici", "delete");
   const id = formData.get("id")?.toString();
   if (!id) return;
   const repo = await getActiveRepo();
@@ -302,7 +302,7 @@ export async function deletePhysicalTestAction(formData: FormData): Promise<void
  * un'atleta per una data, così uno sbaglio si corregge rifacendo la
  * sessione invece di editare 9 righe separate una per una. */
 export async function deleteSquatJumpSessionAction(formData: FormData): Promise<void> {
-  await requireStaffPage("testfisici");
+  await requirePermission("test_fisici", "delete");
   const athleteId = formData.get("athleteId")?.toString();
   const date = formData.get("date")?.toString();
   if (!athleteId || !date) return;

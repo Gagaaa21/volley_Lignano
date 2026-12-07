@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getActiveRepo } from "@/lib/db";
-import { requireStaffPage } from "@/lib/auth/guard";
+import { requirePermission } from "@/lib/auth/guard";
 import { parseContactRows, type ContactRowInput } from "@/lib/trips/contacts";
 import { isTripTableMissing } from "@/lib/trips/missing";
 import { MAX_CONTACTS_PER_ATHLETE } from "@/lib/trips/types";
@@ -17,7 +17,8 @@ export interface ContactsFormState {
 
 /** I numeri di chi chiamare per un'atleta, tutti insieme: righe `name1`/`phone1`/`relation1`… del modulo. */
 export async function saveContactsAction(_prev: ContactsFormState, formData: FormData): Promise<ContactsFormState> {
-  const session = await requireStaffPage("trasferte");
+  const session = await requirePermission("rubrica", "create");
+  await requirePermission("rubrica", "update");
   const athleteId = formData.get("athleteId")?.toString().trim() ?? "";
 
   const repo = await getActiveRepo();

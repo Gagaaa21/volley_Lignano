@@ -1,5 +1,5 @@
 import { getActiveRepo } from "@/lib/db";
-import { requireStaffPage, resolveActiveTeam } from "@/lib/auth/guard";
+import { requirePermission, resolveActiveTeam } from "@/lib/auth/guard";
 import { buildCsv } from "@/lib/csv";
 import { isAttendanceSessionCounted } from "@/lib/minivolleyAttendance";
 
@@ -10,7 +10,7 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 export async function GET() {
-  const session = await requireStaffPage("presenze");
+  const session = await requirePermission("presenze", "export");
   const team = await resolveActiveTeam(session);
   const repo = await getActiveRepo();
 

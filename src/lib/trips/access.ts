@@ -2,7 +2,7 @@ import "server-only";
 import { NextResponse } from "next/server";
 import { getActiveRepo } from "@/lib/db";
 import type { Repo } from "@/lib/db/repo";
-import { getOwnStaff } from "@/lib/auth/guard";
+import { canDoFunction, canDoOnRecord } from "@/lib/auth/guard";
 import { getSession, type SessionPayload } from "@/lib/auth/session";
 import { isTripTableMissing } from "@/lib/trips/missing";
 import type { Match } from "@/lib/types";
@@ -25,18 +25,16 @@ export async function requireTripAccess(matchId: string): Promise<TripAccess> {
   const session = await getSession();
   if (!session) return fail("Sessione scaduta: accedi di nuovo.", 401);
 
-  let allowedTeams: readonly string[] | null = null; // null = il Developer, senza limiti
-  if (session.role !== "dev") {
-    const staff = await getOwnStaff(session.sub);
-    if (!staff || !staff.allowedPages.includes("trasferte")) return fail("Non hai accesso alle trasferte.", 403);
-    allowedTeams = staff.allowedTeams;
-  }
+  // Il PDF della trasferta richiede «Trasferte · esportare»; prima la funzione, poi il dato (squadra e categoria della partita).
+  if (!(await canDoFunction(session, "trasferte", "export"))) return fail("Non hai accesso alle trasferte.", 403);
 
   const repo = await getActiveRepo();
   const match = await repo.getMatch(matchId);
   if (!match) return fail("Partita non trovata.", 404);
   if (match.team !== "u14u15") return fail("Le trasferte sono solo per U14/U15.", 400);
-  if (allowedTeams && !allowedTeams.includes(match.team)) return fail("Non hai accesso a questa squadra.", 403);
+  if (!(await canDoOnRecord(session, "trasferte", "export", { team: match.team, category: match.category ?? null }))) {
+    return fail("Non hai accesso a questa squadra.", 403);
+  }
 
   return { ok: true, session, match, repo };
 }

@@ -186,6 +186,49 @@ export async function canDo(session: SessionPayload, resource: Resource, action:
 }
 
 /**
+ * La persona può usare questa funzione (per questa azione) in qualche squadra? Serve alle API per rifiutare subito chi non ha affatto il
+ * permesso (senza rivelare se un identificativo esiste); il controllo sul dato, con squadra e categoria del record, è canDoOnRecord().
+ * Con la modalità «off»: la pagina «proprietaria» in allowed_pages, come il controllo che le API facevano da sole.
+ */
+export async function canDoFunction(session: SessionPayload, resource: Resource, action: Action): Promise<boolean> {
+  const mode = await getPermissionMode();
+  if (session.role === "dev") return true;
+  if (await v2DecidesFor(session, mode)) {
+    const grants = await getOwnGrants(session.sub);
+    return TEAMS.some((team) => canWithGrantsAnyScope(grants, resource, action, team));
+  }
+  const staff = await getOwnStaff(session.sub);
+  return !!staff && staff.allowedPages.includes(OWNER_PAGE[resource]);
+}
+
+/**
+ * Il controllo sul DATO richiesto: squadra e categoria si leggono dal record (mai dal client o dal cookie); la squadra del record deve
+ * essere tra quelle dell'account e la funzione deve esistere per quella squadra.
+ */
+export async function canDoOnRecord(session: SessionPayload, resource: Resource, action: Action, record: { team: TrainingTeam; category: string | null }): Promise<boolean> {
+  if (!(await canUseTeam(session, record.team))) return false;
+  return canDo(session, resource, action, record);
+}
+
+/**
+ * Tiene solo i record che la persona può trattare (squadra e categoria di OGNI record). Con la modalità «off» non filtra: come oggi.
+ * Serve agli elenchi esportati (CSV delle atlete) per rispettare l'ambito U14/U15.
+ */
+export async function filterByRecordPermission<T>(
+  session: SessionPayload,
+  resource: Resource,
+  action: Action,
+  items: readonly T[],
+  recordOf: (item: T) => { team: TrainingTeam; category: string | null },
+): Promise<T[]> {
+  const mode = await getPermissionMode();
+  if (!(await v2DecidesFor(session, mode))) return [...items];
+  const out: T[] = [];
+  for (const item of items) if (await canDoOnRecord(session, resource, action, recordOf(item))) out.push(item);
+  return out;
+}
+
+/**
  * Come requireStaffPage(), ma per (funzione, azione) e, dove serve, per il record: chi non può torna alla dashboard.
  * Con la modalità «off» equivale ESATTAMENTE a requireStaffPage(pagina della funzione).
  * Va chiamata PRIMA di qualunque scrittura; per le azioni che cambiano comportamento secondo i dati (crea o modifica, avviso richiesto)

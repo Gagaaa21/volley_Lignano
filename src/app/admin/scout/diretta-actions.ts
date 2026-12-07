@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireStaffPage } from "@/lib/auth/guard";
+import { requirePermission } from "@/lib/auth/guard";
 import { getRepo } from "@/lib/db";
 import { buildStreamSettings, LIVE_STREAM_KEY, MAX_CAMERAS } from "@/lib/diretta/streams";
 
@@ -15,7 +15,7 @@ export interface DirettaState {
  * Non in «Modalità prova»: la pagina dei genitori legge l'archivio vero, e un link di prova ci finirebbe davvero.
  */
 export async function saveLiveStreamAction(_previous: DirettaState, formData: FormData): Promise<DirettaState> {
-  const session = await requireStaffPage("scout");
+  const session = await requirePermission("scout", "update");
   if (session.testMode) return { error: "In «Modalità prova» i link non si salvano: esci dalla modalità prova e riprova." };
   try {
     const repo = await getRepo();

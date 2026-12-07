@@ -1,23 +1,21 @@
 import { NextResponse } from "next/server";
 import { getActiveRepo } from "@/lib/db";
-import { getOwnStaff } from "@/lib/auth/guard";
+import { canDoFunction } from "@/lib/auth/guard";
 import { getSession } from "@/lib/auth/session";
 import { liveScoreStateSchema } from "@/lib/liveScoreSchema";
 
 /** Stesso controllo di requireStaffPage("livescore") in guard.ts, ma senza
  * redirect: una Route Handler non può reindirizzare una fetch del client,
  * deve rispondere con uno stato HTTP. */
-async function requireLiveScoreAccess() {
+async function requireLiveScoreAccess(action: "view" | "update") {
   const session = await getSession();
   if (!session) return null;
-  if (session.role === "dev") return session;
-  const staff = await getOwnStaff(session.sub);
-  if (!staff || !staff.allowedPages.includes("livescore")) return null;
+  if (!(await canDoFunction(session, "live_score", action))) return null;
   return session;
 }
 
 export async function GET() {
-  const session = await requireLiveScoreAccess();
+  const session = await requireLiveScoreAccess("view");
   if (!session) return NextResponse.json({ error: "Non autorizzato." }, { status: 401 });
 
   const repo = await getActiveRepo();
@@ -38,7 +36,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const session = await requireLiveScoreAccess();
+  const session = await requireLiveScoreAccess("update");
   if (!session) return NextResponse.json({ error: "Non autorizzato." }, { status: 401 });
 
   const body = await request.json().catch(() => null);
@@ -53,7 +51,7 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE() {
-  const session = await requireLiveScoreAccess();
+  const session = await requireLiveScoreAccess("update");
   if (!session) return NextResponse.json({ error: "Non autorizzato." }, { status: 401 });
 
   const repo = await getActiveRepo();

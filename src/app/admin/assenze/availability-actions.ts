@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getActiveRepo } from "@/lib/db";
-import { requireStaffPage } from "@/lib/auth/guard";
+import { requirePermission } from "@/lib/auth/guard";
 import { isAvailabilityTableMissing } from "@/lib/availability/missing";
 import { appliesToAthlete, normalizeAbsence } from "@/lib/availability/rules";
 
@@ -25,7 +25,7 @@ export async function setStaffAbsenceAction(
   reason: string | null,
   note: string,
 ): Promise<StaffAbsenceResult> {
-  const session = await requireStaffPage("partite");
+  const session = await requirePermission("assenze", "update");
   const match = plainId(matchId);
   const athlete = plainId(athleteId);
 

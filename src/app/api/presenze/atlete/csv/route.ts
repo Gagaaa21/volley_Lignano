@@ -1,13 +1,14 @@
 import { getActiveRepo } from "@/lib/db";
-import { requireStaffPage, resolveActiveTeam } from "@/lib/auth/guard";
+import { filterByRecordPermission, requirePermission, resolveActiveTeam } from "@/lib/auth/guard";
 import { buildCsv } from "@/lib/csv";
 import { CATEGORY_LABELS, MINIVOLLEY_GROUP_LABELS } from "@/lib/category";
 
 export async function GET() {
-  const session = await requireStaffPage("presenze");
+  const session = await requirePermission("atlete", "export");
   const team = await resolveActiveTeam(session);
   const repo = await getActiveRepo();
-  const athletes = await repo.listAthletes({ team });
+  // Il filtro di categoria è obbligatorio con i permessi individuali accesi: chi ha solo U14 non esporta le U15 (né le senza categoria).
+  const athletes = await filterByRecordPermission(session, "atlete", "export", await repo.listAthletes({ team }), (a) => ({ team: a.team, category: a.category }));
 
   const rows = athletes
     .slice()

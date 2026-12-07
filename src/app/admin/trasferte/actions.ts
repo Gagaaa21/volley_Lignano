@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getActiveRepo } from "@/lib/db";
 import type { Repo } from "@/lib/db/repo";
-import { requireStaffPage } from "@/lib/auth/guard";
+import { requirePermission } from "@/lib/auth/guard";
 import type { SessionPayload } from "@/lib/auth/session";
 import { parseClockTime } from "@/lib/clockTime";
 import { phoneForName } from "@/lib/trips/contacts";
@@ -167,7 +167,8 @@ async function parseVehicleFields(
 
 /** Il modulo «Aggiungi un mezzo» e «Modifica il mezzo» (con `vehicleId`). */
 export async function saveVehicleAction(_prev: VehicleFormState, formData: FormData): Promise<VehicleFormState> {
-  const session = await requireStaffPage("trasferte");
+  const session = await requirePermission("trasferte", "create");
+  await requirePermission("trasferte", "update");
   const matchId = idOf(formData, "matchId");
   const vehicleId = idOf(formData, "vehicleId");
   const values = readVehicleValues(formData);
@@ -189,7 +190,7 @@ export async function addSuggestedVehicleAction(
   matchId: string,
   suggestion: { kind: string; ownerName: string | null; driverName: string; driverPhone: string | null; seats: number },
 ): Promise<TripActionResult> {
-  const session = await requireStaffPage("trasferte");
+  const session = await requirePermission("trasferte", "create");
   const parsed = await parseVehicleFields(await getActiveRepo(), {
     kind: String(suggestion.kind),
     ownerName: suggestion.ownerName ?? "",
@@ -208,7 +209,7 @@ export async function addSuggestedVehicleAction(
 
 /** Mette un'atleta su un mezzo (anche spostandola da un altro) o, con `vehicleId` nullo, la toglie dal suo. */
 export async function moveAthleteAction(matchId: string, athleteId: string, vehicleId: string | null): Promise<TripActionResult> {
-  const session = await requireStaffPage("trasferte");
+  const session = await requirePermission("trasferte", "update");
   const athlete = plainId(athleteId);
   const vehicle = vehicleId === null ? null : plainId(vehicleId);
   if (!athlete || vehicle === "") return { ok: false, error: "Scegli il mezzo per questa atleta." };
@@ -223,13 +224,13 @@ export async function moveAthleteAction(matchId: string, athleteId: string, vehi
 
 /** Il contatore dei posti di un mezzo (+ e −). */
 export async function setVehicleSeatsAction(matchId: string, vehicleId: string, seats: number): Promise<TripActionResult> {
-  const session = await requireStaffPage("trasferte");
+  const session = await requirePermission("trasferte", "update");
   return mutateTrip(plainId(matchId), session, (data) => setVehicleSeats(data, plainId(vehicleId), Number(seats)));
 }
 
 /** Elimina un mezzo: chi c'era sopra resta senza passaggio. */
 export async function removeVehicleAction(matchId: string, vehicleId: string): Promise<TripActionResult> {
-  const session = await requireStaffPage("trasferte");
+  const session = await requirePermission("trasferte", "delete");
   return mutateTrip(plainId(matchId), session, (data) => ({ ok: true, data: removeVehicle(data, plainId(vehicleId)) }));
 }
 
@@ -241,7 +242,7 @@ function backWithError(matchId: string, error: string): never {
 }
 
 export async function saveTripNotesAction(formData: FormData) {
-  const session = await requireStaffPage("trasferte");
+  const session = await requirePermission("trasferte", "update");
   const matchId = idOf(formData, "matchId");
   const notes = (formData.get("notes")?.toString() ?? "").trim();
   if (notes.length > 2000) backWithError(matchId, "Le note sono troppo lunghe (massimo 2000 caratteri).");

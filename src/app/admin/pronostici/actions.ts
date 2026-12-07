@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getActiveRepo } from "@/lib/db";
-import { requireStaffPage } from "@/lib/auth/guard";
+import { requirePermission } from "@/lib/auth/guard";
 import { parseSetScoresFromFormData, parseTournamentGamesJson } from "@/lib/setScores";
 import { isMatchLocked, matchHasResult, PREDICTION_GRACE_LABEL, predictionClosingTime } from "@/lib/predictions";
 
@@ -15,7 +15,8 @@ export async function savePredictionAction(
   _prevState: PredictionFormState,
   formData: FormData,
 ): Promise<PredictionFormState> {
-  const session = await requireStaffPage("pronostici");
+  const session = await requirePermission("pronostici", "create");
+  await requirePermission("pronostici", "update");
   const matchId = formData.get("matchId")?.toString();
   if (!matchId) return { error: "Partita non trovata." };
 

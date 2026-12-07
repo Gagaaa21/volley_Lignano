@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getActiveRepo } from "@/lib/db";
-import { requireStaffPage } from "@/lib/auth/guard";
+import { requirePermission } from "@/lib/auth/guard";
 import { isAppSettingsMissing } from "@/lib/availability/missing";
 import type { CertificateSaveResult } from "@/lib/medical/certificate";
 import { removeCertificatePhoto, saveCertificateFromForm } from "@/lib/medical/save";
@@ -31,7 +31,7 @@ function revalidate() {
 
 /** Il giorno della visita (la scadenza viene da sé, 364 giorni dopo) e, se c'è, la foto («issuedOn» e «photo» nel modulo). */
 export async function saveStaffCertificateAction(athleteId: string, formData: FormData): Promise<CertificateSaveResult> {
-  const session = await requireStaffPage("certificati");
+  const session = await requirePermission("certificati", "update");
   const target = await activeAthlete(athleteId);
   if (!target) return { ok: false, error: "Atleta non trovata." };
   try {
@@ -46,7 +46,7 @@ export async function saveStaffCertificateAction(athleteId: string, formData: Fo
 
 /** Toglie solo la foto: il giorno della visita resta. */
 export async function removeStaffCertificatePhotoAction(formData: FormData): Promise<void> {
-  await requireStaffPage("certificati");
+  await requirePermission("certificati", "update");
   const target = await activeAthlete(formData.get("athleteId"));
   if (!target) return;
   try {
@@ -59,7 +59,7 @@ export async function removeStaffCertificatePhotoAction(formData: FormData): Pro
 
 /** Toglie la data e la foto (per esempio scritte per l'atleta sbagliata): il certificato torna «da inserire». */
 export async function clearStaffCertificateAction(formData: FormData): Promise<void> {
-  await requireStaffPage("certificati");
+  await requirePermission("certificati", "delete");
   const target = await activeAthlete(formData.get("athleteId"));
   if (!target) return;
   try {
