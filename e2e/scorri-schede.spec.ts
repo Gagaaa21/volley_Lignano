@@ -98,3 +98,25 @@ test("area riservata: scorrere cambia scheda nella barra in basso; non da una pa
     expect(new URL(page.url()).pathname).toBe("/admin");
   }
 });
+
+test("area riservata: oltre l'ultima scheda lo scorrimento apre «Altro», da cui escono tutte le sezioni", async ({ page }) => {
+  await loginAsDev(page);
+  await page.goto("/admin");
+  const bar = page.locator("[data-admin-tabs]");
+  await expect(bar.locator("nav").first()).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  const hrefs = await bar.locator("a[href^='/admin']").evaluateAll((links) =>
+    links.map((a) => (a as HTMLAnchorElement).getAttribute("href") ?? "").filter((href) => !href.includes("?")),
+  );
+  const unique = [...new Set(hrefs)];
+  const last = unique[unique.length - 1];
+  test.skip(!(await page.locator("[data-sections-toggle]").count()), "senza «Altro» non c'è nulla da aprire");
+  await page.goto(last);
+  await expect(page.locator("[data-sections-toggle]").first()).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await expect(async () => {
+    if (!(await page.locator("[data-sections-panel]").isVisible())) await swipe(page, LEFT.from, LEFT.to);
+    await expect(page.locator("[data-sections-panel]")).toBeVisible({ timeout: 2500 });
+  }).toPass({ timeout: 25_000 });
+  expect(new URL(page.url()).pathname).toBe(last);
+});

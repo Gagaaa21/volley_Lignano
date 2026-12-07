@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import {
   SWIPE_EDGE,
@@ -47,9 +47,17 @@ function blocked(start: EventTarget | null): boolean {
   return document.body.style.overflow === "hidden" || Boolean(document.querySelector('[role="dialog"], [aria-modal="true"], dialog[open]'));
 }
 
-export function useSwipeTabs(hrefs: string[], pathname: string) {
+/**
+ * `onPastEnd`: se c'è, scorrere verso sinistra oltre l'ultima scheda non è a vuoto ma fa qualcosa (nell'area riservata apre
+ * «Altro», da cui si raggiungono tutte le altre sezioni).
+ */
+export function useSwipeTabs(hrefs: string[], pathname: string, onPastEnd?: () => void) {
   const router = useRouter();
   const key = hrefs.join("|");
+  const pastEnd = useRef(onPastEnd);
+  useEffect(() => {
+    pastEnd.current = onPastEnd;
+  });
 
   // La pagina che arriva entra dal lato da cui si «arriva» nell'ordine delle schede.
   useEffect(() => {
@@ -127,7 +135,8 @@ export function useSwipeTabs(hrefs: string[], pathname: string) {
         if (!isHorizontal({ dx, dy })) return;
         state = "dragging";
       }
-      setOffset(dx, Boolean(neighbourTab(list, pathname, dx < 0 ? "next" : "prev")));
+      const dirNow: SwipeDir = dx < 0 ? "next" : "prev";
+      setOffset(dx, Boolean(neighbourTab(list, pathname, dirNow)) || (dirNow === "next" && Boolean(pastEnd.current)));
     };
     const onEnd = (e: TouchEvent) => {
       const was = state;
@@ -138,6 +147,11 @@ export function useSwipeTabs(hrefs: string[], pathname: string) {
       const dir = swipeResult(sample);
       const target = dir ? neighbourTab(list, pathname, dir) : null;
       const el = main;
+      if (dir === "next" && !target && pastEnd.current) {
+        settle(el);
+        pastEnd.current();
+        return;
+      }
       if (!dir || !target) {
         settle(el);
         return;

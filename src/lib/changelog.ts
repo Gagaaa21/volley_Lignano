@@ -17,7 +17,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     id: "scorri-schede",
     date: "2026-12-07",
     title: "Scorri per cambiare scheda",
-    body: "Sul telefono basta scorrere il dito a sinistra o a destra per passare alla scheda accanto (Oggi, Calendario, Classifica e le schede della barra in basso nell'area riservata). La pagina segue il dito ed entra dal lato giusto; nelle tabelle larghe, nei campi di testo e nelle finestre aperte lo scorrimento non cambia scheda.",
+    body: "Sul telefono basta scorrere il dito a sinistra o a destra per passare alla scheda accanto (Oggi, Calendario, Classifica e le schede della barra in basso nell'area riservata). La pagina segue il dito ed entra dal lato giusto; passata l'ultima scheda lo scorrimento apre «Altro», da cui escono tutte le altre sezioni; nelle tabelle larghe, nei campi di testo e nelle finestre aperte lo scorrimento non cambia scheda.",
   },
   {
     id: "presenze-tessere",

@@ -503,7 +503,8 @@ function AdminDock({ items, pathname }: { items: NavItem[]; pathname: string }) 
   // Una sola voce (la sola Dashboard) e niente da creare: la barra non servirebbe a nulla.
   // Si scorre di lato tra le schede della barra (le stesse, nello stesso ordine in cui si vedono).
   const tabHrefs = [...slots, ...slotsAfter].map((item) => item.href);
-  useSwipeTabs(tabHrefs, pathname);
+  // Oltre l'ultima scheda si scorre su «Altro», da cui escono tutte le altre sezioni.
+  useSwipeTabs(tabHrefs, pathname, hasMore ? () => setOpenAt({ pathname, kind: "altro" }) : undefined);
   if (count <= 1 && !create.length && !hasMore) return null;
 
   const tab = (item: NavItem) => {
