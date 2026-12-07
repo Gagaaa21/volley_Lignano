@@ -384,3 +384,94 @@
 :root[data-color-scheme="dark"] .vl2-admin [data-category-tag] {
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
 }
+
+/* ── Presenze: tessere (2 per riga sul telefono). Stessa logica di prima: tutte presenti, si tocca per segnare l'assenza. ── */
+.vl2-admin [data-att-list] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.vl2-admin [data-att-list] > * {
+  margin: 0;
+}
+.vl2-admin [data-att-row] {
+  border-radius: 20px;
+  border-width: 1.5px;
+  padding: 12px;
+}
+.vl2-admin [data-att-row="present"] {
+  border-color: var(--pg-border);
+  background: var(--pg-card);
+}
+.vl2-admin [data-att-row="excused"] {
+  border-color: #d98a00;
+  background: rgb(217 138 0 / 0.1);
+}
+.vl2-admin [data-att-row="unexcused"] {
+  border-color: #e5384b;
+  background: rgb(229 56 75 / 0.09);
+}
+.vl2-admin [data-att-row] [data-att-main] {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+.vl2-admin [data-att-row] [data-att-who] {
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.vl2-admin [data-att-row] [data-att-who] > div {
+  width: 100%;
+}
+.vl2-admin [data-att-row] [data-att-choice] {
+  justify-content: center;
+}
+.vl2-admin [data-att-row] [data-att-choice] button {
+  min-height: 44px;
+  min-width: 44px;
+}
+@media (min-width: 40rem) {
+  .vl2-admin [data-att-list] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 64rem) {
+  .vl2-admin [data-att-list] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* le assenze con motivo occupano tutta la riga della tessera, non due colonne */
+.vl2-admin [data-att-row="excused"],
+.vl2-admin [data-att-row="unexcused"] {
+  grid-column: span 2;
+}
+.vl2-admin [data-att-bar] {
+  border-radius: 24px;
+  border: 1.5px solid var(--pg-border);
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ── Dashboard: la carta «prossima partita» è blu/arancio, senza disegni di campo o di pallone ── */
+.vl2-admin .hero-card {
+  border-radius: 28px;
+  background: linear-gradient(135deg, #0a1f5c, #1f5fd9);
+  box-shadow: 0 18px 36px -22px rgb(10 31 92 / 0.7);
+}
+.vl2-admin .hero-card::before {
+  height: 4px;
+  background: #ff7a1a;
+}
+.vl2-admin .hero-card > svg[aria-hidden="true"] {
+  display: none;
+}
+.vl2-admin [data-stat-card],
+.vl2-admin [data-tour="dashboard-stats"] > * {
+  border-radius: 22px;
+}
+.vl2-admin [data-dashboard-quick] a,
+.vl2-admin [data-dashboard-quick] button {
+  border-radius: 999px;
+  min-height: 44px;
+}

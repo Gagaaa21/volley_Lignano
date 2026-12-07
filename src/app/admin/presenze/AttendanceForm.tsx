@@ -106,21 +106,22 @@ export function AttendanceForm({
         Tutte partono <span className="font-semibold text-success">presenti</span>: segna solo le assenze.
       </p>
 
-      <div className="space-y-2">
+      <div className="space-y-2" data-att-list>
         {athletes.map((athlete) => {
           const status = statuses[athlete.id];
           const isPresent = status === "present";
           return (
             <div
               key={athlete.id}
+              data-att-row={isPresent ? "present" : status}
               className={cn(
                 "rounded-xl border px-3 py-2.5 transition-colors sm:px-4",
                 isPresent ? "border-border bg-card" : "border-destructive/25 bg-destructive/[0.035]",
               )}
             >
               <input type="hidden" name={`status_${athlete.id}`} value={status} />
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-3">
+              <div className="flex items-center justify-between gap-3" data-att-main>
+                <div className="flex min-w-0 items-center gap-3" data-att-who>
                   <Avatar
                     name={athlete.fullName}
                     size="sm"
@@ -132,7 +133,7 @@ export function AttendanceForm({
                   </div>
                 </div>
                 {/* Nome a sinistra e scelta a destra, nella stessa riga: sul telefono i pulsanti hanno solo l'icona (✓ presente, ✕ assente). */}
-                <div className="flex shrink-0 gap-1 rounded-full bg-muted/80 p-1 shadow-[inset_0_1px_3px_rgba(15,35,70,0.14)] ring-1 ring-black/[0.04]">
+                <div data-att-choice className="flex shrink-0 gap-1 rounded-full bg-muted/80 p-1 shadow-[inset_0_1px_3px_rgba(15,35,70,0.14)] ring-1 ring-black/[0.04]">
                   <SegmentButton active={isPresent} label="Presente" onClick={() => setStatus(athlete.id, "present")}>
                     <Check className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                     <span className="hidden sm:inline">Presente</span>
@@ -176,7 +177,7 @@ export function AttendanceForm({
         </div>
       )}
 
-      <div className="sticky bottom-0 z-10 -mx-5 mt-5 flex items-center justify-between gap-4 rounded-b-2xl border-t border-border bg-card/95 px-5 py-3.5 backdrop-blur sm:-mx-6 sm:px-6">
+      <div data-att-bar className="sticky bottom-0 z-10 -mx-5 mt-5 flex items-center justify-between gap-4 rounded-b-2xl border-t border-border bg-card/95 px-5 py-3.5 backdrop-blur sm:-mx-6 sm:px-6">
         <div className="min-w-0">
           <p className="text-sm text-muted-foreground">
             <span className="font-display text-lg font-bold text-foreground">{presentCount}</span> presenti su{" "}
