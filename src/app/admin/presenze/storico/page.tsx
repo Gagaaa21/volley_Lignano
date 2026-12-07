@@ -43,7 +43,7 @@ export default async function AttendanceHistoryPage() {
           description="Registra le presenze di un allenamento dal calendario delle presenze."
         />
       ) : (
-        <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card shadow-card">
+        <div data-hist-list className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card shadow-card">
           {sessions.map((s) => {
             const statuses = Object.values(s.records);
             const present = statuses.filter((v) => v === "present").length;
@@ -55,6 +55,7 @@ export default async function AttendanceHistoryPage() {
             return (
               <Link prefetch={false}
                 key={s.id}
+                data-hist-row
                 href={`/admin/presenze/storico/${s.id}`}
                 className="group flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-surface-muted sm:px-5"
               >

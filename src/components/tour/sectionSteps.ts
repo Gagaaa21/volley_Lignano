@@ -328,6 +328,13 @@ export const SECTION_STAFF_STEPS: BaseTourStep[] = [
 
 export const SECTION_CENTRO_CONTROLLO_STEPS: BaseTourStep[] = [
   {
+    id: "section-cc-news",
+    path: "/admin/centro-controllo",
+    target: "section-cc-news",
+    title: "Novità del sito",
+    body: "Le funzioni aggiunte o cambiate di recente. L'elenco è lo stesso della Guida, quindi basta aggiornarlo in un posto solo.",
+  },
+  {
     id: "section-cc-notification",
     path: "/admin/centro-controllo",
     target: "section-cc-notification",

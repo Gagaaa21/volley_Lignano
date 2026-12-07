@@ -91,7 +91,7 @@ export function MiniAttendanceForm({
                 · {group.athletes.filter((a) => present.has(a.id)).length}/{group.athletes.length}
               </span>
             </p>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid gap-2 sm:grid-cols-2" data-att-list>
               {group.athletes.map((athlete) => {
                 const isPresent = present.has(athlete.id);
                 return (
@@ -100,6 +100,8 @@ export function MiniAttendanceForm({
                     type="button"
                     onClick={() => toggle(athlete.id)}
                     aria-pressed={isPresent}
+                    data-att-row={isPresent ? "present" : "off"}
+                    data-att-tile
                     className={cn(
                       "flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors",
                       isPresent
@@ -108,7 +110,9 @@ export function MiniAttendanceForm({
                     )}
                   >
                     <Avatar name={athlete.fullName} size="sm" tone={isPresent ? "primary" : "neutral"} />
-                    <span className="min-w-0 flex-1 truncate font-semibold text-foreground">{athlete.fullName}</span>
+                    <span className="min-w-0 flex-1 truncate font-semibold text-foreground" data-att-name>
+                      {athlete.fullName}
+                    </span>
                     <span
                       className={cn(
                         "grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 transition-colors",
@@ -131,7 +135,7 @@ export function MiniAttendanceForm({
         </div>
       )}
 
-      <div className="sticky bottom-0 z-10 -mx-5 mt-6 flex items-center justify-between gap-4 rounded-b-2xl border-t border-border bg-card/95 px-5 py-3.5 backdrop-blur sm:-mx-6 sm:px-6">
+      <div data-att-bar className="sticky bottom-0 z-10 -mx-5 mt-6 flex items-center justify-between gap-4 rounded-b-2xl border-t border-border bg-card/95 px-5 py-3.5 backdrop-blur sm:-mx-6 sm:px-6">
         <p className="text-sm text-muted-foreground">
           <span className="font-display text-lg font-bold text-foreground">{present.size}</span> presenti su{" "}
           {athletes.length}

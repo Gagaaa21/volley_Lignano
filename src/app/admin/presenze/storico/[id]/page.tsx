@@ -62,7 +62,7 @@ export default async function AttendanceSessionDetailPage({
         .sort((a, b) => a.fullName.localeCompare(b.fullName));
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto max-w-2xl" data-att-page>
       <PageHeader
         back={{ href: "/admin/presenze/storico", label: "Storico" }}
         eyebrow={formatDateLong(session.sessionDate)}

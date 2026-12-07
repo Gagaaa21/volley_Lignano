@@ -14,6 +14,7 @@ import {
   Globe,
   KeyRound,
   Puzzle,
+  Sparkles,
   Ruler,
   Stethoscope,
   Swords,
@@ -27,6 +28,7 @@ import { requireStaff, resolveActiveTeam, getVisiblePages } from "@/lib/auth/gua
 import { isPageAvailableForTeam, type AdminPage } from "@/lib/types";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { changelogFor } from "@/lib/changelog";
 import { GuideBrowser, type GuideItem } from "./GuideBrowser";
 
 export const metadata: Metadata = {
@@ -395,6 +397,24 @@ export default async function GuidaPage() {
       },
     );
   }
+
+  const news = changelogFor(session.role === "dev");
+  items.push({
+    id: guideId("Novità"),
+    icon: <Sparkles className="h-4 w-4" />,
+    title: "Novità",
+    intro: "Cosa è cambiato di recente nel sito.",
+    searchText: `Novità ${news.map((e) => `${e.title} ${e.body}`).join(" ")}`,
+    body: (
+      <ul className={BULLETS}>
+        {news.map((e) => (
+          <li key={e.id}>
+            <strong className="font-semibold text-foreground">{e.title}.</strong> {e.body}
+          </li>
+        ))}
+      </ul>
+    ),
+  });
 
   items.push({
     id: guideId("Il tuo account"),

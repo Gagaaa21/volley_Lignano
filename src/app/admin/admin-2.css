@@ -513,3 +513,61 @@
     animation: none;
   }
 }
+
+/* ── Presenze: pagina registro (Registra / Modifica / Storico) ── */
+.vl2-admin [data-att-page] > .rounded-2xl {
+  border-radius: 28px;
+  border-width: 1.5px;
+  border-color: var(--pg-border);
+}
+/* Minivolley: tessera da toccare. Presente = verde, non toccata = neutra (nessuna assenza da segnare). */
+.vl2-admin [data-att-tile] {
+  border-radius: 20px;
+  border-width: 1.5px;
+  min-height: 56px;
+  padding: 12px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+}
+.vl2-admin [data-att-tile] [data-att-name] {
+  flex: none;
+  width: 100%;
+}
+.vl2-admin [data-att-tile][data-att-row="present"] {
+  border-color: #1a9e5c;
+  background: rgb(26 158 92 / 0.1);
+}
+.vl2-admin [data-att-tile][data-att-row="off"] {
+  border-color: var(--pg-border);
+  background: var(--pg-card);
+}
+.vl2-admin [data-att-tile]:active {
+  transform: scale(0.97);
+}
+
+/* ── Storico: ogni registro è una carta, non una riga di un elenco unico ── */
+.vl2-admin [data-hist-list] {
+  display: grid;
+  gap: 10px;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+}
+.vl2-admin [data-hist-row] {
+  border: 1.5px solid var(--pg-border);
+  border-radius: 22px;
+  background: var(--pg-card);
+}
+.vl2-admin [data-hist-row]:active {
+  transform: scale(0.985);
+}
+@media (prefers-reduced-motion: reduce) {
+  .vl2-admin [data-att-tile]:active,
+  .vl2-admin [data-hist-row]:active {
+    transform: none;
+  }
+}

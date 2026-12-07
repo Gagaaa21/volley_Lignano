@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Activity, Bell, BellRing, Clock, KeyRound, ListChecks, Shield, Trophy } from "lucide-react";
+import { Activity, Bell, BellRing, Clock, KeyRound, ListChecks, Shield, Sparkles, Trophy } from "lucide-react";
+import { CHANGELOG } from "@/lib/changelog";
 import { requireDev } from "@/lib/auth/guard";
 import { getRepo } from "@/lib/db";
 import { matchTitle } from "@/lib/calendar";
@@ -161,7 +162,7 @@ export default async function CentroControlloPage() {
           </>
         }
         title="Centro di controllo"
-        description="Stato del sito, notifiche manuali, permessi e attività recenti. Gli account staff si gestiscono dalla sezione Staff."
+        description="Stato del sito, novità, notifiche manuali, permessi e attività recenti. Gli account staff si gestiscono dalla sezione Staff."
         help={<SectionTour steps={SECTION_CENTRO_CONTROLLO_STEPS} />}
       />
 
@@ -169,6 +170,7 @@ export default async function CentroControlloPage() {
       <nav aria-label="Vai a" className="-mt-3 mb-6 flex flex-wrap gap-2" data-cc-nav>
         {[
           { id: "stato", label: "Stato", icon: Activity },
+          { id: "novita", label: "Novità", icon: Sparkles },
           { id: "notifiche", label: "Notifiche", icon: Bell },
           { id: "permessi", label: "Permessi", icon: KeyRound },
           { id: "classifiche", label: "Classifiche", icon: Trophy },
@@ -182,6 +184,34 @@ export default async function CentroControlloPage() {
       </nav>
 
       <SystemStatus matches={matches} athletes={athletes} staffCount={staff.length} subscriptions={pushSubscriptions.length} />
+
+      {/* Novità: lette da src/lib/changelog.ts, la stessa fonte della Guida. */}
+      <Card id="novita" className="mt-5 scroll-mt-24" data-tour="section-cc-news">
+        <CardHeader className="flex flex-row items-start gap-3.5">
+          <span className="icon-chip shrink-0">
+            <Sparkles className="h-4 w-4" />
+          </span>
+          <div className="min-w-0">
+            <h2 className="font-display text-base font-bold text-foreground">Novità del sito</h2>
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              Cosa è cambiato di recente. Lo stesso elenco è nella Guida, per tutto lo staff.
+            </p>
+          </div>
+        </CardHeader>
+        <CardBody>
+          <ul className="space-y-3" data-changelog>
+            {CHANGELOG.map((entry) => (
+              <li key={entry.id} className="rounded-xl border border-border px-3.5 py-3">
+                <p className="flex flex-wrap items-baseline justify-between gap-x-3">
+                  <span className="font-semibold text-foreground">{entry.title}</span>
+                  <span className="tabular text-xs text-muted-foreground">{formatDateShort(entry.date)}</span>
+                </p>
+                <p className="mt-1 text-sm leading-relaxed text-foreground/80">{entry.body}</p>
+              </li>
+            ))}
+          </ul>
+        </CardBody>
+      </Card>
 
       {/* Notifica manuale */}
       <Card id="notifiche" className="scroll-mt-24" data-tour="section-cc-notification">

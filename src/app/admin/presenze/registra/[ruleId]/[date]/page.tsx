@@ -36,7 +36,7 @@ export default async function RecordAttendancePage({
   const activeAthletes = athletes.filter((a) => a.isActive);
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto max-w-2xl" data-att-page>
       <PageHeader
         back={{ href: "/admin/presenze", label: "Presenze" }}
         eyebrow={formatDateLong(date)}
