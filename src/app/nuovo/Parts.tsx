@@ -5,6 +5,7 @@ import { it } from "date-fns/locale";
 import { ChevronRight } from "lucide-react";
 import { CATEGORY_LABELS } from "@/lib/category";
 import { eventHasPassed } from "@/lib/calendar";
+export { relativeDay } from "@/lib/relativeDay";
 import type { CalendarEvent, Category } from "@/lib/types";
 import type { Cat } from "./data";
 import { TeamBadge } from "./TeamBadge";

@@ -12,7 +12,7 @@ import { EventSheet } from "./EventSheet";
 import { LargeTitle } from "./LargeTitle";
 import { loadMonth, one, parseCat } from "./data";
 import { opponentLogos } from "./logos";
-import { CatSeg, EventRow } from "./Parts";
+import { CatSeg, EventRow, relativeDay } from "./Parts";
 import { lg } from "./base";
 
 export async function CalendarView({ params, team = "u14u15" }: { params: Record<string, string | string[] | undefined>; team?: "u14u15" | "minivolley" }) {
@@ -55,7 +55,12 @@ export async function CalendarView({ params, team = "u14u15" }: { params: Record
   const sheetEvent = eventParam ? data.events.find((e) => `${e.id}|${e.date}` === eventParam) : undefined;
   const icsHref = mini ? "/minivolley/calendario.ics" : cat === "all" ? "/calendario.ics" : `/calendario.ics?cat=${cat}`;
   const pdfHref = cat === "all" ? "/calendario-partite.pdf" : `/calendario-partite.pdf?cat=${cat}`;
-  const label = (d: string) => format(parseISO(d), "EEEE d MMMM", { locale: it });
+  // «Oggi · martedì 8 dicembre», «Domani · …»: il giorno vicino si riconosce subito.
+  const label = (d: string) => {
+    const near = relativeDay(d, today);
+    const full = format(parseISO(d), "EEEE d MMMM", { locale: it });
+    return near === "Oggi" || near === "Domani" ? `${near} · ${full}` : full;
+  };
 
   return (
     <div className={mini ? "lg-mini" : undefined}>

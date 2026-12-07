@@ -529,14 +529,17 @@ html[data-lg-compact] .lg:has(.lgc--tribuna) .lg-bar {
   box-shadow: 0 0 0 1px var(--t-line, rgb(15 23 42 / 0.1)), var(--lg-shadow);
   cursor: pointer;
   opacity: 0;
-  transform: translateY(12px) scale(0.9);
+  transform: translateY(12px);
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.2s, transform 0.2s;
+  transition: opacity 0.2s, transform 0.2s, visibility 0s 0.2s;
 }
 .lgx-top[data-show] {
   opacity: 1;
   transform: none;
+  visibility: visible;
   pointer-events: auto;
+  transition: opacity 0.2s, transform 0.2s, visibility 0s;
 }
 @media (min-width: 900px) {
   .lgx-top {
@@ -807,4 +810,39 @@ html[data-lg-compact] .lg:has(.lgc--tribuna) .lg-bar {
 .lg:has(.lgc--tribuna) .lgt-vs > span[aria-hidden] {
   font-size: 1.1rem;
   color: rgb(255 255 255 / 0.85);
+}
+
+/* Durante la partita: pallino rosso che pulsa accanto all'etichetta del biglietto */
+.lgs-ticket:has(.lgs-sun[data-live]) .lg-cap--glass::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff3b30;
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.9);
+  animation: lg-pulse 1.8s infinite;
+}
+
+.lg .lg-body span.lgt-nowrap {
+  display: inline;
+  white-space: nowrap;
+  color: inherit;
+  font-size: inherit;
+}
+
+/* Sul computer il biglietto ha più aria: squadre più grandi */
+@media (min-width: 900px) {
+  .lg:has(.lgc--tribuna) .lgs-ticket h2.lgs-teams {
+    font-size: 2.6rem;
+  }
+  .lg:has(.lgc--tribuna) .lgs-ticket {
+    padding: 26px 28px 26px;
+  }
+  .lgs-sun {
+    width: 120px;
+    height: 120px;
+  }
+  .lgs-sun-in b {
+    font-size: 2rem;
+  }
 }

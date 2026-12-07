@@ -71,7 +71,9 @@ export default async function Classifica({ searchParams }: { searchParams: Promi
                           <TeamBadge name={row.team} ours={us} src={standingLogo(row.team, row.logoUrl)} size="sm" />
                           <div className="lg-body">
                             <b>{row.team}</b>
-                            <span>{row.played} giocate · {row.won}V {row.lost}P · set {row.setsFor}-{row.setsAgainst}</span>
+                            <span>
+                              {row.played} giocate · {row.won}V {row.lost}P · <span className="lgt-nowrap">set {row.setsFor}-{row.setsAgainst}</span>
+                            </span>
                             <i className="lgt-bar" aria-hidden style={{ ["--p" as string]: `${Math.round((100 * row.points) / top)}%` }} />
                           </div>
                           <span className="lgt-pts"><strong>{row.points}</strong> pt</span>

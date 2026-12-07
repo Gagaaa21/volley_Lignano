@@ -14,7 +14,7 @@ import { TeamBadge } from "./TeamBadge";
 import { opponentLogos } from "./logos";
 import { logoKey } from "./logoKey";
 import { eventStart, loadUpcoming, norm } from "./data";
-import { CatPill, eventKind, eventTitle } from "./Parts";
+import { CatPill, eventKind, eventTitle, relativeDay } from "./Parts";
 import { lg } from "./base";
 import { DirectionsLink, ShareButton } from "./Extras";
 
@@ -148,7 +148,7 @@ export default async function Oggi() {
                     <span>
                       <b>{eventTitle(e)}</b>
                       <small>
-                        {[format(parseISO(e.date), "EEE d MMM", { locale: it }), !eventTitle(e).toLowerCase().includes(eventKind(e).toLowerCase()) ? eventKind(e) : null, e.kind === "match" && e.category ? CATEGORY_LABELS[e.category] : null, e.location]
+                        {[relativeDay(e.date), !eventTitle(e).toLowerCase().includes(eventKind(e).toLowerCase()) ? eventKind(e) : null, e.kind === "match" && e.category ? CATEGORY_LABELS[e.category] : null, e.location]
                           .filter(Boolean)
                           .join(" · ")}
                       </small>

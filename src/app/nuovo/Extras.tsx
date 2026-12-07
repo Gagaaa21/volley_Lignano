@@ -60,8 +60,6 @@ function BackToTop() {
       className="lgx-top"
       data-show={show ? "" : undefined}
       aria-label="Torna su"
-      tabIndex={show ? 0 : -1}
-      aria-hidden={!show}
       onClick={() => window.scrollTo({ top: 0, behavior: reduce() ? "auto" : "smooth" })}
       data-back-to-top
     >
