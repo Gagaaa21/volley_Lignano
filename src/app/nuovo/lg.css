@@ -2689,3 +2689,72 @@ button.lg-segbtn[aria-pressed="true"] {
   line-height: 1.1;
   color: var(--lg-ink);
 }
+
+/* ——— Contorni ben definiti: bolle, etichette, pallini e riquadri colorati hanno sempre un bordo sottile del loro colore ——— */
+.lg {
+  --lg-edge: 1px;
+  --lg-edge-mix: 42%;
+}
+.lg-cap,
+.lg-cat,
+.lg-chip,
+.lgc-vp,
+.lgt-res {
+  box-shadow: inset 0 0 0 var(--lg-edge) color-mix(in oklab, currentColor var(--lg-edge-mix), transparent);
+}
+.lg-cap--glass {
+  box-shadow: inset 0 0 0 var(--lg-edge) rgb(255 255 255 / 0.55);
+}
+.lg-cap:not(.lg-cap--glass):not(.lg-cap--blue):not(.lg-cap--win):not(.lg-cap--loss):not(.lg-cap--warn),
+.lg-chip:not(.lg-chip--on) {
+  box-shadow: inset 0 0 0 var(--lg-edge) color-mix(in oklab, var(--lg-ink) 24%, transparent);
+}
+.lg-dots i {
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--lg-ink) 32%, transparent);
+}
+.lg-dots i[data-k="U14"] {
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--lg-u14) 55%, #000);
+}
+.lg-dots i[data-k="U15"] {
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--lg-u15) 55%, #000);
+}
+:root[data-color-scheme="dark"] .lg .lg-dots i,
+:root[data-color-scheme="dark"] .lg .lg-legend i {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.5);
+}
+.lg-legend i {
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--lg-ink) 32%, transparent);
+}
+.lg-day:has(i[data-k]) {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--lg-ink) 16%, transparent);
+}
+.lg-day:has(i[data-k="U14"]):not(:has(i[data-k="U15"])) {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--lg-u14) 50%, transparent);
+}
+.lg-day:has(i[data-k="U15"]):not(:has(i[data-k="U14"])) {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--lg-u15) 50%, transparent);
+}
+.lg-day[data-today] > b {
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--lg-tint) 70%, #000);
+}
+.lgt-vs {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--lg-ink) 24%, transparent);
+}
+.lgt-pos[data-pos="1"],
+.lgt-pos[data-pos="2"],
+.lgt-pos[data-pos="3"] {
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.28), 0 3px 8px -3px rgb(0 0 0 / 0.4);
+}
+.lg-lead--day {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--lg-ink) 24%, transparent);
+}
+@media (forced-colors: active) {
+  .lg-cap,
+  .lg-cat,
+  .lg-chip,
+  .lgc-vp,
+  .lgt-res,
+  .lg-dots i {
+    border: 1px solid CanvasText;
+  }
+}

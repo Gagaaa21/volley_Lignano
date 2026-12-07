@@ -7,6 +7,10 @@ import { Tour } from "@/components/tour/Tour";
 import { isDemoMode } from "@/lib/db";
 import { exitTestModeAction } from "@/app/admin/test-mode/actions";
 import { TEAMS } from "@/lib/types";
+import "./admin-2.css";
+
+// Nel progetto del sito 2.0 (anteprime Vercel o VL_NEW_DESIGN=1) l'area riservata prende il nuovo stile; in produzione resta com'è.
+const NEW_DESIGN = process.env.VERCEL_ENV === "preview" || process.env.VL_NEW_DESIGN === "1";
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const session = await requireStaff();
@@ -26,7 +30,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const team = allowedTeams.includes(requestedTeam) ? requestedTeam : (allowedTeams[0] ?? "u14u15");
 
   return (
-    <div className="app-surface ambient flex min-h-screen flex-col">
+    <div className={NEW_DESIGN ? "vl2-admin app-surface flex min-h-screen flex-col" : "app-surface ambient flex min-h-screen flex-col"}>
       <AdminHeader session={session} allowedPages={allowedPages} allowedTeams={allowedTeams} activeTeam={team} />
       <Tour session={session} allowedPages={allowedPages} allowedTeams={allowedTeams} activeTeam={team} />
       {session.testMode && (

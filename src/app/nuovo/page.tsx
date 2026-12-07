@@ -78,6 +78,32 @@ export default async function Oggi() {
             </div>
           )}
 
+          <section className="lgc-card lgc-wide lg-rise" style={rise(1)} aria-label="Prossimi impegni">
+            <div className="lgc-head">
+              <h2>Prossimi impegni</h2>
+              <Link href={lg("/calendario")}>Calendario</Link>
+            </div>
+            {events.length === 0 ? (
+              <p className="lgc-empty">Nessun impegno in programma.</p>
+            ) : (
+              <div className="lgc-time">
+                {events.slice(0, 4).map((e) => (
+                  <Link key={e.id + e.date} href={sheet(e)} scroll={false} prefetch={false} className="lgc-tl" data-kind={e.kind} data-nuovo-event data-cat={e.kind === "match" ? e.category : undefined}>
+                    <time>{e.kind === "match" ? e.time : e.startTime}</time>
+                    <span>
+                      <b>{eventTitle(e)}</b>
+                      <small>
+                        {[format(parseISO(e.date), "EEE d MMM", { locale: it }), !eventTitle(e).toLowerCase().includes(eventKind(e).toLowerCase()) ? eventKind(e) : null, e.kind === "match" && e.category ? CATEGORY_LABELS[e.category] : null, e.location]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </small>
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </section>
+
           {(["U14", "U15"] as Category[]).map((c) => {
             const rec = records.find((r) => r.category === c);
             const table = standings.find((s) => s.category === c);
@@ -86,7 +112,7 @@ export default async function Oggi() {
             const played = rec ? rec.wins + rec.losses : 0;
             const filled = played ? Math.max(rec!.wins ? 1 : 0, Math.round((7 * rec!.wins) / played)) : 0;
             return (
-              <Link key={c} href={`${lg("/classifica")}?cat=${c}`} className="lgc-tile lg-rise" style={rise(1)} data-nuovo-team={c} data-cat={c}>
+              <Link key={c} href={`${lg("/classifica")}?cat=${c}`} className="lgc-tile lg-rise" style={rise(2)} data-nuovo-team={c} data-cat={c}>
                 <span className="lgc-tile-cat">
                   {CATEGORY_LABELS[c]} <CatPill category={c} />
                 </span>
@@ -138,32 +164,6 @@ export default async function Oggi() {
                   );
                 })}
               </ul>
-            )}
-          </section>
-
-          <section className="lgc-card lgc-wide lg-rise" style={rise(3)} aria-label="Prossimi impegni">
-            <div className="lgc-head">
-              <h2>Prossimi impegni</h2>
-              <Link href={lg("/calendario")}>Calendario</Link>
-            </div>
-            {events.length === 0 ? (
-              <p className="lgc-empty">Nessun impegno in programma.</p>
-            ) : (
-              <div className="lgc-time">
-                {events.slice(0, 4).map((e) => (
-                  <Link key={e.id + e.date} href={sheet(e)} scroll={false} prefetch={false} className="lgc-tl" data-kind={e.kind} data-nuovo-event data-cat={e.kind === "match" ? e.category : undefined}>
-                    <time>{e.kind === "match" ? e.time : e.startTime}</time>
-                    <span>
-                      <b>{eventTitle(e)}</b>
-                      <small>
-                        {[format(parseISO(e.date), "EEE d MMM", { locale: it }), !eventTitle(e).toLowerCase().includes(eventKind(e).toLowerCase()) ? eventKind(e) : null, e.kind === "match" && e.category ? CATEGORY_LABELS[e.category] : null, e.location]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </small>
-                    </span>
-                  </Link>
-                ))}
-              </div>
             )}
           </section>
 

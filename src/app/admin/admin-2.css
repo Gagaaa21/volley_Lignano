@@ -1,0 +1,125 @@
+/*
+ * Area riservata 2.0 — lo stesso stile iOS della parte pubblica (grigio iOS, carte bianche, blu d'azione, angoli grandi, vetro).
+ * Si attiva solo nel progetto del sito 2.0: il layout dell'area riservata aggiunge la classe `vl2-admin` (vedi layout.tsx).
+ * Non tocca la struttura né i comportamenti: cambia solo i token semantici (che Tailwind legge con var(--…)) e qualche rifinitura.
+ * Così tutte le sezioni (Allenamenti, Partite, Scout, Presenze…) prendono il nuovo aspetto insieme, in chiaro e in scuro.
+ */
+
+.vl2-admin {
+  --background: #f2f2f7;
+  --foreground: #0b1730;
+  --card: #ffffff;
+  --popover: #ffffff;
+  --primary: #1f5fd9;
+  --primary-hover: #1a50b8;
+  --primary-soft: #e8f0fd;
+  --primary-soft-hover: #d6e4fb;
+  --primary-strong: #14377a;
+  --primary-foreground: #ffffff;
+  --secondary: #ebebf0;
+  --muted: #ebebf0;
+  --muted-foreground: #5a6272;
+  --border: #e4e4ea;
+  --border-strong: #cfcfd8;
+  --input: #cfcfd8;
+  --ring: #4f86e8;
+  --surface-muted: #f7f7fa;
+  --gradient-primary: linear-gradient(135deg, #2f74ee, #14377a);
+
+  --shadow-xs: 0 1px 2px rgb(10 31 68 / 0.05);
+  --shadow-card: 0 1px 2px rgb(10 31 68 / 0.04), 0 8px 20px -12px rgb(10 31 68 / 0.18);
+  --shadow-raised: 0 1px 2px rgb(10 31 68 / 0.05), 0 14px 30px -14px rgb(10 31 68 / 0.28);
+  --shadow-pop: 0 2px 6px rgb(10 31 68 / 0.08), 0 22px 44px -16px rgb(10 31 68 / 0.38);
+  --shadow-elegant: var(--shadow-raised);
+  --shadow-hover: var(--shadow-raised);
+
+  /* Angoli più grandi, come le carte della parte pubblica. */
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 1.875rem;
+
+  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-inter), system-ui, sans-serif;
+  font-family: var(--font-body);
+  background-color: var(--background);
+  -webkit-font-smoothing: antialiased;
+}
+
+:root[data-color-scheme="dark"] .vl2-admin {
+  --background: #05080f;
+  --foreground: #f4f7ff;
+  --card: #111a2b;
+  --popover: #16213a;
+  --primary: #5aa2ff;
+  --primary-hover: #7bb5ff;
+  --primary-soft: rgb(90 162 255 / 0.18);
+  --primary-soft-hover: rgb(90 162 255 / 0.28);
+  --primary-strong: #a6cdff;
+  --primary-foreground: #04132b;
+  --secondary: #1a2438;
+  --muted: #1a2438;
+  --muted-foreground: #9aa7bd;
+  --border: #1d2a42;
+  --border-strong: #2b3b58;
+  --input: #2b3b58;
+  --ring: #6aa6ec;
+  --surface-muted: #0b1322;
+  --gradient-primary: linear-gradient(135deg, #4a8bdc, #1f4f9c);
+
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 10px 24px -14px rgb(0 0 0 / 0.7);
+  --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 34px -16px rgb(0 0 0 / 0.8);
+  --shadow-pop: 0 2px 6px rgb(0 0 0 / 0.5), 0 24px 48px -16px rgb(0 0 0 / 0.85);
+}
+
+/* ——— Intestazione: vetro iOS, bordo sottilissimo ——— */
+.vl2-admin .page-header {
+  background: color-mix(in oklab, var(--background) 78%, transparent);
+  border-bottom: 0.5px solid color-mix(in oklab, var(--foreground) 14%, transparent);
+  backdrop-filter: blur(22px) saturate(1.8);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+}
+.vl2-admin .page-header .brand-chip {
+  border-radius: 0.85rem;
+}
+
+/* ——— Barra in basso: vetro più chiaro e arrotondato, come la barra della parte pubblica ——— */
+.vl2-admin nav[aria-label="Sezioni principali"] {
+  border-radius: 1.75rem;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.66), rgb(255 255 255 / 0.4)),
+    color-mix(in oklab, var(--card) 40%, transparent);
+}
+:root[data-color-scheme="dark"] .vl2-admin nav[aria-label="Sezioni principali"] {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.05)),
+    rgb(14 22 40 / 0.62);
+}
+
+/* ——— Moduli: campi arrotondati (tocchi comodi sul telefono) ——— */
+.vl2-admin :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+  border-radius: 0.875rem;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .vl2-admin .page-header {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--background);
+  }
+}
+
+/* ——— Contorni ben definiti per etichette, bolle e pallini colorati ——— */
+.vl2-admin [data-badge] {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 38%, transparent);
+}
+.vl2-admin [data-badge="neutral"] {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 20%, transparent);
+}
+.vl2-admin [data-category-tag] {
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.22);
+}
+:root[data-color-scheme="dark"] .vl2-admin [data-category-tag] {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
+}
