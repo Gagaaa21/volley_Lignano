@@ -16,11 +16,15 @@ Prima elencate come aperte in questo documento, ora **decise dal proprietario**:
 | **A3** | **Accesso negato:** rimando alla dashboard con avviso (pagine) o pagina «Non hai accesso»; per record di altra categoria/squadra: **403 o 404**. Confronto in `RAPPORTO-CONSOLIDAMENTO-HANDOVER.md` §11 | rimando con avviso; 404 per i record (nessuna enumerazione) — **solo un consiglio, non un'approvazione** |
 | **A4** | **Ordine esatto delle voci** (non risulta conferma): Partite · Presenze · Allenamenti · Trasferte · Live Score · Schede · Test fisici · Certificati · Pronostici · Scout · Guida · Staff | confermare o riordinare |
 | **A5** | `demoSeed.ts` fuori da `src/lib` (non urgente) | solo nella fase di pulizia |
-| **N-1** | **Creazione di account:** oggi la può fare chi ha la pagina «staff» (1 Admin su 10; nuovi Admin la ricevono di default). La decisione consolidata dice «solo Developer»: la migrazione **non** la concede; va comunicato alla persona interessata e va deciso se correggere il codice (`requireDev()` in `createStaffAction`, **non applicato**) prima o dopo | non concederla; correggere il codice in B4 |
-| **N-2** | **Catalogo:** aggiungere *Trasferte · esportare* e *Atlete · esportare* (63 coppie) oppure far dipendere PDF trasferta e CSV atlete da «vedere» (61)? | aggiungerle, con filtro di categoria sulle esportazioni |
-| **N-3** | **Effetto del trigger su `staff` da M1** (eliminare un account scrive nel registro anche con `off`): lo approvi? | sì, con l'ordine di annullamento già provato |
-| **N-4** | **Prova dello SQL su un Postgres reale** (ramo/progetto di prova Supabase, può avere un costo) prima di B3 | sì |
-| **N-5** | **Autore dell'evento** nelle righe scritte dal trigger: riga applicativa «richiesta di eliminazione» prima della cancellazione? | sì |
+| **N-3** | **Effetto del trigger su `staff` da M1** (eliminare un account scrive nel registro anche con `off`): lo approvi? | **non presumere**: sì, con l'ordine di annullamento già provato |
+| **N-4** | **Progetto/ramo Supabase di prova** per validare lo SQL su Postgres reale, con eventuali costi | **non presumere**; nessuna creazione senza richiesta e approvazione esplicita |
+| **N-5** | **Riga applicativa preventiva `account.delete_requested`** per attribuire l'autore della cancellazione | **non presumere** |
+| **N-6** *(nuova)* | **Scrittura di `allowed_pages`** (proiezione prudente) in M6 e nel rientro: l'unica modifica a righe esistenti di `staff` (campo di permesso; identificativi, credenziali, `allowed_teams` non toccati). Va approvata separatamente da M1–M3 | non presumere |
+
+**Risolte con le direttive dell'8 dicembre (non sono più domande):**
+- **N-1** creazione account solo Developer: nessuna concessione in migrazione; correzione `requireDev()` in `createStaffAction` prevista in **B4**, **non applicata ora**; prima di M2 si documenta quali account perderebbero la capacità (oggi 1 su 10) e come il Developer gestirà le esigenze operative.
+- **N-2** catalogo a **63 coppie**: aggiunte *Trasferte · esportare* e *Atlete · esportare* (non sostituite da «vedere»); filtro di categoria obbligatorio per il CSV.
+**Vincolo trasversale (criterio di blocco):** conservazione integrale dei dati esistenti in ogni fase (`PERMESSI-V2-PROPOSTA-TECNICA.md` §1.1).
 
 ## 3. Riepilogo delle modifiche documentali (documento · che cosa · perché)
 | Documento | Modifica | Ragione |
@@ -33,16 +37,17 @@ Prima elencate come aperte in questo documento, ora **decise dal proprietario**:
 | | **«Nega vince» eliminato** dal modello, dalle tabelle e dalle prove | criticità 5.5 |
 | | **§12 riscritto**: verifica definitiva (inventario 52/26/78, 11 account di prova, prova guidata dal manifesto e di completezza, nessuna scrittura reale) | criticità 5.6 |
 | | §10 da «decisione aperta» a «decisione presa: nessun gruppo»; §11 complessità (19); §14 decisioni (prese / ancora necessarie); §15 proposta definitiva; §9 conteggi corretti (78 azioni, 4 API con controllo proprio) | direttive 4.1 e 11 |
-| `GESTIONE-ACCESSI-PAGINA-E-MATRICE.md` | catalogo (Convocazioni con «notificare», 61 coppie); §3.1 notifiche in tre operazioni; «Perché può?» e «persone senza permessi»; tabella di verifica con rientro, salvataggio combinato, navigazione; domande aggiornate | direttive 4, 5.4, 6 |
+| `GESTIONE-ACCESSI-PAGINA-E-MATRICE.md` | catalogo (Convocazioni con «notificare»; ora 63 coppie); §3.1 notifiche in tre operazioni; «Perché può?» e «persone senza permessi»; tabella di verifica con rientro, salvataggio combinato, navigazione; domande aggiornate | direttive 4, 5.4, 6 |
 | `NAVIGAZIONE-E-DASHBOARD.md` | barra «cinque posti compresi Oggi»; **verifica sulle 7 configurazioni reali** (A–G, due squadre, Developer) al posto degli esempi dimostrativi | direttiva 7 |
 | `PIANO-DI-SVILUPPO.md` | B0–B8 precisati (rientro, manifesto, FK); **tabella delle dipendenze**; §10 aggiornamento | direttive 10 e 11 |
-| `RESOCONTO-PER-CHATGPT.md` | §00 e §9 riscritti; elenco documenti; conteggi (1013 prove) | resoconto coerente con i documenti |
+| `RESOCONTO-PER-CHATGPT.md` | §00 e §9 riscritti; elenco documenti; conteggi (1027 prove) | resoconto coerente con i documenti |
 | `AUDIT-FUNZIONALE-E-RUOLI.md`, `MAPPA-SITO.md`, `AUDIT.md`, `REVISIONE-ANTEPRIMA-E-PROPOSTE.md` | note e righe sui ruoli segnate come superate; niente «nega vince» | eliminare le contraddizioni col vecchio modello |
 | **Nuovo** `INVENTARIO-ACCESSI.md` | elenco generato in sola lettura di pagine, API, azioni e guardie; 27 file che leggono `allowedPages` | base della verifica 5.6 |
 | **Nuovo** `FLUSSI-OPERATIVI.md` | 8 flussi con partenza, tocchi, schermate, operazioni, riduzione, permessi | direttiva 8 |
 | **Nuovo** `DECISIONI-E-RIEPILOGO-8-DIC.md` | questo documento | direttiva 11, punti 7 e 8 |
+| **Direttive aggiornate (8 dicembre, seconda)** | catalogo a 63 coppie, regole CSV/PDF, manifesto di tutte le capacità reali, rollback sulle capacità reali, vincolo di conservazione dei dati, correzione di `createStaffAction` pianificata in B4, N-1/N-2 risolti, N-6 nuova | direttive aggiornate |
 | **Nuovo** `RAPPORTO-CONSOLIDAMENTO-HANDOVER.md` | matrice decisioni, registro contraddizioni (C1–C10), conteggi verificati, revisione catalogo/Minivolley/rollback/audit SQL/notifiche, accesso negato, piano B1 | risposta all'«Handover consolidato», §12 |
-| Prototipo e prove (fuori dal sito) | `scripts/permissions-v2/model.ts` e `unit/permessi-v2-equivalenza.spec.ts` (22 prove): catalogo contro azioni reali, proiezione di rientro, salvataggio combinato, navigazione, senza «nega vince»; `inventario.py`; `prova-registro-pglite.mjs` | dimostrare, non solo descrivere |
+| Prototipo e prove (fuori dal sito) | `scripts/permissions-v2/model.ts` e `unit/permessi-v2-equivalenza.spec.ts` (36 prove): catalogo contro azioni reali, proiezione di rientro, salvataggio combinato, navigazione, senza «nega vince»; `inventario.py`; `prova-registro-pglite.mjs` | dimostrare, non solo descrivere |
 
 ## 4. Che cosa NON è stato fatto
 Nessun SQL sul database reale, nessuna tabella creata, nessuna modifica a schema, permessi attuali, `requireStaffPage`, autenticazione, API, azioni del server, motori Scout/Live Score; nessuna scrittura sul database reale; nessuna pubblicazione in produzione; nessuna pagina o funzione eliminata; nessun porting delle pagine reali. L'unica prova «sul database» è stata fatta su un **Postgres in memoria** (PGlite), nella cartella temporanea, **senza collegamento a Supabase**.

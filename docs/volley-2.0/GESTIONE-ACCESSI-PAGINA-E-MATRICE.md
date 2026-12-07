@@ -36,13 +36,13 @@ Raggruppate come nella pagina. «—» = azione **non applicabile** (non compare
 | | Pronostici | ✓ | ✓ | ✓ | — | — | — | |
 | **Allenamenti e squadra** | Allenamenti | ✓ | ✓ | ✓ | ✓ | — | ✓ | N = avviso alle famiglie |
 | | Presenze | ✓ | ✓ | ✓ | ✓ | ✓ | — | X = CSV/PDF presenze e storico |
-| | Atlete (anagrafica) | ✓ | ✓ | ✓ | ✓ | — | — | oggi sotto «presenze» |
+| | Atlete (anagrafica) | ✓ | ✓ | ✓ | ✓ | ✓ | — | oggi sotto «presenze»; **X = CSV dell'anagrafica, con filtro di categoria obbligatorio per record** (approvato l'8 dicembre) |
 | | Schede allenamento | ✓ | ✓ | ✓ | ✓ | — | — | |
 | | Test fisici | ✓ | ✓ | ✓ | ✓ | ✓ | — | X = PDF riepilogo |
 | | Certificati medici | ✓ | — | ✓ | ✓ | — | — | M = inserire/aggiornare data e foto (la scheda dell'atleta esiste già: non si «crea»); E = togliere |
 | **Famiglie** | Assenze | ✓ | — | ✓ | — | — | — | oggi protetta da «partite» |
 | | Link famiglia | ✓ | ✓ | ✓ | — | — | — | oggi protetto da «partite» |
-| | Trasferte | ✓ | ✓ | ✓ | ✓ | — | — | |
+| | Trasferte | ✓ | ✓ | ✓ | ✓ | ✓ | — | **X = PDF della trasferta** (approvato l'8 dicembre): serve anche l'ambito della categoria della partita |
 | | Rubrica genitori | ✓ | ✓ | ✓ | — | — | — | **dati sensibili (telefoni di minorenni)**; oggi legata a «trasferte» |
 | **Società** | Staff | ✓ | — | — | — | — | — | solo elenco. **Attenzione:** oggi chi ha la pagina «staff» può anche **creare** account (`createStaffAction` non richiede il Developer): la migrazione **non** concede la creazione, in linea con la decisione «account solo Developer» (N-1). Eliminare/modificare account e permessi sono già del Developer |
 | | Guida | ✓ | — | — | — | — | — | |
@@ -78,6 +78,7 @@ Verificato **in sola lettura** sul codice e sul database (7 dicembre 2026).
 - **`U14` o `U15`** valgono **solo** per i dati con **quella** categoria. **Un dato senza categoria, o la cui categoria non si può verificare, non diventa mai accessibile a una persona limitata.**
 - **Due categorie spuntate non equivalgono a «tutta la squadra»:** nella pagina le scelte sono «**Tutta U14·U15**» / «**Solo U14**» / «**Solo U15**» e, se si spuntano entrambe le categorie, l'interfaccia lo segnala (un dato senza categoria resterebbe escluso).
 - **Dove la categoria non è verificabile** (allenamenti, schede, presenze, live score, assenze), la pagina mostra **solo** la scelta di squadra; il controllo è anche nel salvataggio.
+- **Esportazioni:** il CSV delle atlete filtra **per record** (categoria dell'atleta) e il PDF della trasferta usa la **categoria della partita**; mai il cookie o il client.
 - **Costo di un limite per categoria sulle Presenze:** vorrebbe dire filtrare le atlete **dentro** la stessa seduta (una persona vede solo le U15 di una seduta comune): cambierebbe il comportamento dell'azione. Per questo **non** lo prevediamo, finché il proprietario non lo chiede.
 
 ---
@@ -192,9 +193,14 @@ Sono **quelle del database reale** (nessun nome, nessun identificativo). Servono
 | **Rientro sicuro:** andata e ritorno sulle stesse decisioni; **mai più ampio** su 6.000 configurazioni modificate (permessi tolti, ristretti a una categoria, aggiunti); l'esempio «tutte le partite → solo U15» non riottiene le U14 | verde |
 | **Salvataggio combinato** convocazioni+formazioni: tutte le 64 combinazioni di permessi, modifiche e avviso — tutto o niente, con il permesso mancante indicato | verde |
 | **Navigazione** dalle funzioni disponibili sulle 7 configurazioni reali: nessuna voce inutilizzabile, nessuna voce consentita mancante, ordine fisso | verde |
-| **Catalogo = azioni reali** (61 coppie) | verde |
+| **Catalogo = azioni reali** (63 coppie: le 61 iniziali + *Trasferte · esportare* e *Atlete · esportare*) | verde |
+| **Manifesto completo** (52 pagine, 26 API, 78 azioni) confrontato con il codice: la prova **fallisce** se manca un punto di accesso | verde |
+| **CSV atlete:** U14 → solo U14; U15 → solo U15; squadra intera → tutte (anche senza categoria); U14+U15 separati ≠ squadra intera; Minivolley; senza permesso → rifiuto; stessa intestazione di oggi | verde |
+| **PDF trasferta:** categoria della partita, «vedere» non basta, squadra fuori da `allowed_teams`, Minivolley no (anche Developer) | verde |
+| **Rollback sulle capacità reali:** la pagina «staff» non si proietta mai (riservata al Developer); senza «esportare» le pagine «trasferte» e «presenze» non si proiettano | verde |
+| Invariante **ambito ⊆ `allowed_teams`** | verde |
 
-**Limite dichiarato:** l'equivalenza vale **sul catalogo** (verificato contro la mappa delle azioni reali). Il prototipo dimostra le **decisioni «pagina/azione»**. Non prova ancora: dashboard, voci di menu, tour, **destinatari delle notifiche staff** e le **dipendenze incrociate** del documento tecnico (§3: numeri di telefono, salvataggio combinato convocate+formazioni, scorciatoie tra funzioni). Queste sono coperte dalla **mappa** e saranno verificate con le **prove B6** sul sito con account di prova.
+**Limite dichiarato:** l'equivalenza vale **sul catalogo a 63 coppie**, verificato contro la mappa delle azioni reali e contro il manifesto di tutte le superfici. Il prototipo dimostra le **decisioni «pagina/azione»**. Non prova ancora: dashboard, voci di menu, tour, **destinatari delle notifiche staff** e le **dipendenze incrociate** del documento tecnico (§3: numeri di telefono, salvataggio combinato convocate+formazioni, scorciatoie tra funzioni). Queste sono coperte dalla **mappa** e saranno verificate con le **prove B6** sul sito con account di prova.
 
 ## 9. Domande per il proprietario (nessuna implica una modifica ora)
 1. ~~Solo permessi individuali o anche gruppi?~~ **Deciso (8 dicembre): solo individuali + «Copia permessi», nessun gruppo.**
@@ -205,4 +211,5 @@ Sono **quelle del database reale** (nessun nome, nessun identificativo). Servono
 6. **Cronologia:** conservata (solo Developer, non modificabile), con istantanee complete; il registro **non** ha chiavi esterne verso lo staff (così l'eliminazione di un account funziona: verificato, documento tecnico §5.1).
 7. ~~Descrizione libera~~ **Deciso:** facoltativa, senza effetti (resta da scegliere dove si conserva: colonna `staff.description` o nessuna).
 
+**Decisioni risolte l'8 dicembre (direttive):** creazione account solo Developer (correzione in B4) · *Trasferte · esportare* e *Atlete · esportare* aggiunte al catalogo (63 coppie).
 **Elenco aggiornato delle decisioni aperte:** `DECISIONI-E-RIEPILOGO-8-DIC.md`, documento tecnico §14.2 e `RAPPORTO-CONSOLIDAMENTO-HANDOVER.md` §3. *Consolidate dall'handover consolidato: «Notificare» come azione (n. 4, parte), staff solo Developer (n. 5), descrizione libera (n. 7, in linea di principio).*

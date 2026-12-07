@@ -7,6 +7,7 @@
  * Non legge né scrive il database; non tocca `requireStaffPage` né lo schema.
  */
 import { ADMIN_PAGES, isPageAvailableForTeam, type AdminPage, type TrainingTeam } from "../../src/lib/types";
+import { MANIFEST } from "./manifest";
 
 export type Resource =
   | "allenamenti" | "partite" | "convocazioni" | "formazioni" | "assenze" | "link_famiglia" | "presenze" | "atlete" | "schede"
@@ -48,14 +49,14 @@ export const CATALOG: Record<Resource, Action[]> = {
   assenze: ["view", "update"],
   link_famiglia: ["view", "create", "update"],
   presenze: ["view", "create", "update", "delete", "export"],
-  atlete: ["view", "create", "update", "delete"],
+  atlete: ["view", "create", "update", "delete", "export"],
   schede: ["view", "create", "update", "delete"],
   test_fisici: ["view", "create", "update", "delete", "export"],
   certificati: ["view", "update", "delete"],
   scout: ["view", "update", "export"],
   live_score: ["view", "update"],
   pronostici: ["view", "create", "update"],
-  trasferte: ["view", "create", "update", "delete"],
+  trasferte: ["view", "create", "update", "delete", "export"],
   rubrica: ["view", "create", "update"],
   staff: ["view"],
   guida: ["view"],
@@ -67,7 +68,7 @@ export const CATALOG: Record<Resource, Action[]> = {
  */
 export const ACTION_REQUIREMENTS: { source: string; needs: [Resource, Action][] }[] = [
   { source: "layout/pagine di ogni sezione (accesso)", needs: (Object.keys(OWNER_PAGE) as Resource[]).map((r): [Resource, Action] => [r, "view"]) },
-  { source: "allenamenti: saveTraining, setOccurrencePlan, removeOccurrencePlan, skip/restore/saveOccurrenceOverride", needs: [["allenamenti", "create"], ["allenamenti", "update"], ["allenamenti", "notify"], ["schede", "view"]] },
+  { source: "allenamenti: saveTraining, setOccurrencePlan, removeOccurrencePlan, skip/restore/saveOccurrenceOverride", needs: [["allenamenti", "create"], ["allenamenti", "update"], ["allenamenti", "notify"]] },
   { source: "allenamenti: deleteTraining (oggi avvisa SEMPRE le famiglie, senza interruttore: vedi decisioni)", needs: [["allenamenti", "delete"], ["allenamenti", "notify"]] },
   { source: "partite: saveMatch, saveMatchResult, official-actions (apply/confirm/dismiss/restore/refresh/link/update/markFriendly), importOfficialCalendar; avviso alle famiglie con l'interruttore «notify»", needs: [["partite", "create"], ["partite", "update"], ["partite", "notify"]] },
   { source: "partite: deleteMatch (avviso con l'interruttore)", needs: [["partite", "delete"], ["partite", "notify"]] },
@@ -82,6 +83,8 @@ export const ACTION_REQUIREMENTS: { source: string; needs: [Resource, Action][] 
   { source: "API test-fisici riepilogo pdf", needs: [["test_fisici", "export"]] },
   { source: "certificati: saveStaffCertificate, removePhoto (la scheda dell'atleta esiste già: si aggiorna)", needs: [["certificati", "update"]] },
   { source: "certificati: clearStaffCertificate", needs: [["certificati", "delete"]] },
+  { source: "API trasferte/[matchId]/pdf (PDF della trasferta)", needs: [["trasferte", "export"]] },
+  { source: "API presenze/atlete/csv (CSV dell'anagrafica atlete)", needs: [["atlete", "export"]] },
   { source: "trasferte: vehicles, seats, moveAthlete, tripNotes, removeVehicle", needs: [["trasferte", "create"], ["trasferte", "update"], ["trasferte", "delete"]] },
   { source: "trasferte/rubrica: saveContacts", needs: [["rubrica", "create"], ["rubrica", "update"]] },
   { source: "pronostici: savePrediction", needs: [["pronostici", "create"], ["pronostici", "update"]] },
@@ -114,7 +117,7 @@ export const key = (resource: Resource, action: Action, scope: Scope) => `${reso
 export const emptyPerson = (hiddenFromAdmins = false): Person => ({ grants: new Set(), hiddenFromAdmins });
 
 /** Controllo di validità prima di salvare (regole del modello). Restituisce l'elenco degli errori (vuoto = valido). */
-export function validatePerson(person: Person): string[] {
+export function validatePerson(person: Person, allowedTeams?: TrainingTeam[]): string[] {
   const errors: string[] = [];
   for (const g of person.grants) {
     const [resource, action, scope] = g.split(":") as [Resource, Action, Scope];
@@ -123,6 +126,7 @@ export function validatePerson(person: Person): string[] {
     else if (!SCOPES.includes(scope)) errors.push(`ambito sconosciuto: ${g}`);
     else if ((scope === "U14" || scope === "U15") && !CATEGORY_CAPABLE.includes(resource)) errors.push(`categoria non verificabile per ${resource}: ${g}`);
     else if (scope === "minivolley" && !isPageAvailableForTeam(OWNER_PAGE[resource], "minivolley")) errors.push(`funzione inesistente per il Minivolley: ${g}`);
+    else if (allowedTeams && !allowedTeams.includes(scope === "minivolley" ? "minivolley" : "u14u15")) errors.push(`ambito fuori da allowed_teams: ${g}`);
   }
   return errors;
 }
@@ -200,21 +204,87 @@ const RESOURCES_OF_PAGE = (page: AdminPage): Resource[] => RESOURCES.filter((r) 
 const TEAM_SCOPE: Record<TrainingTeam, Scope> = { u14u15: "u14u15", minivolley: "minivolley" };
 
 /**
+ * Capacità REALI del vecchio sistema, per pagina: le coppie richieste dal manifesto per tutte le pagine/API/azioni che oggi dipendono da quella
+ * pagina, più le coppie del catalogo delle sue funzioni. `reserved` = la pagina vecchia dà anche una capacità che il nuovo modello riserva al
+ * Developer (oggi: la creazione di account con la pagina «staff»): quella pagina NON si proietta mai.
+ */
+export function legacyPageCapabilities(page: AdminPage): { pairs: [Resource, Action][]; reserved: boolean } {
+  const pairs = new Map<string, [Resource, Action]>();
+  for (const resource of RESOURCES_OF_PAGE(page)) for (const action of CATALOG[resource]) pairs.set(`${resource}:${action}`, [resource, action]);
+  let reserved = false;
+  for (const entry of MANIFEST) {
+    if (entry.legacy !== page) continue;
+    if (entry.rule === "developer") reserved = true;
+    for (const pair of entry.rule.split("+")) {
+      const [resource, action] = pair.split(":") as [Resource, Action];
+      if (action && resource in OWNER_PAGE) pairs.set(pair, [resource, action]);
+    }
+  }
+  return { pairs: [...pairs.values()], reserved };
+}
+
+/**
  * PROIEZIONE sul vecchio sistema: calcola `allowed_pages` dai permessi ATTUALI della persona, mai da una copia vecchia.
  * Si scrive SOLO `allowed_pages`: `allowed_teams` resta quello della persona (in uso anche dal nuovo sistema) e viene restituito invariato.
- * Regola: una pagina si concede solo se la persona ha **tutte** le azioni del catalogo di **tutte** le funzioni di quella pagina su **tutta**
- * la squadra, per **ogni squadra di `allowed_teams`** su cui la pagina esiste (il vecchio sistema è «tutto o niente» su tutte le squadre
- * concesse e su tutte le categorie). Nel dubbio la pagina NON si concede: il risultato non è mai più ampio dei permessi attuali.
+ * Una pagina si concede solo se la persona ha **tutte** le capacità reali di quella pagina (`legacyPageCapabilities`) su **tutta** la squadra,
+ * per **ogni squadra di `allowed_teams`** su cui la pagina esiste (il vecchio sistema è «tutto o niente» su tutte le squadre e categorie), e
+ * solo se la pagina non dà capacità riservate al Developer. Nel dubbio la pagina NON si concede.
  */
 export function projectToLegacy(person: Person, allowedTeams: TrainingTeam[]): { allowedPages: AdminPage[]; allowedTeams: TrainingTeam[] } {
   if (allowedTeams.length === 0) return { allowedPages: [], allowedTeams };
-  const allowedPages = ADMIN_PAGES.filter((page) =>
-    allowedTeams.every((team) => {
+  const allowedPages = ADMIN_PAGES.filter((page) => {
+    const { pairs, reserved } = legacyPageCapabilities(page);
+    if (reserved) return false;
+    return allowedTeams.every((team) => {
       if (!isPageAvailableForTeam(page, team)) return true; // la pagina non esiste per quella squadra: non concede nulla
-      return RESOURCES_OF_PAGE(page).every((resource) => CATALOG[resource].every((action) => person.grants.has(key(resource, action, TEAM_SCOPE[team]))));
-    }),
-  );
+      return pairs.every(([resource, action]) => person.grants.has(key(resource, action, TEAM_SCOPE[team])));
+    });
+  });
   return { allowedPages: [...allowedPages], allowedTeams };
+}
+
+/** Per ogni persona: le pagine vecchie che il rientro NON può rappresentare o che perderebbe (rapporto; nessuna riabilitazione automatica). */
+export function rollbackLosses(person: Person, currentAllowedPages: AdminPage[], allowedTeams: TrainingTeam[]): { page: AdminPage; reason: "riservata al Developer" | "permessi non completi" }[] {
+  const projected = projectToLegacy(person, allowedTeams).allowedPages;
+  return currentAllowedPages
+    .filter((page) => !projected.includes(page))
+    .map((page) => ({ page, reason: legacyPageCapabilities(page).reserved ? ("riservata al Developer" as const) : ("permessi non completi" as const) }));
+}
+
+/** Confronto di completezza: punti trovati nel codice ma non censiti nel manifesto, e voci del manifesto senza più un punto nel codice. */
+export function manifestGaps(foundInCode: string[], manifestIds: string[]): { unmapped: string[]; stale: string[] } {
+  const found = new Set(foundInCode);
+  const known = new Set(manifestIds);
+  return { unmapped: [...found].filter((id) => !known.has(id)).sort(), stale: [...known].filter((id) => !found.has(id)).sort() };
+}
+
+// ---------- Esportazioni: filtro di categoria e controlli specifici ----------
+
+/** Intestazione del CSV dell'anagrafica atlete DI OGGI (`/api/presenze/atlete/csv`): non si aggiungono né si tolgono colonne. */
+export const ATHLETE_CSV_HEADER = ["Nome e cognome", "Numero di maglia", "Categoria", "Gruppo", "Attiva", "Note"];
+
+export interface ExportableAthlete { id: string; team: TrainingTeam; category: string | null }
+/**
+ * CSV Atlete: serve «Atlete · esportare». Il filtro si applica **per record** (squadra e categoria dell'atleta, mai quelle del cookie né del client):
+ * una persona limitata a U14 non riceve U15; i record senza categoria sono inclusi solo con l'ambito «tutta U14·U15» (o Minivolley per il
+ * Minivolley). Senza alcun permesso di esportazione: rifiuto, non un file vuoto.
+ */
+export function filterAthletesForExport(person: Person | "developer", athletes: ExportableAthlete[]): { ok: false } | { ok: true; rows: ExportableAthlete[] } {
+  const allowed = (a: ExportableAthlete) => (person === "developer" ? canV2Developer("atlete", a.team) : canV2(person, "atlete", "export", a.team, a.category));
+  if (person !== "developer" && !(["u14u15", "U14", "U15", "minivolley"] as Scope[]).some((scope) => person.grants.has(key("atlete", "export", scope)))) return { ok: false };
+  return { ok: true, rows: athletes.filter(allowed) };
+}
+
+/**
+ * PDF della trasferta: serve «Trasferte · esportare» sulla squadra E SULLA CATEGORIA DELLA PARTITA, la funzione deve esistere per la squadra
+ * (le trasferte sono solo U14·U15, anche per il Developer) e la squadra deve essere in `allowed_teams`. Il contenuto resta quello della
+ * singola partita (mezzi, passeggere di quella trasferta, convocate non collocate); i numeri degli autisti restano un'opzione di oggi.
+ */
+export function authorizeTripPdf(person: Person | "developer", allowedTeams: TrainingTeam[], match: { team: TrainingTeam; category: string | null }): boolean {
+  if (!isPageAvailableForTeam(OWNER_PAGE.trasferte, match.team)) return false;
+  if (person === "developer") return true;
+  if (!allowedTeams.includes(match.team)) return false;
+  return canV2(person, "trasferte", "export", match.team, match.category);
 }
 
 // ---------- Salvataggio combinato Convocazioni + Formazioni: tutto o niente ----------

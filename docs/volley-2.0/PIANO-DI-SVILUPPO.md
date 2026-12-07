@@ -60,7 +60,7 @@ Ogni fase aspetta **la tua approvazione**; nessuna tocca la produzione senza la 
 | **B1** | **SQL definitivo + SQL di annullamento + piano di rientro (proiezione prudente, §8) + script di equivalenza** (sola lettura) + **manifesto degli accessi** (`INVENTARIO-ACCESSI.md`) + elenco esatto dei file; nulla eseguito | **tua** (su ciò che ho preparato) | nessuna esecuzione; materiali revisionati |
 | **B2** | **Presentare e far approvare** le modifiche al database (2 tabelle: `staff_permissions`, `permission_audit_log` **senza chiavi esterne verso lo staff**, più i trigger di registro e di cancellazione account; interruttore `permissions_v2_mode` in `app_settings`) | **tua, esplicita** | approvazione scritta |
 | **B3** | **Creare le strutture** (`espandi`, nessun dato esistente toccato) + generare le righe dai permessi di oggi (deterministico) + **prova di equivalenza sul database reale: 0 differenze**; poi **ombra** (una settimana di uso reale: 0 differenze registrate) | **tua, esplicita** | rapporto di equivalenza mostrato; registro delle differenze vuoto; `schema.sql` aggiornato; sito identico a oggi |
-| **B4** | **Controlli compatibili**: `can()` / `requirePermission()`; `requireStaffPage` come adattatore; sostituzione sezione per sezione; pagine, API e azioni | **tua** (modifica di cartelle protette) | prove di sicurezza (§12 della proposta) tutte verdi |
+| **B4** | **Controlli compatibili**: `can()` / `requirePermission()`; `requireStaffPage` come adattatore; sostituzione sezione per sezione; pagine, API e azioni; **correzione `createStaffAction` → `requireDev()` con test di autorizzazione** (N-1); **filtro di categoria per record** su CSV atlete e controllo categoria sul PDF trasferte (63 coppie); funzioni di notifica con permesso e autore obbligatori | **tua** (modifica di cartelle protette) | prove di sicurezza (§12 della proposta) tutte verdi |
 | **B5** | **Pagina «Gestione accessi»** (dall'anteprima grafica a pagina vera): elenco persone, scheda per gruppi, Seleziona/Deseleziona tutto, Copia permessi con differenza, Ripristina, cronologia | tua | ultimo Developer protetto; cronologia; «Vedi come» in sola lettura |
 | **B6** | **Prove con account di prova** (nessun permesso, parziale, completo; categoria sbagliata; Minivolley) su anteprima e poi in produzione | **tua** | tutte le prove verdi; dashboard, notifiche e dipendenze incrociate verificate |
 | **B7** | **Attivazione controllata**: ombra → canarino (**solo account di prova**) → rapporto di rientro a secco approvato → tutti; **proiezione prudente** dei vecchi campi a ogni salvataggio; rollback provato («mai più ampio»); istantanee esportate | **tua, esplicita a ogni passaggio** | rientro provato; istantanee di tutte le persone nel backup |
@@ -130,7 +130,7 @@ Fatto in autonomia **solo** dentro l'anteprima privata e la documentazione (ness
 **Fase attuale: solo analisi, progettazione e aggiornamento dei documenti.** Non sono stati eseguiti SQL né migrazioni, non è stato toccato lo schema, l'autenticazione, `requireStaffPage`, le API, le azioni del server, i permessi di produzione; nessuna pagina o funzione eliminata; nessuna pubblicazione in produzione; nessuna scrittura sul database reale (solo letture e conteggi).
 - **Documenti aggiornati al modello individuale:** `GESTIONE-ACCESSI-PAGINA-E-MATRICE.md` (ex «Persone e ruoli»), `PERMESSI-V2-PROPOSTA-TECNICA.md`, `NAVIGAZIONE-E-DASHBOARD.md` (ex «…per ruolo»), questo piano, `AUDIT-FUNZIONALE-E-RUOLI.md` (sezioni sui ruoli segnate come superate), `MAPPA-SITO.md`, `RESOCONTO-PER-CHATGPT.md`.
 - **Prototipo (fuori dal sito) aggiornato:** `scripts/permissions-v2/model.ts` ora modella persone senza ruoli: righe (funzione, azione, ambito), catalogo delle azioni sensate, categoria solo dove verificabile, «Copia permessi» (immutabile), confronto, istantanee e ripristino, invarianti del Developer.
-- **Prove:** `unit/permessi-v2-equivalenza.spec.ts` (22 prove): 0 differenze su 4.423.680 combinazioni, sulle **7 configurazioni reali dei 10 Admin** (anonime), più le prove su categoria, copia, confronto/ripristino, Developer e **catalogo = azioni reali del sito**.
+- **Prove:** `unit/permessi-v2-equivalenza.spec.ts` (36 prove): 0 differenze su 4.423.680 combinazioni, sulle **7 configurazioni reali dei 10 Admin** (anonime), più le prove su categoria, copia, confronto/ripristino, Developer e **catalogo = azioni reali del sito**.
 - **Anteprima grafica dei permessi:** ancora a ruoli → **superata**, non da valutare.
 
 ---
@@ -150,7 +150,7 @@ Recepita **solo come analisi e documentazione** (nessun SQL sul database reale, 
 | Sviluppo | Migrazione | Note |
 |---|---|---|
 | B0 | — | modello definitivo e decisioni chiuse |
-| B1 | prepara M0–M3 | SQL, annullamento, script di equivalenza, manifesto: **nulla eseguito** |
+| B1 | prepara M0–M3 | SQL, annullamento, script di equivalenza, **manifesto di tutte le capacità reali con prova di completezza**, **prova di conservazione dei dati** (conteggi e impronte prima/dopo): **nulla eseguito** |
 | B2 | approva M0–M2 | include l'**approvazione esplicita dell'effetto del trigger su `staff` da M1** |
 | B3 | esegue M0 (backup), M1 (tabelle), M2 (generazione), M3 (equivalenza) | solo dopo B2 |
 | B4 | prepara `shadow` | controlli compatibili; `requireStaffPage` come adattatore |
@@ -159,4 +159,11 @@ Recepita **solo come analisi e documentazione** (nessun SQL sul database reale, 
 | B7 | M4 ombra → M5 canarino → M6 attivazione | solo dopo il rapporto e l'approvazione |
 | B8 | M7 | facoltativa, approvazione separata |
 **Fase attualmente consentita:** consolidamento documentale e verifica in sola lettura (`RAPPORTO-CONSOLIDAMENTO-HANDOVER.md`). **B1 non è iniziata:** prima si chiudono le decisioni A1–A5 e N-1…N-5.
+
+---
+
+## 12. Direttive aggiornate dell'8 dicembre — vincoli trasversali e stato
+**Criterio di BLOCCO trasversale (ogni fase, B1–B8 e M0–M7): conservazione integrale dei dati esistenti** — account, atlete, partite, convocazioni, formazioni, presenze, assenze, certificati e file, schede, test, pronostici, Scout, Live Score, trasferte, rubriche, link famiglia, storici, impostazioni. Nessuna cancellazione, duplicazione, rigenerazione di identificativi, azzeramento o adattamento retroattivo; un backup non autorizza operazioni distruttive. Prima di una migrazione: backup verificabile + procedura di ripristino, conteggi e impronte degli identificativi, integrità referenziale e storage, prova a secco, **fermarsi se non si dimostra la conservazione**. Dopo: confronto dei conteggi, identificativi invariati, relazioni e file, rapporto delle differenze, **nessuna attivazione se c'è una differenza imprevista** (dettaglio: `PERMESSI-V2-PROPOSTA-TECNICA.md` §1.1).
+**Recepito:** catalogo a **63 coppie** (*Trasferte · esportare*, *Atlete · esportare*); N-1 risolto (creazione account solo Developer, correzione in **B4**, non ora); manifesto B1 su tutte le capacità reali; rollback che non riapre capacità riservate al Developer; invariante ambito ⊆ `allowed_teams`.
+**Non iniziare B2, B3, B4** fino a nuova approvazione. **Ancora aperte:** A1–A5, N-3, N-4, N-5 e **N-6** (scrittura di `allowed_pages`, nuova).
 

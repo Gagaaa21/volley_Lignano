@@ -1,5 +1,7 @@
 # Volley Lignano 2.0 — Rapporto di consolidamento (risposta all'«Handover consolidato»)
 
+> **Aggiornamento dopo le «Direttive operative aggiornate» (8 dicembre):** **N-1 e N-2 sono risolti** (creazione account solo Developer, correzione in B4 non applicata ora; catalogo a **63 coppie** con *Trasferte · esportare* e *Atlete · esportare*). Il manifesto di tutte le 156 superfici e la prova «mai più ampio» sulle capacità reali esistono ora come artefatti di progettazione (§16). Nuova decisione aperta **N-6**. Le sezioni qui sotto conservano la cronologia: dove dicono «61» o «aperta» valgono le righe di §16.
+
 Data: 8 dicembre 2026. **Solo analisi, confronto, verifica in sola lettura e aggiornamento dei documenti.** Nessun codice applicativo, schema, database, account, permesso, API, azione, notifica, Scout, Live Score, federazione o configurazione è stato modificato; nessun SQL eseguito; nessuna pubblicazione. Ogni sezione corrisponde al punto indicato del §12 dell'handover.
 
 > **Tre scoperte che richiedono attenzione prima di B1** (dettaglio nelle sezioni indicate):
@@ -191,3 +193,16 @@ Corrispondenza **M ↔ B** (migrazione ↔ sviluppo): B1 prepara i materiali di 
 
 ## 15. Conferma esplicita
 **Non ho eseguito nessuna operazione vietata:** nessun SQL (né sul database reale né su Supabase), nessuna migrazione, nessuna tabella o trigger creati, nessuna modifica a `supabase/schema.sql`, `permissions_v2_mode`, `allowed_pages`, `allowed_teams`, `hidden_from_admins`, account, `requireStaffPage`, autenticazione, API, azioni del server, notifiche, Scout, Live Score, federazione, nessun codice applicativo modificato, nessuna pubblicazione, nessun deploy. Le uniche letture sono state sul codice e sul repository. (Le prove locali del turno precedente usarono un Postgres in memoria nella cartella temporanea, senza collegamento a Supabase.)
+
+## 16. Aggiornamento dopo le direttive aggiornate (8 dicembre)
+| Tema | Stato |
+|---|---|
+| N-1 creazione account | **risolto**: solo Developer; `requireDev()` in `createStaffAction` pianificato in **B4** con test di autorizzazione, **non applicato**; documentare prima di M2 gli account che perdono la capacità (oggi 1) |
+| N-2 catalogo | **risolto**: **63 coppie** (61 + *Trasferte · esportare* + *Atlete · esportare*); verificato da una prova (somma delle coppie = 63, nessuna coppia senza operazione reale) |
+| CSV atlete | filtro di categoria **per record** obbligatorio (descritto in `PERMESSI-V2` §3.3; coperto da 5 prove di progettazione); intestazione invariata (prova che la confronta con il codice) |
+| PDF trasferta | richiede *Trasferte · esportare* + categoria della partita + vincoli di oggi; contenuto limitato alla partita (verificato in `tripPdf.ts`) |
+| Rollback (G1–G3, §8) | **chiuso a livello di progetto**: calcolato sul manifesto delle capacità reali; la pagina «staff» non si proietta mai; invariante ambito ⊆ `allowed_teams` |
+| Conservazione dei dati | **criterio di blocco trasversale** (`PERMESSI-V2` §1.1) |
+| N-6 *(nuova)* | scrittura di `allowed_pages` in M6/rientro: da approvare |
+| Ancora aperte | A1–A5 (comportamento `deleteTraining`, riabilitazione manuale, accesso negato e 403/404, ordine delle voci, `demoSeed.ts`), N-3, N-4, N-5, N-6 |
+
