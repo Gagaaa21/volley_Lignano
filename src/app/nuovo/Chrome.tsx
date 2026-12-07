@@ -79,6 +79,7 @@ export function PublicChrome({ mini = false }: { mini?: boolean }) {
   const tabs = mini ? MINI_TABS : TABS;
   return (
     <>
+      <span className={mini ? "lgc lgc--mini" : "lgc"} hidden />
       <Bar
         brand={mini ? "Minivolley" : "Volley Lignano"}
         mini={mini}

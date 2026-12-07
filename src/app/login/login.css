@@ -1,0 +1,293 @@
+/* Pagina di accesso «Manifesto» (proposta B): blu pieno, titolo enorme, foglio bianco in basso. Vale solo sotto .lgb. */
+.lgb {
+  --b-blue: #1f5fd9;
+  --b-navy: #0a1f44;
+  --b-sun: #ffd84d;
+  --b-paper: #f1f3fa;
+  --b-ink: #0a1f44;
+  --b-mut: #5c6b8a;
+  --b-line: #d7ddec;
+  --b-field: #fff;
+  --b-sheet-text: var(--b-ink);
+  --b-display: var(--font-bricolage), "Inter", system-ui, sans-serif;
+  --b-mono: var(--font-dmmono), ui-monospace, monospace;
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--b-blue);
+  color: #fff;
+  font-family: var(--b-display);
+}
+:root[data-color-scheme="dark"] .lgb {
+  --b-blue: #17469e;
+  --b-paper: #0f1626;
+  --b-sheet-text: #f1f3fa;
+  --b-mut: #9aa7c4;
+  --b-line: #2a3556;
+  --b-field: #18213a;
+}
+.lgb-ball {
+  position: absolute;
+  right: -120px;
+  top: 70px;
+  width: 420px;
+  height: 420px;
+  opacity: 0.2;
+  pointer-events: none;
+}
+.lgb-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(20px, env(safe-area-inset-top)) 22px 12px;
+}
+.lgb-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+}
+.lgb-crest {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #fff;
+}
+.lgb-crest img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+.lgb-title {
+  position: relative;
+  z-index: 1;
+  margin: 40px 22px 0;
+  font-weight: 800;
+  font-size: clamp(64px, 24.5vw, 108px);
+  line-height: 0.8;
+  letter-spacing: -0.07em;
+}
+.lgb-title span {
+  color: var(--b-sun);
+}
+.lgb-lead {
+  position: relative;
+  z-index: 1;
+  margin: 18px 22px 0;
+  max-width: 270px;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.35;
+  opacity: 0.92;
+}
+.lgb-expired {
+  position: relative;
+  z-index: 1;
+  margin: 16px 22px 0;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.lgb-sheet {
+  position: relative;
+  z-index: 1;
+  padding: 28px 22px max(28px, env(safe-area-inset-bottom));
+  border-radius: 36px 36px 0 0;
+  background: var(--b-paper);
+  color: var(--b-sheet-text);
+}
+.lgb-head {
+  padding-bottom: 32px;
+}
+.lgb-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.lgb-main .lgb-sheet {
+  margin-top: auto;
+}
+.lgb-sheet::before {
+  content: "";
+  display: block;
+  width: 42px;
+  height: 5px;
+  margin: -14px auto 18px;
+  border-radius: 3px;
+  background: var(--b-line);
+}
+@media (min-width: 640px) {
+  .lgb-main {
+    max-width: 480px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .lgb-sheet {
+    border-radius: 36px;
+    margin-bottom: 40px;
+  }
+}
+.lgb-form {
+  display: grid;
+  gap: 12px;
+}
+.lgb-field {
+  display: block;
+  padding: 10px 16px 12px;
+  border: 2px solid var(--b-line);
+  border-radius: 18px;
+  background: var(--b-field);
+  cursor: text;
+  transition: border-color 0.15s;
+}
+.lgb-field:focus-within {
+  border-color: var(--b-navy);
+}
+:root[data-color-scheme="dark"] .lgb-field:focus-within {
+  border-color: var(--b-sun);
+}
+.lgb-label {
+  display: block;
+  font-family: var(--b-mono);
+  font-weight: 500;
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--b-mut);
+}
+.lgb-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lgb-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  box-shadow: none;
+  color: inherit;
+  font: 700 20px/1.2 var(--b-display);
+}
+.lgb-eye {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--b-mut);
+  cursor: pointer;
+}
+.lgb-error {
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: #fde8eb;
+  color: #8f1d2c;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.lgb-error p {
+  margin: 0;
+}
+.lgb-error .lgb-hint {
+  margin-top: 8px;
+  font-weight: 500;
+  font-size: 13.5px;
+}
+:root[data-color-scheme="dark"] .lgb-error {
+  background: #3a1620;
+  color: #ffc6cf;
+}
+.lgb-go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  height: 60px;
+  margin-top: 6px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--b-navy);
+  color: #fff;
+  font: 800 19px/1 var(--b-display);
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+:root[data-color-scheme="dark"] .lgb-go {
+  background: #2c4a94;
+}
+.lgb-go:active {
+  transform: scale(0.98);
+}
+.lgb-go:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+.lgb-go i {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--b-sun);
+  color: var(--b-navy);
+}
+.lgb-help {
+  margin: 16px 0 0;
+  text-align: center;
+  font-family: var(--b-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--b-mut);
+}
+.lgb-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: fit-content;
+  min-height: 44px;
+  margin: 6px auto 0;
+  padding: 0 14px;
+  border-radius: 99px;
+  font-family: var(--b-mono);
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--b-sheet-text);
+}
+.lgb-focus:focus-visible,
+.lgb-go:focus-visible,
+.lgb-eye:focus-visible,
+.lgb-back:focus-visible {
+  outline: 3px solid var(--b-sun);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lgb-go {
+    transition: none;
+  }
+}

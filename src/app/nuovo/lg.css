@@ -1843,3 +1843,424 @@ button.lg-segbtn[aria-pressed="true"] {
   display: inline-block;
   vertical-align: -1px;
 }
+
+/* =====================================================================
+   Proposta C «Mosaico» — sito pubblico (Oggi, Calendario, Classifica, Minivolley)
+   Si attiva solo dove c'è il marcatore .lgc (messo da PublicChrome): l'area tecnici non cambia.
+   Sfondo aurora, riquadri bianchi molto arrotondati, titoli Sora, barra in basso a vetro con pillola colorata.
+   ===================================================================== */
+.lg:has(.lgc) {
+  --lg-violet: #7c3aed;
+  --lg-grad: linear-gradient(135deg, #1f5fd9, #5b3fe0 60%, #7c3aed);
+  --lg-head: var(--font-sora), var(--lg-round);
+  --lg-card-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 12px 28px -18px rgb(31 55 140 / 0.35), 0 2px 6px rgb(31 55 140 / 0.06);
+  background:
+    radial-gradient(520px 380px at 100% 0%, rgb(124 58 237 / 0.2), transparent 70%),
+    radial-gradient(460px 360px at 0% 18%, rgb(13 148 136 / 0.16), transparent 70%),
+    radial-gradient(520px 420px at 90% 60%, rgb(31 95 217 / 0.16), transparent 70%),
+    #edf1fb;
+}
+:root[data-color-scheme="dark"] .lg:has(.lgc) {
+  --lg-violet: #b69cff;
+  --lg-card-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.08) inset, 0 14px 30px -18px rgb(0 0 0 / 0.8);
+  background:
+    radial-gradient(520px 380px at 100% 0%, rgb(124 58 237 / 0.28), transparent 70%),
+    radial-gradient(460px 360px at 0% 18%, rgb(13 148 136 / 0.2), transparent 70%),
+    radial-gradient(520px 420px at 90% 60%, rgb(31 95 217 / 0.22), transparent 70%),
+    #05080f;
+}
+.lg-mini:has(.lgc),
+.lg:has(.lgc.lgc--mini) {
+  --lg-grad: linear-gradient(135deg, #c63d14, #f05726 60%, #ff8a63);
+  --lg-violet: #1c9e92;
+}
+.lg:has(.lgc) .lg-bar {
+  background: color-mix(in srgb, var(--lg-bg) 55%, transparent);
+  border-bottom-color: transparent;
+}
+.lg:has(.lgc) .lg-title small {
+  text-transform: capitalize;
+  letter-spacing: 0;
+  font-size: 0.9rem;
+}
+.lg:has(.lgc) .lg-title h1,
+.lg:has(.lgc) .lg-sec-head h2,
+.lg:has(.lgc) .lg-brand-name {
+  font-family: var(--lg-head);
+  letter-spacing: -0.03em;
+}
+.lg:has(.lgc) .lg-sec-head h2 {
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-transform: none;
+  color: var(--lg-ink);
+}
+.lg:has(.lgc) .lg-list {
+  border-radius: 28px;
+  box-shadow: var(--lg-card-shadow);
+}
+.lg:has(.lgc) .lg-widget {
+  background:
+    radial-gradient(300px 200px at 100% 110%, rgb(255 255 255 / 0.16), transparent 70%),
+    var(--lg-grad);
+  border-radius: 32px;
+}
+.lg:has(.lgc) .lg-widget h2 {
+  font-family: var(--lg-head);
+}
+
+/* Barra in basso: pillola colorata sulla scheda attiva */
+.lg:has(.lgc) .lg-tabbar {
+  border-radius: 28px;
+}
+.lg:has(.lgc) .lg-tabbar a[aria-current="page"] {
+  background: var(--lg-grad);
+  color: #fff;
+  box-shadow: 0 8px 18px -8px rgb(91 63 224 / 0.8);
+}
+.lg:has(.lgc) .lg-links a[aria-current="page"] {
+  background: var(--lg-grad);
+  color: #fff;
+}
+
+/* Mosaico della pagina «Oggi» */
+.lgc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+.lgc-wide {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.lgc-card {
+  position: relative;
+  padding: 16px;
+  border-radius: 28px;
+  background: var(--lg-card);
+  box-shadow: var(--lg-card-shadow);
+  min-width: 0;
+}
+.lgc-card > h2 {
+  font-family: var(--lg-head);
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-bottom: 8px;
+}
+.lgc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lgc-head a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -14px;
+  padding-inline: 8px;
+  margin-right: -8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--lg-tint);
+}
+
+/* Partita in evidenza: pallone sullo sfondo, anello del conto alla rovescia */
+.lgc-hero {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 14px;
+  align-items: center;
+  padding: 22px 20px 20px;
+}
+.lgc-hero .lg-widget-top,
+.lgc-hero .lg-widget-actions {
+  grid-column: 1 / -1;
+}
+.lgc-hero h2 {
+  margin-top: 8px;
+  font-size: 1.65rem;
+  line-height: 1.08;
+}
+.lgc-hero h2 small {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--lg-font);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  opacity: 0.72;
+}
+.lgc-hero .lg-widget-meta {
+  grid-column: 1 / -1;
+}
+.lgc-ball-wrap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.lgc-ball {
+  position: absolute;
+  right: -34px;
+  bottom: -40px;
+  width: 190px;
+  height: 190px;
+  opacity: 0.16;
+  pointer-events: none;
+}
+.lgc-ring {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  flex: none;
+}
+.lgc-ring svg {
+  width: 100%;
+  height: 100%;
+}
+.lgc-ring-in {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  line-height: 1;
+}
+.lgc-ring-in b {
+  font-family: var(--lg-head);
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.lgc-ring-in small {
+  margin-top: 3px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  opacity: 0.8;
+}
+
+/* Riquadri delle squadre */
+.lgc-tile {
+  display: grid;
+  gap: 2px;
+  align-content: start;
+  min-height: 150px;
+  padding: 16px;
+  border-radius: 28px;
+  background: var(--lg-card);
+  box-shadow: var(--lg-card-shadow);
+  transition: transform 0.15s;
+}
+.lgc-tile:active {
+  transform: scale(0.97);
+}
+.lgc-tile-cat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--lg-ink-2);
+}
+.lgc-rank {
+  margin-top: 6px;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-family: var(--lg-head);
+  font-weight: 800;
+  line-height: 1;
+}
+.lgc-rank b {
+  font-size: 3rem;
+  letter-spacing: -0.06em;
+}
+.lgc-rank sup {
+  font-size: 1.1rem;
+  margin-left: -2px;
+  align-self: flex-start;
+  margin-top: 4px;
+}
+.lgc-rank span {
+  font-family: var(--lg-font);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--lg-ink-2);
+}
+.lgc-segs {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  margin: 10px 0 8px;
+}
+.lgc-segs i {
+  height: 7px;
+  border-radius: 4px;
+  background: var(--lg-fill);
+}
+.lgc-tile[data-cat="U14"] .lgc-segs i[data-on] {
+  background: var(--lg-u14);
+}
+.lgc-tile[data-cat="U15"] .lgc-segs i[data-on] {
+  background: var(--lg-u15);
+}
+.lgc-tile-rec {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--lg-ink-2);
+}
+
+/* Ultimi risultati: V / P e punteggio grande */
+.lgc-res {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 0;
+}
+.lgc-res + .lgc-res {
+  border-top: 0.5px solid var(--lg-sep);
+}
+.lgc-vp {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  font-family: var(--lg-head);
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+.lgc-vp[data-won="true"] {
+  background: var(--lg-green-soft);
+  color: var(--lg-green);
+}
+.lgc-vp[data-won="false"] {
+  background: var(--lg-red-soft);
+  color: var(--lg-red);
+}
+.lgc-res b {
+  display: block;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.lgc-res small {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--lg-ink-2);
+}
+.lgc-score {
+  font-family: var(--lg-head);
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+/* Prossimi impegni: linea del tempo */
+.lgc-time {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding-left: 22px;
+}
+.lgc-time::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: 5px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(#1f5fd9, #7c3aed);
+  opacity: 0.55;
+}
+.lgc-tl {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 6px 0;
+}
+.lgc-tl::before {
+  content: "";
+  position: absolute;
+  left: -22px;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--lg-card);
+  border: 3px solid var(--lg-tint);
+}
+.lgc-tl[data-kind="match"]::before {
+  background: var(--lg-violet);
+  border-color: var(--lg-violet);
+}
+.lgc-tl time {
+  min-width: 46px;
+  font-family: var(--lg-head);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.lgc-tl b {
+  display: block;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.lgc-tl small {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--lg-ink-2);
+  overflow-wrap: anywhere;
+}
+.lgc-empty {
+  padding: 10px 0;
+  color: var(--lg-ink-2);
+}
+
+@media (min-width: 900px) {
+  .lgc-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .lgc-hero {
+    grid-column: span 2;
+  }
+  .lgc-tile {
+    grid-column: span 1;
+  }
+  .lgc-wide {
+    grid-column: span 2;
+  }
+  .lgc-wide--full {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 360px) {
+  .lgc-ring {
+    width: 80px;
+    height: 80px;
+  }
+  .lgc-ring-in b {
+    font-size: 1.6rem;
+  }
+  .lgc-hero h2 {
+    font-size: 1.4rem;
+  }
+}

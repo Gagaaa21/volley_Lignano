@@ -2,9 +2,8 @@
 
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
-import { Eye, EyeOff, Loader2, Lock, LogIn, User } from "lucide-react";
-import { Button } from "@/components/ui/Button";
-import { EXACT_TEXT, Input, Label, FieldError } from "@/components/ui/Field";
+import { ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
+import { EXACT_TEXT } from "@/components/ui/Field";
 import { loginAction, type LoginState } from "./actions";
 
 const initialState: LoginState = {};
@@ -12,19 +11,23 @@ const initialState: LoginState = {};
 function SubmitButton() {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" size="lg" className="mt-2 w-full" disabled={pending}>
+    <button type="submit" className="lgb-go" disabled={pending}>
       {pending ? (
         <>
-          <Loader2 className="h-4 w-4 animate-spin" />
           Accesso in corso…
+          <i>
+            <Loader2 size={18} className="animate-spin" aria-hidden />
+          </i>
         </>
       ) : (
         <>
-          <LogIn className="h-4 w-4" />
           Accedi
+          <i>
+            <ArrowRight size={18} strokeWidth={3} aria-hidden />
+          </i>
         </>
       )}
-    </Button>
+    </button>
   );
 }
 
@@ -36,51 +39,47 @@ export function LoginForm() {
   const [username, setUsername] = useState("");
 
   return (
-    <form action={formAction} className="space-y-4" noValidate>
-      <div>
-        <Label htmlFor="username">Nome utente</Label>
-        <div className="relative">
-          <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            id="username"
-            name="username"
-            value={username}
-            onChange={(event) => setUsername(event.target.value)}
-            autoComplete="username"
-            {...EXACT_TEXT}
-            required
-            className="h-11 pl-9"
-          />
-        </div>
-      </div>
-      <div>
-        <Label htmlFor="password">Password</Label>
-        <div className="relative">
-          <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
+    <form action={formAction} className="lgb-form" noValidate>
+      <label className="lgb-field" htmlFor="username">
+        <span className="lgb-label">Nome utente</span>
+        <input
+          id="username"
+          name="username"
+          className="lgb-input"
+          value={username}
+          onChange={(event) => setUsername(event.target.value)}
+          autoComplete="username"
+          {...EXACT_TEXT}
+          required
+        />
+      </label>
+      <label className="lgb-field" htmlFor="password">
+        <span className="lgb-label">Password</span>
+        <span className="lgb-row">
+          <input
             id="password"
             name="password"
+            className="lgb-input"
             type={showPassword ? "text" : "password"}
             autoComplete="current-password"
             {...EXACT_TEXT}
             required
-            className="h-11 pl-9 pr-10"
           />
           <button
             type="button"
             onClick={() => setShowPassword((v) => !v)}
             aria-label={showPassword ? "Nascondi password" : "Mostra password"}
-            className="hit-area absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-md text-muted-foreground transition hover:bg-muted hover:text-foreground"
+            className="lgb-eye"
           >
-            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            {showPassword ? <EyeOff size={22} aria-hidden /> : <Eye size={22} aria-hidden />}
           </button>
-        </div>
-      </div>
+        </span>
+      </label>
       {state.error && (
-        <div className="rounded-xl bg-destructive/8 px-3.5 py-2.5" data-login-error>
-          <FieldError>{state.error}</FieldError>
+        <div className="lgb-error" data-login-error role="alert">
+          <p>{state.error}</p>
           {state.wrongCredentials && (
-            <p className="mt-1.5 text-xs leading-relaxed text-foreground/70" data-login-hint>
+            <p className="lgb-hint" data-login-hint>
               Maiuscole e minuscole contano. Se la password è stata cambiata, il telefono può proporre da solo quella vecchia:
               cancellala e scrivi quella nuova (con l&apos;occhio vedi cosa stai scrivendo).
             </p>
