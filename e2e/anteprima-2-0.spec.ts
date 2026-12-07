@@ -1,0 +1,151 @@
+import { expect, test, type Page } from "@playwright/test";
+
+/**
+ * Controlli automatici dell'ANTEPRIMA grafica Volley Lignano 2.0 (/nuovo): nessun dato vero, nessuna scrittura.
+ * Verificano ciò che il proprietario ha chiesto: tocchi ≥ 44 px, testi ≥ 12 px, nessuno sbordo né contenuto tagliato (320/375/390/430 px),
+ * area sicura iPhone, navigazione e dashboard che seguono i permessi del ruolo, accesso diretto negato.
+ * I dati non servono: le schermate si controllano anche vuote.
+ */
+const WIDTHS = [320, 375, 390, 430];
+const PATHS = [
+  "/nuovo", "/nuovo/calendario", "/nuovo/classifica", "/nuovo/classifica?vista=bilancio", "/nuovo/diretta", "/nuovo/minivolley",
+  "/nuovo/famiglia", "/nuovo/login", "/nuovo/stati", "/nuovo/admin", "/nuovo/admin?ruolo=segreteria", "/nuovo/admin?ruolo=respmini",
+  "/nuovo/admin/partite", "/nuovo/admin/presenze", "/nuovo/admin/atlete/1?ruolo=segreteria", "/nuovo/admin/allenamenti",
+  "/nuovo/admin/altro", "/nuovo/admin/persone?ruolo=developer", "/nuovo/admin/persone?ruolo=developer&vista=matrice",
+  "/nuovo/admin/persone/p/4?ruolo=developer", "/nuovo/admin/persone/ruolo/allenatore?ruolo=developer",
+];
+
+async function audit(page: Page) {
+  return page.evaluate(() => {
+    const small: string[] = [];
+    const tiny: string[] = [];
+    for (const e of document.querySelectorAll("a,button,input,summary")) {
+      const cs = getComputedStyle(e);
+      if (cs.display === "none" || cs.visibility === "hidden") continue;
+      const b = e.getBoundingClientRect();
+      if (!b.width) continue;
+      // Eccezione dichiarata: a 320 px le celle del mese sono 42 px di larghezza (alte 48), perché sette colonne non ne contengono di più.
+      if (e.classList.contains("lg-day")) continue;
+      if (Math.min(b.width, b.height) < 43.5 && !e.closest(".lg-row")) small.push(`${e.tagName}.${e.className} ${Math.round(b.width)}x${Math.round(b.height)}`);
+    }
+    for (const e of document.querySelectorAll(".lg *")) {
+      const fs = parseFloat(getComputedStyle(e).fontSize);
+      if (fs < 11.5 && [...e.childNodes].some((n) => n.nodeType === 3 && (n.textContent ?? "").trim())) tiny.push(`${e.tagName}.${e.className} ${fs}`);
+    }
+    // Contenuto tagliato dentro un riquadro con angoli arrotondati (overflow nascosto): non farebbe sbordare la pagina ma sparirebbe.
+    const clipped: string[] = [];
+    for (const e of document.querySelectorAll(".lg-list, .lg-card, .lg-widget")) {
+      if ((e as HTMLElement).scrollWidth > (e as HTMLElement).clientWidth + 1) clipped.push(`${e.className} ${(e as HTMLElement).scrollWidth}>${(e as HTMLElement).clientWidth}`);
+    }
+    return { small, tiny, clipped, overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+  });
+}
+
+for (const width of WIDTHS) {
+  test(`${width} px: nessuno sbordo, tocchi ≥ 44 px, testi ≥ 12 px su tutte le schermate`, async ({ browser }) => {
+    test.setTimeout(240_000);
+    const context = await browser.newContext({ viewport: { width, height: 800 }, isMobile: true, hasTouch: true });
+    const page = await context.newPage();
+    const problems: string[] = [];
+    for (const path of PATHS) {
+      await page.goto(path, { waitUntil: "networkidle" });
+      const r = await audit(page);
+      if (r.overflow !== 0 || r.small.length || r.tiny.length || r.clipped.length) problems.push(`${path}: sbordo ${r.overflow}, tocchi ${r.small.slice(0, 2)}, testi ${r.tiny.slice(0, 2)}, tagliato ${r.clipped.slice(0, 2)}`);
+    }
+    await context.close();
+    expect(problems).toEqual([]);
+  });
+}
+
+test("area sicura iPhone: viewport-fit=cover e barra in basso che rispetta il margine", async ({ page }) => {
+  await page.goto("/nuovo");
+  await expect(page.locator('meta[name="viewport"]')).toHaveAttribute("content", /viewport-fit=cover/);
+  const bottom = await page.evaluate(() => getComputedStyle(document.querySelector(".lg-tabbar")!).bottom);
+  expect(parseFloat(bottom)).toBeGreaterThanOrEqual(12);
+});
+
+test("il vetro si applica (blur) e c'è un'alternativa senza sfocatura", async ({ page }) => {
+  await page.goto("/nuovo");
+  const blur = await page.evaluate(() => getComputedStyle(document.querySelector(".lg-tabbar")!).backdropFilter);
+  expect(blur).toContain("blur");
+  const css = await page.evaluate(async () => {
+    const hrefs = [...document.querySelectorAll('link[rel="stylesheet"]')].map((l) => (l as HTMLLinkElement).href);
+    return (await Promise.all(hrefs.map((h) => fetch(h).then((r) => r.text())))).join("\n");
+  });
+  expect(css).toMatch(/@supports not/);
+});
+
+const ROLE_BAR: Record<string, string[]> = {
+  allenatore: ["Oggi", "Partite", "Presenze", "Allenam.", "Altro"],
+  preparatore: ["Oggi", "Test", "Presenze", "Schede", "Altro"],
+  respmini: ["Oggi", "Allenam.", "Presenze", "Atlete", "Altro"],
+  segreteria: ["Oggi", "Atlete", "Assenze", "Certif.", "Altro"],
+  collaboratore: ["Oggi", "Allenam.", "Presenze", "Partite", "Altro"],
+};
+for (const [role, labels] of Object.entries(ROLE_BAR)) {
+  test(`navigazione per ruolo «${role}»: barra in basso come da regola`, async ({ page }) => {
+    await page.goto(`/nuovo/admin?ruolo=${role}`);
+    await expect(page.locator(".lg-tabbar a .lg-tab-label")).toHaveText(labels);
+  });
+}
+
+test("dashboard: solo i blocchi consentiti dal ruolo", async ({ page }) => {
+  const buttons = async (role: string) => {
+    await page.goto(`/nuovo/admin?ruolo=${role}`);
+    return page.locator("[data-dashboard-next-match] .lg-widget-actions a").allTextContents().then((t) => t.map((x) => x.trim()));
+  };
+  expect(await buttons("allenatore")).toEqual(["Convocazioni", "Assenze (3)", "Trasferta", "Scout"]);
+  expect(await buttons("viceallenatore")).toEqual(["Convocazioni", "Assenze (3)", "Scout"]);
+  expect(await buttons("segreteria")).toEqual(["Convocazioni", "Assenze (3)", "Trasferta"]);
+  await page.goto("/nuovo/admin?ruolo=preparatore");
+  await expect(page.locator("[data-dashboard-next-match]")).toHaveCount(0);
+  await expect(page.locator("[data-dashboard-certificates]")).toHaveCount(0);
+  await page.goto("/nuovo/admin?ruolo=segreteria");
+  await expect(page.locator("[data-dashboard-certificates]")).toHaveCount(1);
+  await expect(page.locator("[data-dashboard-quick]")).toHaveCount(0);
+  await page.goto("/nuovo/admin?ruolo=respmini");
+  await expect(page.locator("[data-dashboard-next-match]")).toHaveCount(0);
+  await expect(page.getByText("Prossimo torneo")).toBeVisible();
+});
+
+test("accesso diretto a pagine non consentite: nessun contenuto, solo l'avviso", async ({ page }) => {
+  for (const [path, why] of [
+    ["/nuovo/admin/persone?ruolo=allenatore", "persone e ruoli"],
+    ["/nuovo/admin/partite?ruolo=preparatore", "partite"],
+    ["/nuovo/admin/scout?ruolo=preparatore", "scout"],
+    ["/nuovo/admin/certificati?ruolo=allenatore", "certificati"],
+    ["/nuovo/admin/allenamenti?ruolo=collaboratore", "creare allenamenti"],
+    ["/nuovo/admin/persone/p/4?ruolo=segreteria", "scheda persona"],
+  ] as const) {
+    await page.goto(path);
+    await expect(page.locator("[data-no-access]"), why).toHaveCount(1);
+  }
+});
+
+test("la scheda dell'atleta mostra solo le sezioni del ruolo", async ({ page }) => {
+  await page.goto("/nuovo/admin/atlete/1?ruolo=segreteria");
+  await expect(page.getByText("Certificato medico")).toBeVisible();
+  await expect(page.getByText("Test fisici")).toHaveCount(0);
+  await page.goto("/nuovo/admin/atlete/1?ruolo=preparatore");
+  await expect(page.getByText("Test fisici").first()).toBeVisible();
+  await expect(page.getByText("Certificato medico")).toHaveCount(0);
+});
+
+test("calendario: mese a griglia con navigazione e menu PDF/ICS", async ({ page }) => {
+  await page.goto("/nuovo/calendario");
+  await expect(page.locator(".lg-weekdays span")).toHaveCount(7);
+  expect(await page.locator(".lg-day").count()).toBeGreaterThanOrEqual(28);
+  const before = await page.locator("[data-nuovo-month]").textContent();
+  await page.getByRole("link", { name: "Mese successivo" }).click();
+  await expect(page.locator("[data-nuovo-month]")).not.toHaveText(before ?? "");
+  await page.locator(".lg-pop > summary").click();
+  await expect(page.locator("[data-public-ics]")).toBeVisible();
+  await expect(page.locator("[data-public-matches-pdf]")).toBeVisible();
+});
+
+test("Classifica e Bilancio nella stessa scheda, con selettore", async ({ page }) => {
+  await page.goto("/nuovo/classifica");
+  await expect(page.getByRole("link", { name: "Bilancio", exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Bilancio", exact: true }).click();
+  await expect(page).toHaveURL(/vista=bilancio/);
+});

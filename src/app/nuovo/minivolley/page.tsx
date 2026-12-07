@@ -37,7 +37,7 @@ export default async function OggiMinivolley() {
                   </p>
                 )}
                 <div className="lg-widget-actions">
-                  <Link href="/minivolley/presenze" className="lg-btn lg-btn--white">
+                  <Link href="/nuovo/minivolley/presenze" className="lg-btn lg-btn--white">
                     <ClipboardList size={18} aria-hidden /> Presenze
                   </Link>
                   <Link href="/minivolley/calendario.ics" className="lg-btn lg-btn--glass">

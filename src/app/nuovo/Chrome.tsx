@@ -24,7 +24,7 @@ const TABS: Tab[] = [
 const MINI_TABS: Tab[] = [
   { href: "/nuovo/minivolley", label: "Oggi", icon: House },
   { href: "/nuovo/minivolley/calendario", label: "Calendario", icon: CalendarDays },
-  { href: "/minivolley/presenze", label: "Presenze", icon: ClipboardList },
+  { href: "/nuovo/minivolley/presenze", label: "Presenze", icon: ClipboardList },
 ];
 
 /** Barra compatta in alto (vetro) con il titolo che compare quando il titolo grande esce dallo schermo. */

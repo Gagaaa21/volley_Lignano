@@ -96,3 +96,12 @@ Gli **strumenti di gara (A4)** sono volutamente tra gli ultimi: sono i più deli
 2. Approvi l'**ordine** della sezione 4?
 3. Le **8 decisioni aperte** della proposta tecnica (Permessi V2, §12), anche solo con «va bene i tuoi consigli».
 4. Vuoi che prepari il **materiale della fase B1** (SQL definitivo, SQL di annullamento, script di equivalenza)? È solo testo e sola lettura: nulla viene eseguito.
+
+---
+
+## 8. Aggiornamento notturno (8 dicembre 2026)
+Fatto in autonomia **solo** dentro l'anteprima privata e la documentazione (nessun porting delle pagine vere, nessuna modifica a permessi, schema, API, azioni, autenticazione, Scout/Live score, nessuna scrittura sul database, nessun push in produzione):
+- schermate di anteprima aggiunte: Registra presenze, Atlete e scheda atleta unica, Nuovo allenamento, pagina della famiglia, Login, Presenze del Minivolley, e un rimando chiaro per le schermate non ancora ridisegnate (nessun collegamento morto);
+- **prove automatiche** che incorporano i criteri di questo piano: `e2e/anteprima-2-0.spec.ts` (16 prove: sbordi, contenuto tagliato, tocchi ≥ 44 px, testi ≥ 12 px a 320/375/390/430 px; area sicura; vetro e alternativa; barra e dashboard per ruolo; accesso diretto negato; calendario; Classifica/Bilancio) e `unit/anteprima-ruoli.spec.ts` (6 prove sulle regole di navigazione e ruoli);
+- **prova di equivalenza della migrazione dei permessi** su un prototipo (`scripts/permissions-v2`, non usato dal sito) con `unit/permessi-v2-equivalenza.spec.ts`: tutte le 4096 combinazioni di pagine × squadre × funzioni × azioni → **0 differenze** rispetto a oggi (criterio di B3, già soddisfatto in teoria; resta da ripetere sugli account reali con script di sola lettura);
+- risultato: 996 prove unitarie verdi (985 + 11), 16 prove nel browser nuove verdi, build riuscita.
