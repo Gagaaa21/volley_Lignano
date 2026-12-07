@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { addDays, addMonths, format, isSameMonth, parseISO } from "date-fns";
+import { addDays, addMonths, format, isSameMonth, isValid, parseISO } from "date-fns";
 import { it } from "date-fns/locale";
 import { CalendarPlus, ChevronLeft, ChevronRight, Ellipsis, FileDown } from "lucide-react";
 import { FileLink } from "@/components/files/FileLink";
@@ -21,7 +21,10 @@ export async function CalendarView({ params, team = "u14u15" }: { params: Record
   const data = await loadMonth(one(params.month), cat, team);
   const logos = await opponentLogos(data.events);
   const monthParam = formatMonthParam(data.monthDate);
-  const dayParam = one(params.day);
+  // Un giorno scritto male nell'indirizzo (?day=abc, 2026-02-30) si ignora: prima faceva lanciare un errore a format() e
+  // compariva «Qualcosa è andato storto».
+  const rawDay = one(params.day);
+  const dayParam = rawDay && /^\d{4}-\d{2}-\d{2}$/.test(rawDay) && isValid(parseISO(rawDay)) ? rawDay : undefined;
   const eventParam = one(params.e);
   const today = new Date();
   const todayStr = format(today, "yyyy-MM-dd");
@@ -133,7 +136,7 @@ export async function CalendarView({ params, team = "u14u15" }: { params: Record
                 {!dayParam && <div className="lg-sec-head"><h2>{label(day)}</h2></div>}
                 <div className="lg-list">
                   {agendaEvents.filter((e) => e.date === day).map((e) => (
-                    <EventRow key={e.id + e.date} e={e} href={qs({ e: `${e.id}|${e.date}` })} logos={logos} />
+                    <EventRow key={e.id + e.date} e={e} href={qs({ day: dayParam, e: `${e.id}|${e.date}` })} logos={logos} />
                   ))}
                 </div>
               </div>
@@ -141,7 +144,7 @@ export async function CalendarView({ params, team = "u14u15" }: { params: Record
           )}
         </section>
       </main>
-      {sheetEvent && <EventSheet event={sheetEvent} data={data} closeHref={qs({ e: undefined })} logos={logos} />}
+      {sheetEvent && <EventSheet event={sheetEvent} data={data} closeHref={qs({ day: dayParam, e: undefined })} logos={logos} />}
     </div>
   );
 }

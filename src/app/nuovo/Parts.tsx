@@ -58,6 +58,8 @@ export function CatPill({ category }: { category: Category | null }) {
 
 export function eventTitle(e: CalendarEvent) {
   if (e.kind === "training") return e.title;
+  // Un torneo non ha un'avversaria: «opponent» è la sua descrizione («Triangolare con Latisana e Concordia»).
+  if (e.isTournament) return e.opponent;
   return e.isHome ? `Lignano – ${e.opponent}` : `${e.opponent} – Lignano`;
 }
 
@@ -75,7 +77,7 @@ export function EventRow({ e, href, logos }: { e: CalendarEvent; href?: string; 
   const won = played && e.resultSetsWon! > e.resultSetsLost!;
   const inner = (
     <>
-      {isMatch ? (
+      {isMatch && !e.isTournament ? (
         <TeamBadge name={e.opponent} src={logos?.[logoKey(e.category, e.opponent)]} size="md" />
       ) : (
         <span className="lg-lead lg-lead--day">
