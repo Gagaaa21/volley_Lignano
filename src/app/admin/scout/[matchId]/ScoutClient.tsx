@@ -49,6 +49,7 @@ import { ScoutEntry, ServePlayerPicker } from "./ScoutEntry";
 import { ScoutLineupSheet, type SavedScoutLineup } from "./ScoutLineupEditor";
 import { ScoutLog } from "./ScoutLog";
 import { ScoutReception } from "./ScoutReception";
+import { ScoutScoreContext, type ScoutScoreGlance } from "./ScoutSheet";
 import { ScoutBackups, UnsavedBanner, buildScoutCopy, summaryLine } from "./ScoutSafety";
 import { ScoutSetup, type ScoutAthlete } from "./ScoutSetup";
 import { ScoutWarmup } from "./ScoutWarmup";
@@ -377,7 +378,13 @@ export function ScoutClient({
   );
   const courtStrip = <ScoutCourtStrip data={data} view={view} locked={locked} dispatch={dispatch} onEditLineup={() => setLineupOpen(true)} large={twoColumns} />;
 
+  const lastSet = view.current ?? view.sets[view.sets.length - 1];
+  const scoreGlance: ScoutScoreGlance | null = lastSet
+    ? { set: lastSet.n, us: lastSet.score.us, opp: lastSet.score.opp, setsUs: view.setsWon.us, setsOpp: view.setsWon.opp, over: view.decided || data.finished }
+    : null;
+
   return (
+    <ScoutScoreContext.Provider value={scoreGlance}>
     <div
       ref={stageRef}
       data-scout-stage
@@ -793,5 +800,6 @@ export function ScoutClient({
 
       {conflict && <ConflictDialog conflict={conflict} onResolve={resolveConflict} />}
     </div>
+    </ScoutScoreContext.Provider>
   );
 }

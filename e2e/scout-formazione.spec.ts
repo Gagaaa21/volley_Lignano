@@ -411,6 +411,13 @@ test("livello «Con ricezioni»: i tre passi dello scambio dicono a che punto si
   await addPoint(page, "opp-attack", null);
   await expect(score(page)).toHaveText("0–1");
   await expect(page.locator('[data-scout-reception="open"]')).toBeVisible();
+  // Il punteggio resta SEMPRE in vista, anche con la finestra della ricezione aperta, e non finisce sotto di lei.
+  const glance = page.locator("[data-scout-sheet] >> xpath=.. >> [data-scout-score-glance]");
+  await expect(glance).toBeVisible();
+  await expect(glance.locator("[data-scout-score-glance-score]")).toHaveText("0–1");
+  const gBox = (await glance.boundingBox())!;
+  const dBox = (await page.locator("[data-scout-sheet]").boundingBox())!;
+  expect(gBox.y + gBox.height).toBeLessThanOrEqual(dBox.y + 1);
   await expect(now).toContainText("Ricezione nostra");
   await expect(page.locator('[data-scout-flow-step="done"]')).toHaveCount(1);
   // La palla parte da loro (battono)…

@@ -14,6 +14,12 @@ export interface ChangelogEntry {
 /** Dalla più recente alla più vecchia. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "scout-punteggio-sempre",
+    date: "2026-12-07",
+    title: "Scout: il punteggio resta sempre in vista",
+    body: "Nello Scout il punteggio del set e i set vinti restano visibili in alto anche quando si apre una finestra, a cominciare dalla ricezione: non serve più chiuderla per vedere com'è la partita. Sono solo numeri di squadra.",
+  },
+  {
     id: "scorri-schede",
     date: "2026-12-07",
     title: "Scorri per cambiare scheda",
