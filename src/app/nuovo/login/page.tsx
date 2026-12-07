@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import crest from "@/assets/lignano-crest.png";
+import { lg } from "../base";
 
 /** Accesso staff 2.0 (ANTEPRIMA: i campi non inviano nulla; il vero accesso resta /login). */
 export default function LoginNuovo() {
@@ -21,7 +22,7 @@ export default function LoginNuovo() {
         </form>
         <button type="button" className="lg-btn lg-btn--block" disabled>Accedi</button>
         <p style={{ textAlign: "center", fontSize: "0.875rem", color: "var(--lg-ink-2)" }}>Maiuscole e minuscole della password contano; il nome utente no.</p>
-        <Link href="/nuovo" className="lg-btn lg-btn--tinted lg-btn--block">Torna al sito</Link>
+        <Link href={lg()} className="lg-btn lg-btn--tinted lg-btn--block">Torna al sito</Link>
         </div>
     </main>
   );

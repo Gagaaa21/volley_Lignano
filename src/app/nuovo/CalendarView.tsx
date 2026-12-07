@@ -11,10 +11,11 @@ import { EventSheet } from "./EventSheet";
 import { LargeTitle } from "./LargeTitle";
 import { loadMonth, one, parseCat } from "./data";
 import { CatSeg, EventRow } from "./Parts";
+import { lg } from "./base";
 
 export async function CalendarView({ params, team = "u14u15" }: { params: Record<string, string | string[] | undefined>; team?: "u14u15" | "minivolley" }) {
   const mini = team === "minivolley";
-  const base = mini ? "/nuovo/minivolley/calendario" : "/nuovo/calendario";
+  const base = mini ? lg("/minivolley/calendario") : lg("/calendario");
   const cat = mini ? "all" : parseCat(params.cat);
   const data = await loadMonth(one(params.month), cat, team);
   const monthParam = formatMonthParam(data.monthDate);

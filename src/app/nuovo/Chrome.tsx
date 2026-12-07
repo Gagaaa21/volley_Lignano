@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { CalendarDays, House, Radio, Trophy, UserRound, ClipboardList, Bell } from "lucide-react";
 import crest from "@/assets/lignano-crest.png";
 import crestMini from "@/assets/minivolley-crest.png";
+import { lg } from "./base";
 
 interface Tab {
   href: string;
@@ -16,21 +17,21 @@ interface Tab {
 }
 
 const TABS: Tab[] = [
-  { href: "/nuovo", label: "Oggi", icon: House },
-  { href: "/nuovo/calendario", label: "Calendario", icon: CalendarDays },
-  { href: "/nuovo/classifica", label: "Classifica", icon: Trophy },
-  { href: "/nuovo/diretta", label: "Diretta", icon: Radio },
+  { href: lg(), label: "Oggi", icon: House },
+  { href: lg("/calendario"), label: "Calendario", icon: CalendarDays },
+  { href: lg("/classifica"), label: "Classifica", icon: Trophy },
+  { href: lg("/diretta"), label: "Diretta", icon: Radio },
 ];
 const MINI_TABS: Tab[] = [
-  { href: "/nuovo/minivolley", label: "Oggi", icon: House },
-  { href: "/nuovo/minivolley/calendario", label: "Calendario", icon: CalendarDays },
-  { href: "/nuovo/minivolley/presenze", label: "Presenze", icon: ClipboardList },
+  { href: lg("/minivolley"), label: "Oggi", icon: House },
+  { href: lg("/minivolley/calendario"), label: "Calendario", icon: CalendarDays },
+  { href: lg("/minivolley/presenze"), label: "Presenze", icon: ClipboardList },
 ];
 
 /** Barra compatta in alto (vetro) con il titolo che compare quando il titolo grande esce dallo schermo. */
 export function Bar({ brand, mini = false, home, tabs = [], right }: { brand: string; mini?: boolean; home: string; tabs?: Tab[]; right?: ReactNode }) {
   const path = usePathname();
-  const current = (href: string) => (href === "/nuovo" || href === "/nuovo/minivolley" ? path === href : path.startsWith(href));
+  const current = (href: string) => (href === lg() || href === lg("/minivolley") ? path === href : path.startsWith(href));
   return (
     <header className="lg-bar">
       <div className="lg-col lg-bar-in">
@@ -58,7 +59,7 @@ export function Bar({ brand, mini = false, home, tabs = [], right }: { brand: st
 
 export function TabBar({ tabs }: { tabs: Tab[] }) {
   const path = usePathname();
-  const current = (href: string) => (href === "/nuovo" || href === "/nuovo/minivolley" ? path === href : path.startsWith(href));
+  const current = (href: string) => (href === lg() || href === lg("/minivolley") ? path === href : path.startsWith(href));
   return (
     <nav className="lg-tabbar" aria-label="Sezioni" style={{ ["--lg-tabs" as string]: tabs.length }}>
       {tabs.map((t) => (
@@ -82,7 +83,7 @@ export function PublicChrome({ mini = false }: { mini?: boolean }) {
       <Bar
         brand={mini ? "Minivolley" : "Volley Lignano"}
         mini={mini}
-        home={mini ? "/nuovo/minivolley" : "/nuovo"}
+        home={mini ? lg("/minivolley") : lg()}
         tabs={tabs}
         right={
           <>

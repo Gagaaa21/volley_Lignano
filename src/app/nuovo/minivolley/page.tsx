@@ -7,13 +7,14 @@ import { PublicChrome } from "../Chrome";
 import { LargeTitle } from "../LargeTitle";
 import { eventStart, loadUpcoming } from "../data";
 import { EventRow, rise, Section } from "../Parts";
+import { lg } from "../base";
 
 export const maxDuration = 60;
 
 export default async function OggiMinivolley() {
   const events = await loadUpcoming("all", "minivolley");
   const hero = events[0];
-  const sheet = (e: (typeof events)[number]) => `/nuovo/minivolley/calendario?month=${e.date.slice(0, 7)}&day=${e.date}&e=${encodeURIComponent(`${e.id}|${e.date}`)}`;
+  const sheet = (e: (typeof events)[number]) => `${lg("/minivolley/calendario")}?month=${e.date.slice(0, 7)}&day=${e.date}&e=${encodeURIComponent(`${e.id}|${e.date}`)}`;
   return (
     <div className="lg-mini">
       <PublicChrome mini />
@@ -37,7 +38,7 @@ export default async function OggiMinivolley() {
                   </p>
                 )}
                 <div className="lg-widget-actions">
-                  <Link href="/nuovo/minivolley/presenze" className="lg-btn lg-btn--white">
+                  <Link href={lg("/minivolley/presenze")} className="lg-btn lg-btn--white">
                     <ClipboardList size={18} aria-hidden /> Presenze
                   </Link>
                   <Link href="/minivolley/calendario.ics" className="lg-btn lg-btn--glass">
@@ -53,7 +54,7 @@ export default async function OggiMinivolley() {
             )}
           </div>
           <div className="lg-stack">
-            <Section title="Prossimi impegni" href="/nuovo/minivolley/calendario" more="Calendario">
+            <Section title="Prossimi impegni" href={lg("/minivolley/calendario")} more="Calendario">
               {events.length === 0 ? (
                 <div className="lg-list"><p className="lg-empty">Nessun impegno in programma.</p></div>
               ) : (

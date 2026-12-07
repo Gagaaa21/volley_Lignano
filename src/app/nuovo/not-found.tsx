@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SearchX } from "lucide-react";
+import { lg } from "./base";
 
 export default function NotFound() {
   return (
@@ -10,7 +11,7 @@ export default function NotFound() {
         </span>
         <h2>Pagina non trovata</h2>
         <p>L&apos;indirizzo non esiste, oppure non hai accesso a questa pagina.</p>
-        <Link href="/nuovo" className="lg-btn">
+        <Link href={lg()} className="lg-btn">
           Torna a Oggi
         </Link>
       </div>

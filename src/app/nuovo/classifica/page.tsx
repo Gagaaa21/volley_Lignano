@@ -5,6 +5,7 @@ import { PublicChrome } from "../Chrome";
 import { LargeTitle } from "../LargeTitle";
 import { norm, one, parseCat } from "../data";
 import { CatSeg, Seg, Section } from "../Parts";
+import { lg } from "../base";
 
 export const maxDuration = 60;
 
@@ -13,7 +14,7 @@ export default async function Classifica({ searchParams }: { searchParams: Promi
   const cat = parseCat(params.cat);
   const vista = one(params.vista) === "bilancio" ? "bilancio" : "classifica";
   const catQ = cat === "all" ? "" : `cat=${cat}`;
-  const href = (v: string) => `/nuovo/classifica?${[v === "bilancio" ? "vista=bilancio" : "", catQ].filter(Boolean).join("&")}`.replace(/\?$/, "");
+  const href = (v: string) => `${lg("/classifica")}?${[v === "bilancio" ? "vista=bilancio" : "", catQ].filter(Boolean).join("&")}`.replace(/\?$/, "");
 
   const [standings, records] = await Promise.all([vista === "classifica" ? getPublicStandings() : [], vista === "bilancio" ? getPublicSeasonRecord() : []]);
   const shown = standings.filter((s) => cat === "all" || s.category === cat);
@@ -32,7 +33,7 @@ export default async function Classifica({ searchParams }: { searchParams: Promi
             { key: "bilancio", label: "Bilancio", href: href("bilancio") },
           ]}
         />
-        <CatSeg base="/nuovo/classifica" cat={cat} extra={vista === "bilancio" ? "vista=bilancio" : ""} />
+        <CatSeg base={lg("/classifica")} cat={cat} extra={vista === "bilancio" ? "vista=bilancio" : ""} />
 
         {vista === "classifica" ? (
           shown.length === 0 ? (

@@ -10,6 +10,7 @@ import { PublicChrome } from "./Chrome";
 import { LargeTitle } from "./LargeTitle";
 import { eventStart, loadUpcoming, norm } from "./data";
 import { CatPill, Chevron, EventRow, rise, Section } from "./Parts";
+import { lg } from "./base";
 
 export const maxDuration = 60;
 
@@ -22,7 +23,7 @@ export default async function Oggi() {
   ]);
   const nextMatch = events.find((e) => e.kind === "match");
   const hero = nextMatch ?? events[0];
-  const sheet = (e: (typeof events)[number]) => `/nuovo/calendario?month=${e.date.slice(0, 7)}&day=${e.date}&e=${encodeURIComponent(`${e.id}|${e.date}`)}`;
+  const sheet = (e: (typeof events)[number]) => `${lg("/calendario")}?month=${e.date.slice(0, 7)}&day=${e.date}&e=${encodeURIComponent(`${e.id}|${e.date}`)}`;
 
   return (
     <>
@@ -48,7 +49,7 @@ export default async function Oggi() {
                   </p>
                 )}
                 <div className="lg-widget-actions">
-                  <Link href="/nuovo/diretta" className="lg-btn lg-btn--white">
+                  <Link href={lg("/diretta")} className="lg-btn lg-btn--white">
                     <Radio size={18} aria-hidden /> Diretta
                   </Link>
                   <Link href="/calendario.ics" className="lg-btn lg-btn--glass">
@@ -71,7 +72,7 @@ export default async function Oggi() {
                   const aliases = new Set((table?.teamAliases ?? []).map(norm));
                   const mine = table?.rows.find((row) => aliases.has(norm(row.team)));
                   return (
-                    <Link key={c} href={`/nuovo/classifica?cat=${c}`} className="lg-row" data-nuovo-team={c} data-cat={c}>
+                    <Link key={c} href={`${lg("/classifica")}?cat=${c}`} className="lg-row" data-nuovo-team={c} data-cat={c}>
                       <span className="lg-body">
                         <b style={{ display: "flex", alignItems: "center", gap: 8 }}>
                           {CATEGORY_LABELS[c]} <CatPill category={c} />
@@ -90,7 +91,7 @@ export default async function Oggi() {
           </div>
 
           <div className="lg-stack">
-            <Section title="Ultimi risultati" href="/nuovo/calendario" more="Calendario">
+            <Section title="Ultimi risultati" href={lg("/calendario")} more="Calendario">
               {results.length === 0 ? (
                 <div className="lg-list"><p className="lg-empty">Ancora nessun risultato.</p></div>
               ) : (
@@ -114,7 +115,7 @@ export default async function Oggi() {
               )}
             </Section>
 
-            <Section title="Prossimi impegni" href="/nuovo/calendario" more="Calendario">
+            <Section title="Prossimi impegni" href={lg("/calendario")} more="Calendario">
               {events.length === 0 ? (
                 <div className="lg-list"><p className="lg-empty">Nessun impegno in programma.</p></div>
               ) : (

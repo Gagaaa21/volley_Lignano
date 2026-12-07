@@ -1,6 +1,13 @@
 import type { NextConfig } from "next";
 
+// Volley Lignano 2.0: nelle ANTEPRIME di Vercel (VERCEL_ENV=preview) il nuovo design si mostra agli indirizzi veri del sito pubblico
+// (/, /calendario, /classifica, /diretta, /minivolley…). In produzione e in locale (prove comprese) non cambia nulla: il sito di oggi
+// resta agli stessi indirizzi e il nuovo design vive solo su /nuovo (che in produzione risponde 404). Vedi src/app/nuovo/base.ts.
+const NEW_DESIGN_AT_REAL_URLS = process.env.VERCEL_ENV === "preview";
+
 const nextConfig: NextConfig = {
+  // Base dei collegamenti del nuovo design: «» agli indirizzi veri, «/nuovo» altrove.
+  env: { NEXT_PUBLIC_LG_BASE: NEW_DESIGN_AT_REAL_URLS ? "" : "/nuovo" },
   // Non serve dire a tutti con che cosa è fatto il sito (l'intestazione «X-Powered-By: Next.js»).
   poweredByHeader: false,
   // La foto del certificato medico arriva con un'azione del modulo: il telefono la rimpicciolisce prima (di solito qualche
@@ -29,6 +36,26 @@ const nextConfig: NextConfig = {
         ["node_modules/next/dist/compiled/@vercel/og/**/*"],
       ]),
     ),
+  },
+  // Solo anteprime: i vecchi indirizzi con parametri (/?vista=classifica, /?month=…) portano alla schermata nuova corrispondente.
+  async rewrites() {
+    if (!NEW_DESIGN_AT_REAL_URLS) return [];
+    return {
+      beforeFiles: [
+        { source: "/", has: [{ type: "query", key: "vista", value: "classifica" }], destination: "/nuovo/classifica" },
+        { source: "/", has: [{ type: "query", key: "vista", value: "bilancio" }], destination: "/nuovo/classifica?vista=bilancio" },
+        { source: "/", has: [{ type: "query", key: "month" }], destination: "/nuovo/calendario" },
+        { source: "/", destination: "/nuovo" },
+        { source: "/calendario", destination: "/nuovo/calendario" },
+        { source: "/classifica", destination: "/nuovo/classifica" },
+        { source: "/diretta", destination: "/nuovo/diretta" },
+        { source: "/minivolley", destination: "/nuovo/minivolley" },
+        { source: "/minivolley/calendario", destination: "/nuovo/minivolley/calendario" },
+        { source: "/minivolley/presenze", destination: "/nuovo/minivolley/presenze" },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
   },
   // La gestione delle assenze ora è una sezione a sé: i vecchi indirizzi (anche quelli salvati nei preferiti) portano lì.
   async redirects() {
