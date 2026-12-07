@@ -5,22 +5,22 @@ Documento per il proprietario. **Fase attuale: solo analisi, progettazione e doc
 ## 1. Decisioni già prese (dalla valutazione del consulente)
 Permessi **individuali**, **nessun gruppo** · «Copia permessi» con differenze, senza legame dopo la copia · descrizione libera e facoltativa, senza effetti · Developer sempre completo, non declassabile, almeno uno · Gestione accessi e creazione/eliminazione account **solo Developer** · dato senza categoria **non accessibile** a chi è limitato · U14 e U15 separati **≠** tutta la squadra (ambito di squadra intera esplicito) · limite per categoria **solo** dove il dato la contiene (partite e atlete) · funzioni del Minivolley **invariate** (anche Assenze e Link famiglia) · salvataggio combinato **tutto o niente** · **togliere = non concedere** (niente «nega vince») · rollback che **non amplia** gli accessi · Assenze e Link famiglia indipendenti **solo dopo** la verifica del nuovo sistema.
 
-## 2. Decisioni ancora necessarie al proprietario (con il mio consiglio)
+## 1bis. Consolidate dall'«Handover consolidato» (8 dicembre, §4.4)
+Prima elencate come aperte in questo documento, ora **decise dal proprietario**: invio manuale solo Developer · «Notificare» come azione sulle funzioni · avvisi staff = chi può vedere · ombra di una settimana con vecchia matrice **congelata** (doppia scrittura solo con approvazione separata) · nomi delle atlete visibili nelle funzioni autorizzate · Schede atlete solo Developer · barra a cinque posti compresa Oggi · descrizione libera (`staff.description` in linea di principio, da non aggiungere ora) · rifiuto dell'avviso richiesto senza «Notificare» e salvataggio combinato tutto o niente · funzione Staff = sola visualizzazione dell'elenco. *(Cronologia: erano le righe 2, 3, 4, 6, 7, 9, 10 e 12 della tabella dell'8 dicembre mattina.)*
+
+## 2. Decisioni ancora necessarie al proprietario (aggiornate)
 | # | Domanda | Consiglio |
 |---|---|---|
-| 1 | **`deleteTraining` avvisa sempre le famiglie** (oggi senza interruttore). Con i permessi individuali, chi può eliminare un allenamento ma non notificare: elimina **senza avviso** o non può eliminare? | elimina senza avviso (l'interfaccia lo dice); resta identico per chi ha entrambi i permessi |
-| 2 | **Invio manuale di notifiche** (Centro di controllo): solo Developer o permesso delegabile? | solo Developer |
-| 3 | **«Notificare»**: azione sulle funzioni (Partite, Convocazioni, Allenamenti) o funzione «Notifiche» a parte? | azione sulle funzioni |
-| 4 | **Salvataggio combinato**: confermi il rifiuto dell'intera operazione con messaggio sul permesso mancante, e il rifiuto dell'**avviso** richiesto senza «Notificare»? | sì |
-| 5 | **Rientro dopo l'attivazione**: chi perde accesso perché il vecchio sistema non rappresenta i suoi limiti viene **riabilitato a mano** dal Developer dopo aver letto il rapporto? | sì |
-| 6 | **Ombra** di una settimana: congelare la vecchia matrice (consiglio) o doppia scrittura (richiede di toccare un'azione del server)? | congelare |
-| 7 | **Nomi delle atlete** dentro Test/Presenze/Certificati: visibili a chi ha quella funzione? | sì |
-| 8 | **Accesso negato**: rimando alla dashboard con avviso (pagine) e 403 (API), o pagina «Non hai accesso»? | rimando con avviso |
-| 9 | **Schede atlete** (hub con statistiche, solo Developer): restano solo Developer o si aprono per sezioni dopo l'attivazione? | restano Developer |
-| 10 | **Barra in basso**: «cinque posti, Oggi compresa» come oggi, o «fino a cinque voci oltre a Oggi»? | come oggi (Oggi + 4 voci tutte; oltre: Oggi + 3 + Altro) |
-| 11 | **Ordine fisso** delle voci: Partite · Presenze · Allenamenti · Trasferte · Live Score · Schede · Test fisici · Certificati · Pronostici · Scout · Guida · Staff | confermare o riordinare |
-| 12 | **Descrizione libera**: colonna facoltativa `staff.description` o nessuna? | colonna facoltativa |
-| 13 | **`src/lib/db/demoSeed.ts`** (dati di prova locali, solo con `VL_DEMO_SEED=1`, mai in produzione): spostarlo fuori da `src/lib`? | sì, quando c'è un'ondata di pulizia |
+| **A1** | **`deleteTraining` avvisa sempre le famiglie** (senza interruttore). Chi può eliminare ma non notificare: elimina **senza avviso** (l'interfaccia lo dice) o non può eliminare? | elimina senza avviso; **nessuna implementazione senza decisione** |
+| **A2** | **Rientro:** chi perde accesso perché il vecchio sistema non rappresenta i suoi limiti viene riabilitato **a mano** dal Developer dopo il rapporto? (la procedura prudente è già un requisito) | sì |
+| **A3** | **Accesso negato:** rimando alla dashboard con avviso (pagine) o pagina «Non hai accesso»; per record di altra categoria/squadra: **403 o 404**. Confronto in `RAPPORTO-CONSOLIDAMENTO-HANDOVER.md` §11 | rimando con avviso; 404 per i record (nessuna enumerazione) — **solo un consiglio, non un'approvazione** |
+| **A4** | **Ordine esatto delle voci** (non risulta conferma): Partite · Presenze · Allenamenti · Trasferte · Live Score · Schede · Test fisici · Certificati · Pronostici · Scout · Guida · Staff | confermare o riordinare |
+| **A5** | `demoSeed.ts` fuori da `src/lib` (non urgente) | solo nella fase di pulizia |
+| **N-1** | **Creazione di account:** oggi la può fare chi ha la pagina «staff» (1 Admin su 10; nuovi Admin la ricevono di default). La decisione consolidata dice «solo Developer»: la migrazione **non** la concede; va comunicato alla persona interessata e va deciso se correggere il codice (`requireDev()` in `createStaffAction`, **non applicato**) prima o dopo | non concederla; correggere il codice in B4 |
+| **N-2** | **Catalogo:** aggiungere *Trasferte · esportare* e *Atlete · esportare* (63 coppie) oppure far dipendere PDF trasferta e CSV atlete da «vedere» (61)? | aggiungerle, con filtro di categoria sulle esportazioni |
+| **N-3** | **Effetto del trigger su `staff` da M1** (eliminare un account scrive nel registro anche con `off`): lo approvi? | sì, con l'ordine di annullamento già provato |
+| **N-4** | **Prova dello SQL su un Postgres reale** (ramo/progetto di prova Supabase, può avere un costo) prima di B3 | sì |
+| **N-5** | **Autore dell'evento** nelle righe scritte dal trigger: riga applicativa «richiesta di eliminazione» prima della cancellazione? | sì |
 
 ## 3. Riepilogo delle modifiche documentali (documento · che cosa · perché)
 | Documento | Modifica | Ragione |
@@ -41,6 +41,7 @@ Permessi **individuali**, **nessun gruppo** · «Copia permessi» con differenze
 | **Nuovo** `INVENTARIO-ACCESSI.md` | elenco generato in sola lettura di pagine, API, azioni e guardie; 27 file che leggono `allowedPages` | base della verifica 5.6 |
 | **Nuovo** `FLUSSI-OPERATIVI.md` | 8 flussi con partenza, tocchi, schermate, operazioni, riduzione, permessi | direttiva 8 |
 | **Nuovo** `DECISIONI-E-RIEPILOGO-8-DIC.md` | questo documento | direttiva 11, punti 7 e 8 |
+| **Nuovo** `RAPPORTO-CONSOLIDAMENTO-HANDOVER.md` | matrice decisioni, registro contraddizioni (C1–C10), conteggi verificati, revisione catalogo/Minivolley/rollback/audit SQL/notifiche, accesso negato, piano B1 | risposta all'«Handover consolidato», §12 |
 | Prototipo e prove (fuori dal sito) | `scripts/permissions-v2/model.ts` e `unit/permessi-v2-equivalenza.spec.ts` (22 prove): catalogo contro azioni reali, proiezione di rientro, salvataggio combinato, navigazione, senza «nega vince»; `inventario.py`; `prova-registro-pglite.mjs` | dimostrare, non solo descrivere |
 
 ## 4. Che cosa NON è stato fatto

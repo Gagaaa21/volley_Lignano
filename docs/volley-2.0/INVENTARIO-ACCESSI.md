@@ -6,7 +6,9 @@ Documento di **sola analisi**, generato dal codice in sola lettura con `scripts/
 
 ## Riepilogo dei fatti utili alla migrazione
 - **Le guardie non sono solo `requireStaffPage`:** **27 file** leggono `allowedPages` (elenco in fondo). Di questi, **quattro API hanno un controllo proprio** (sessione + `allowedPages`, senza passare da `requireStaffPage`): foto dei certificati, PDF convocazioni, PDF formazioni, stato del Live Score. Più `lib/scout/access.ts`, `lib/trips/access.ts`, `lib/push.ts`, `AdminHeader`, tour e Guida, dashboard, `admin/layout.tsx`. **Sono tutti punti da convertire in B4**, non solo i 54 file che nominano `requireStaffPage`.
-- **Le azioni esportate sono 78** (non ~63): ~63 sono delle sezioni delegabili, le altre sono Developer, accesso, password e pagina della famiglia (pubblica con codice).
+- **Le azioni esportate sono 78** (non ~63): **64** dietro una pagina di sezione (comprese le 63 delle sezioni e `createStaffAction`, che richiede solo la pagina «staff»), **8** solo Developer, **2** personali, **4** pubbliche o di accesso.
+- **Definizioni dei conteggi (non sommabili, sono superfici diverse):** 52 pagine · 26 API · 78 azioni · **54** file che *nominano* `requireStaffPage` (53 con la forma `requireStaffPage(`, 49 in codice non commentato) · **27** file che *leggono* `allowedPages` (controlli, dati/tipi, gestione dei permessi) · **4** API con controllo proprio · **61** coppie funzione/azione del catalogo (concetto diverso dalle 78 azioni del codice). Verificati il 8 dicembre sul ramo.
+- **Nota (C1):** `createStaffAction` non è Developer-only: un Admin con «staff» può creare account.
 - Le **API pubbliche per costruzione** (sotto) non hanno guardia di account: devono restare **senza dati riservati** (prova «mai le statistiche di una singola atleta» e prove di privacy).
 
 

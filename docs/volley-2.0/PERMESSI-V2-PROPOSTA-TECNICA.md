@@ -18,7 +18,7 @@ Data: 8 dicembre 2026 (revisione dell'handover aggiornato: **al posto dei ruoli 
 - **Punto unico** per le pagine: `requireStaffPage(pagina)` in `src/lib/auth/guard.ts`: (1) sessione valida; (2) la pagina esiste per la squadra attiva (`isPageAvailableForTeam`, regola Minivolley valida anche per il Developer); (3) Developer → passa; (4) altrimenti legge **dal database a ogni richiesta** (mai dal cookie) `allowed_pages` e reindirizza a `/admin` se manca. Il record è memoizzato per richiesta (`getOwnStaff`).
 - **Squadra:** `resolveActiveTeam` limita la squadra attiva a `allowed_teams` (anche con cookie vecchio); `requireTeam`/`canUseTeam` si usano in più dove un'azione riceve una squadra come parametro (Allenamenti, Presenze).
 - **54 file nominano** `requireStaffPage` (circa 50 lo usano: uno è la definizione in `guard.ts`, uno — `SectionTour` — lo cita solo in un commento): **11 layout di sezione** (allenamenti, partite, presenze, schede, test fisici, scout, live score, pronostici, trasferte, staff, guida), ~16 file di azioni, 7 API di esportazione, le pagine **Assenze** e **Certificati** (guardate pagina per pagina, non dal layout), `/tabellone` e i controlli di accesso di Scout e Trasferte (`lib/scout/access.ts`, `lib/scout/server.ts`, `lib/trips/access.ts`).
-- Il Developer-only si ottiene con `requireDev()` (Staff: crea/togli; Centro di controllo; Manutenzione; Modalità prova; Schede atlete).
+- Il Developer-only si ottiene con `requireDev()`: **modifica e eliminazione di account** (`updateStaffAction`, `deleteStaffAction`), Centro di controllo, Manutenzione, Modalità prova, Schede atlete. **Attenzione (verificato l'8 dicembre): la *creazione* di un account (`createStaffAction`) richiede solo la pagina «staff», NON `requireDev()`**; la pagina Staff mostra il modulo «Nuovo account admin» a chiunque abbia «staff», e un nuovo Admin riceve «staff» di default (`DEFAULT_NEW_ADMIN_PAGES`). Oggi 1 Admin su 10 ha «staff». Vedi `RAPPORTO-CONSOLIDAMENTO-HANDOVER.md` §4 (C1) e §3.3 (N-1).
 - **Categoria (U14/U15) non è un permesso oggi**: non esiste limite per categoria.
 - **Le notifiche push allo staff** scelgono i destinatari con `allowedPages` (`lib/push.ts`).
 - **Punto a favore:** i permessi si leggono già dal database a ogni richiesta, quindi una modifica vale subito. La V2 mantiene questo comportamento.
@@ -52,6 +52,7 @@ Ho cercato nel codice tutti i punti in cui una funzione dipende da un permesso *
 | 18 | Notifiche push (famiglie, staff, invii manuali) | partono dalle azioni con interruttore (tranne `deleteTraining`, che avvisa sempre) | oggi chi può salvare può anche notificare | tre operazioni distinte, controllo **sul server prima dell'invio** (§3.1); la migrazione dà «notificare» a chi ha la pagina: nessun invio in più |
 | 19 | `centro-controllo/actions.ts → updateStaffPermissionsAction` | `requireDev` | — | resta Developer; sostituita da «Gestione accessi» a sistema attivo (**non toccata ora**) |
 | 20 | Regola **Minivolley** (`PAGES_UNAVAILABLE_FOR_MINIVOLLEY`) | codice, vale anche per il Developer | non è un permesso | **resta nel codice** e viene applicata **dopo** il calcolo dei permessi |
+| 21 | `admin/staff/actions.ts → createStaffAction` | pagina «staff» (non `requireDev`) | chi ha «staff» può creare account Admin con tutte le squadre e le pagine predefinite, anche se egli stesso ne ha meno (**escalation**, preesistente) | decisione consolidata: la creazione è del Developer. La migrazione **non** concede mai la creazione; **correzione del codice proposta, non applicata** (`requireDev()`); effetto sulla persona che oggi ha «staff» da comunicare (N-1) |
 
 **Conclusione della verifica:** le dipendenze sono poche e tutte conosciute (e i punti da convertire sono più di quelli che nominano `requireStaffPage`: vedi `INVENTARIO-ACCESSI.md`). Gli unici punti che richiedono una decisione di comportamento sono #7 (salvataggio combinato), #8 (categoria e foto), #17 (nomi) e #18 (notifiche): sono nelle «Decisioni aperte» (§14). Nessuna richiede di cambiare la logica dei motori Scout/Live score.
 
@@ -88,7 +89,7 @@ Oggi `saveCallUpsAndLineupAction` salva **insieme** le convocate (`updateMatch`)
 - **Persona:** `staff` come oggi. `allowed_teams` **resta** (squadre accessibili: ogni ambito concesso deve essere compreso). `hidden_from_admins` **resta** (attributo, non permesso). La qualifica («Allenatore», «Segreteria»…) è una **descrizione libera e facoltativa**, senza alcun effetto.
 - **Calcolo** `can(persona, funzione, azione, squadra, categoria)`:
   1. Sessione valida e persona esistente (come oggi, `requireStaff`).
-  2. **La funzione non esiste per quella squadra** (regola Minivolley, in codice) → no, **anche per il Developer**. Vale per Partite, Pronostici, Test fisici, Scout, Trasferte, Certificati **e per quelle che ne dipendono oggi** (Convocazioni, Formazioni, Assenze, Link famiglia, Rubrica), che **mantengono la disponibilità attuale**.
+  2. **La funzione non esiste per quella squadra** (regola Minivolley, in codice) → no, **anche per il Developer**. Vale per Partite, Pronostici, Test fisici, Scout, Trasferte, Certificati **e per quelle che ne dipendono oggi** (Convocazioni, Formazioni, Assenze, Link famiglia, Rubrica), che **oggi non esistono per il Minivolley e restano così**: l'indipendenza dei permessi di Assenze e Link famiglia (dopo la verifica) vale **solo per U14·U15**, non le rende disponibili al Minivolley.
   3. **Developer → sì.**
   4. Altrimenti: esiste una riga della persona per (funzione, azione) il cui ambito copre il dato: `u14u15` copre ogni dato della squadra (anche senza categoria); `U14`/`U15` coprono **solo** i dati con quella categoria; `minivolley` copre il Minivolley.
   5. **Dato senza categoria, o con categoria non verificabile → solo un permesso `u14u15` lo copre.** Mai accessibile a una persona limitata a una categoria.
@@ -199,6 +200,8 @@ Schema «**espandi → ombra → commuta → (eventualmente) contrai**». **Il n
 
 **M7 — Contrai (facoltativa, approvazione separata):** togliere dal codice l'uso della vecchia `allowed_pages`; nessuna cancellazione di dati. Non prima di una stagione.
 
+**Corrispondenza M ↔ B (migrazione ↔ sviluppo):** B1 prepara i materiali di M0–M3 · B2 approva M0–M2 · B3 esegue M0–M3 · B4 scrive il codice per `shadow` · B5 la pagina · B6 le prove con account di prova (prima di M5) · B7 = M4 ombra → M5 canarino → M6 attivazione · B8 = M7.
+
 **Compatibilità durante M4–M6:** `requireStaffPage(pagina)` **continua a esistere**: internamente chiama la nuova funzione con (funzione, `view`) corrispondente; le 54 chiamate non cambiano tutte insieme. **Ma i punti da convertire sono più di 54:** vedi `INVENTARIO-ACCESSI.md` (27 file leggono `allowedPages`, quattro API hanno un controllo proprio).
 
 ## 8. Rollback senza ampliare gli accessi
@@ -227,6 +230,7 @@ Schema «**espandi → ombra → commuta → (eventualmente) contrai**». **Il n
 
 **Come si verifica (prove automatiche, già in parte nel prototipo):** (1) andata e ritorno: dal sistema tradotto la proiezione dà **le stesse decisioni** di oggi su **tutte** le 4096×3 combinazioni; (2) **proprietà «mai più ampio»** su 6.000 configurazioni modificate casualmente (permessi tolti, ristretti a una categoria, aggiunti), valutata con **le squadre originali della persona**; (2b) il caso «due squadre, Presenze piene solo su U14·U15»; (3) **l'esempio del consulente**: chi aveva tutte le partite e ora vede solo le U15 **non** riottiene le partite U14; (4) a M5 e a M6 una **prova di rientro a secco** sui dati reali (sola lettura) con rapporto.
 **Non basta** aver salvato le istantanee: servono la proiezione, la verifica e il rapporto.
+**Avvertenza (8 dicembre):** la proprietà «mai più ampio» è dimostrata **sulle coppie del catalogo**. Vale per le capacità reali solo se il catalogo le rappresenta tutte: oggi non rappresenta la **creazione di account** (pagina «staff»), il **PDF della trasferta** e il **CSV dell'anagrafica atlete** (`RAPPORTO-CONSOLIDAMENTO-HANDOVER.md` §6, §8). Regola proposta: il rientro **non proietta mai la pagina «staff»**; la prova si baserà sull'**elenco delle capacità reali di ogni pagina vecchia** (manifesto, B1).
 
 ## 9. Punti da modificare (mappa del lavoro) — nessuno è stato toccato
 | Area | Cosa cambia | Quanti punti |
@@ -234,7 +238,7 @@ Schema «**espandi → ombra → commuta → (eventualmente) contrai**». **Il n
 | `src/lib/auth/guard.ts` | nuova `can()` / `requirePermission()`; `requireStaffPage` resta, appoggiata alla nuova | 1 file |
 | `src/lib/types.ts` | tipi `Resource`, `Action`; `ADMIN_PAGES` resta per compatibilità | 1 file |
 | Layout di sezione | da `requireStaffPage(pagina)` a `requirePermission({funzione, view})` | 11 layout (+ pagine Assenze e Certificati) |
-| Azioni del server | da pagina a (funzione, azione); vedi tabella sotto | 78 azioni esportate in 24 file (~63 delegabili, le altre Developer, accesso, password, pagina della famiglia) |
+| Azioni del server | da pagina a (funzione, azione); vedi tabella sotto | 78 azioni esportate in 24 file (64 dietro una pagina di sezione, di cui `createStaffAction`; 8 solo Developer; 2 personali; 4 pubbliche o di accesso) |
 | API di esportazione | `export` per funzione e categoria | 7 + **4 API con controllo proprio** (foto certificati, PDF convocazioni e formazioni, live score) + accessi Scout/Trasferte |
 | Dashboard, menu, tour, Guida, `admin/layout.tsx`, `lib/push.ts` | leggono l'elenco delle capacità dal server | ~8 punti (27 file in tutto leggono `allowedPages`: `INVENTARIO-ACCESSI.md`) |
 | `lib/push.ts` | destinatari via `can` | 1 punto |
@@ -287,7 +291,7 @@ Conseguenze sul progetto: **due tabelle** (§5), **nessuna tabella di divieti**,
 | 3 | **«Tutta la squadra» ≠ «U14 + U15»** | due categorie escludono i dati senza categoria | scelte esplicite «Tutta U14·U15 / Solo U14 / Solo U15» |
 | 4 | **Presenze con categoria** | filtrare le atlete **dentro** la stessa seduta cambierebbe l'azione | non previsto: solo squadra intera |
 | 5 | **Salvataggio combinato Convocazioni + Formazioni** | un'azione scrive due cose | §3.2: tutto o niente, verifica prima di scrivere, messaggio con il permesso mancante |
-| 6 | **Assenze, Link famiglia e Rubrica dipendono da «partite»/«trasferte»** | oggi senza permesso proprio; per il Minivolley **non esistono** (seguono «partite») e **mantengono la disponibilità attuale** | la migrazione conserva; indipendenti solo dopo la verifica del nuovo sistema |
+| 6 | **Assenze, Link famiglia e Rubrica dipendono da «partite»/«trasferte»** | oggi senza permesso proprio; per il Minivolley **non esistono** (seguono «partite») e **restano non disponibili**: l'indipendenza vale solo per U14·U15 | la migrazione conserva; indipendenti solo dopo la verifica del nuovo sistema |
 | 7 | **Dati dei minorenni** (telefoni, foto dei certificati) | un errore di categoria li esporrebbe | controllo di categoria in ogni lettura, API incluse; prove IDOR (§12) |
 | 8 | **Notifiche: tre operazioni diverse** | automatiche allo staff, alle famiglie, invii manuali | §3.1; controllo sul server prima dell'invio; `deleteTraining` avvisa sempre (decisione) |
 | 9 | **Doppia fonte durante l'ombra** | vecchia matrice e nuove righe coesistono | si congela la vecchia matrice per l'ombra |
@@ -353,22 +357,13 @@ Conseguenze sul progetto: **due tabelle** (§5), **nessuna tabella di divieti**,
 | Piano gratuito (spazio pubblicazioni) | poche pubblicazioni, a tappe; i commit solo-documenti non producono build |
 
 ## 14. Decisioni
-### 14.1 Già prese (8 dicembre 2026)
-Permessi individuali, **nessun gruppo** · «Copia permessi» con differenze, senza legame · descrizione libera facoltativa · Developer sempre completo, non declassabile, almeno uno · Gestione accessi, creazione ed eliminazione account **solo Developer** · dato senza categoria **non** accessibile a chi è limitato · U14+U15 separati **≠** squadra intera · categoria solo dove il dato la contiene · funzioni del Minivolley invariate (anche Assenze e Link famiglia) · salvataggio combinato **tutto o niente** · **togliere = non concedere** (niente «nega vince») · rollback che **non amplia** gli accessi · Assenze e Link famiglia indipendenti **solo dopo** la verifica.
-### 14.2 Ancora necessarie al proprietario
-1. **`deleteTraining` avvisa sempre le famiglie:** con i permessi individuali, chi può eliminare ma non notificare **elimina senza avviso** (consiglio) oppure non può eliminare?
-2. **Invio manuale di notifiche** (Centro di controllo): resta **solo Developer** (consiglio) o si crea un permesso delegabile?
-3. **«Notificare»:** azione sulle funzioni (consiglio; senza il permesso l'interruttore non compare) oppure funzione «Notifiche» a parte?
-4. **Salvataggio combinato:** conferma del rifiuto dell'intera operazione con messaggio sul permesso mancante (già indicato dal consulente) e dell'**avviso** rifiutato se richiesto senza «Notificare».
-5. **Rientro:** chi perderebbe accesso perché il vecchio sistema non rappresenta i suoi limiti: riabilitazione manuale dopo aver letto il rapporto (consiglio) — va bene?
-6. **Ombra:** una settimana, con **congelamento** della vecchia matrice (consiglio) oppure doppia scrittura (richiede di toccare un'azione del server)?
-7. **Nomi delle atlete** dentro Test/Presenze/Certificati: restano visibili a chi ha quella funzione? (consiglio: sì)
-8. **Accesso negato:** rimando alla dashboard con avviso per le pagine, 403 per le API (consiglio) o pagina «Non hai accesso»?
-9. **Schede atlete (hub con statistiche, solo Developer):** restano solo Developer o si aprono per sezioni dopo l'attivazione?
-10. **Barra in basso:** «cinque posti compresi Oggi» come oggi (Oggi + 4 voci tutte; oltre: Oggi + 3 + Altro)? Il testo dell'handover («fino a cinque voci disponibili») si può leggere anche senza Oggi.
-11. **Ordine fisso delle voci** proposto: Partite · Presenze · Allenamenti · Trasferte · Live Score · Schede · Test fisici · Certificati · Pronostici · Scout · Guida · Staff: va bene?
-12. **Descrizione libera:** colonna facoltativa `staff.description` o nessuna?
-13. **Spostare `src/lib/db/demoSeed.ts`** (dati di prova locali, mai in produzione) fuori da `src/lib`?
+### 14.1 Consolidate (handover del 8 dicembre: «Decisioni del proprietario da considerare consolidate»)
+Permessi individuali, **nessun gruppo**, nessun ruolo applicativo · «Copia permessi» con confronto e senza legame · descrizione libera facoltativa (`staff.description` approvata **in linea di principio**, **non** da aggiungere ora) · Developer sempre completo (da `staff.role`), non declassabile, almeno uno · Gestione accessi e creazione/eliminazione account **solo Developer** · `allowed_teams` e `hidden_from_admins` distinti dai permessi · dato senza categoria **non** accessibile a chi è limitato · U14+U15 separati **≠** squadra intera · categoria solo dove il dato la contiene e **dal record** · funzioni del Minivolley invariate (Assenze e Link famiglia **non disponibili**) · salvataggio combinato **tutto o niente** (avviso richiesto senza «Notificare» rifiutato) · **togliere = non concedere** · rollback che **non amplia** gli accessi · Assenze e Link famiglia indipendenti **solo dopo** la verifica · **nomi delle atlete visibili** nelle funzioni autorizzate · **invio manuale** di notifiche solo Developer · **«Notificare»** = azione sulle funzioni · avvisi automatici allo staff: destinatari = chi può vedere (nessun permesso a parte) · **Schede atlete** solo Developer · barra a **cinque posti, Oggi compresa** · **ombra di una settimana con vecchia matrice congelata**, doppia scrittura solo con approvazione separata · funzione **Staff** = sola visualizzazione dell'elenco · nessuna pulizia prima della fase dedicata.
+### 14.2 Ancora aperte o da confermare
+A1 `deleteTraining` avvisa sempre (elimina senza avviso o blocco?) · A2 riabilitazione manuale dopo il rientro · A3 accesso negato (rimando con avviso o pagina «Non hai accesso»; per record di altra categoria 403 o 404) · A4 ordine esatto delle voci (proposta: Partite · Presenze · Allenamenti · Trasferte · Live Score · Schede · Test fisici · Certificati · Pronostici · Scout · Guida · Staff) · A5 spostamento di `demoSeed.ts` (non urgente).
+**Nuove, emerse dalla verifica:** N-1 creazione account da parte di chi ha «staff» (oggi possibile) · N-2 catalogo: *Trasferte · esportare* e *Atlete · esportare* (63 coppie) o «vedere» (61) · N-3 approvazione esplicita dell'effetto del trigger su `staff` da M1 · N-4 validazione dello SQL su un Postgres reale (ramo/progetto di prova, con costo) · N-5 autore nelle righe scritte dal trigger.
+### 14.3 Prima aperte, poi consolidate (cronologia conservata)
+Elencate come aperte il 8 dicembre mattina e consolidate dall'handover consolidato (§4.4): invio manuale (n. 2), «Notificare» (n. 3), salvataggio combinato (n. 4), ombra e congelamento (n. 6), nomi delle atlete (n. 7), Schede atlete (n. 9), barra a cinque posti (n. 10), descrizione libera (n. 12, in linea di principio).
 
 ## 15. PROPOSTA DEFINITIVA da approvare (prima di qualsiasi modifica al database)
 1. **Modello:** Persona × Funzione × Azione × Ambito; sei azioni **solo se applicabili** (catalogo di 61 coppie, verificato contro le azioni reali); ambito `u14u15` · `U14` · `U15` (solo con categoria verificabile) · `minivolley`; **togliere = non concedere**; Developer sempre completo; funzioni inesistenti per una squadra restano inesistenti.
@@ -377,7 +372,7 @@ Permessi individuali, **nessun gruppo** · «Copia permessi» con differenze, se
 4. **Migrazione:** M0 backup → M1 tabelle → M2 generazione deterministica con istantanee dei vecchi campi → M3 equivalenza sul database reale → M4 ombra (una settimana, matrice congelata) → M5 canarino (account di prova) con prova di rientro a secco → M6 attivazione solo dopo rapporto approvato → M7 pulizia con approvazione separata.
 5. **Rollback:** proiezione prudente dei vecchi campi dai permessi attuali, verifica «mai più ampio», rapporto per persona, conferma, ordine «campi poi interruttore»; preferenza per la correzione in avanti.
 6. **Salvataggio combinato:** tutto o niente; **Notifiche:** tre operazioni distinte, permesso controllato sul server prima dell'invio.
-7. **Verifica:** inventario (52 pagine, 26 API, 78 azioni), account di prova, prova guidata dal manifesto, completezza, nessuna scrittura reale (§12).
+7. **Verifica:** inventario (52 pagine, 26 API, 78 azioni), **manifesto con prova automatica di completezza (artefatto di B1)**, account di prova, prova guidata dal manifesto, nessuna scrittura reale (§12).
 8. **Che cosa NON cambia con questa proposta:** autenticazione, sessioni, motori Scout/Live Score, federazione, API pubbliche, regole di gioco, permessi di produzione.
 
 ## 16. Cosa succede dopo la tua approvazione

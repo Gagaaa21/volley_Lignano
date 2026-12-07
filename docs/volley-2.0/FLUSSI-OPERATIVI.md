@@ -87,7 +87,7 @@ Documento di **sola analisi** (8 dicembre 2026). Obiettivo: **ridurre i passaggi
 | **3. Schermate** | → `/admin/trasferte/[partita]` (mezzi, posti, spostamento atlete, note riservate, PDF) |
 | **4. Operazioni** | crea/modifica mezzi e posti, sposta atlete, note, PDF; rubrica genitori a parte |
 | **5. Ridurre** | tenere la scorciatoia in Oggi e nella partita (già c'è); l'elenco Trasferte ordina per prossima partita; «Rubrica genitori» sempre a un tocco dalla trasferta |
-| **6. Permessi** | Trasferte · vedere/creare/modificare/eliminare; PDF: **esportare**; numeri di telefono: **Rubrica genitori · vedere** (oggi seguono «trasferte»). Categoria della partita verificata |
+| **6. Permessi** | Trasferte · vedere/creare/modificare/eliminare; PDF: «esportare» **se il catalogo lo includerà** (oggi Trasferte non ha «esportare»: decisione N-2, `RAPPORTO-CONSOLIDAMENTO-HANDOVER.md` §6); numeri di telefono: **Rubrica genitori · vedere** (oggi seguono «trasferte»). Categoria della partita verificata |
 
 ---
 

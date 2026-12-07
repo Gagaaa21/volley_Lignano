@@ -44,7 +44,7 @@ Raggruppate come nella pagina. «—» = azione **non applicabile** (non compare
 | | Link famiglia | ✓ | ✓ | ✓ | — | — | — | oggi protetto da «partite» |
 | | Trasferte | ✓ | ✓ | ✓ | ✓ | — | — | |
 | | Rubrica genitori | ✓ | ✓ | ✓ | — | — | — | **dati sensibili (telefoni di minorenni)**; oggi legata a «trasferte» |
-| **Società** | Staff | ✓ | — | — | — | — | — | solo elenco: creare/togliere account e permessi restano del Developer |
+| **Società** | Staff | ✓ | — | — | — | — | — | solo elenco. **Attenzione:** oggi chi ha la pagina «staff» può anche **creare** account (`createStaffAction` non richiede il Developer): la migrazione **non** concede la creazione, in linea con la decisione «account solo Developer» (N-1). Eliminare/modificare account e permessi sono già del Developer |
 | | Guida | ✓ | — | — | — | — | — | |
 | | *Notifiche* | | | | | | | non è una pagina di oggi: vedi §3.1 (decisione aperta) |
 
@@ -155,7 +155,7 @@ Oggi una pagina assegnata = **tutte le azioni** su quella pagina, per le squadre
 | pronostici | Pronostici | — |
 | trasferte | Trasferte, **Rubrica genitori** | la rubrica e la visibilità dei numeri in Certificati/Link seguono «trasferte» |
 | certificati | Certificati medici | — |
-| staff | Staff (elenco, sola lettura) | creare/togliere account resta del Developer |
+| staff | Staff (elenco, sola lettura) | **la creazione di account oggi è possibile a chi ha «staff»**: non si trasferisce (N-1); eliminazione e modifica sono già Developer |
 | guida | Guida | sempre disponibile |
 Per la squadra Minivolley non si crea nessuna riga per le funzioni che per il Minivolley non esistono (è già così oggi, anche per il Developer). `hidden_from_admins` **non è un permesso**: è un attributo della persona e **non si tocca**.
 
@@ -205,4 +205,4 @@ Sono **quelle del database reale** (nessun nome, nessun identificativo). Servono
 6. **Cronologia:** conservata (solo Developer, non modificabile), con istantanee complete; il registro **non** ha chiavi esterne verso lo staff (così l'eliminazione di un account funziona: verificato, documento tecnico §5.1).
 7. ~~Descrizione libera~~ **Deciso:** facoltativa, senza effetti (resta da scegliere dove si conserva: colonna `staff.description` o nessuna).
 
-**Elenco completo delle decisioni ancora necessarie:** `DECISIONI-E-RIEPILOGO-8-DIC.md` e documento tecnico §14.2.
+**Elenco aggiornato delle decisioni aperte:** `DECISIONI-E-RIEPILOGO-8-DIC.md`, documento tecnico §14.2 e `RAPPORTO-CONSOLIDAMENTO-HANDOVER.md` §3. *Consolidate dall'handover consolidato: «Notificare» come azione (n. 4, parte), staff solo Developer (n. 5), descrizione libera (n. 7, in linea di principio).*

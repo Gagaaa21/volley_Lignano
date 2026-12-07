@@ -143,3 +143,20 @@ Recepita **solo come analisi e documentazione** (nessun SQL sul database reale, 
 - **Verifica degli accessi** ampliata e basata sull'inventario (52 pagine, 26 API, 78 azioni; 27 file leggono `allowedPages`; 4 API con controllo proprio).
 - **Flussi operativi** documentati (8 flussi) in `FLUSSI-OPERATIVI.md`; **decisioni** raccolte in `DECISIONI-E-RIEPILOGO-8-DIC.md`.
 - Prototipo e prove: 22 prove sul modello individuale (proiezione di rientro, salvataggio combinato, navigazione dalle 7 configurazioni reali, catalogo = azioni reali).
+
+---
+
+## 11. Corrispondenza tra migrazione (M0–M7) e sviluppo (B0–B8) — handover consolidato
+| Sviluppo | Migrazione | Note |
+|---|---|---|
+| B0 | — | modello definitivo e decisioni chiuse |
+| B1 | prepara M0–M3 | SQL, annullamento, script di equivalenza, manifesto: **nulla eseguito** |
+| B2 | approva M0–M2 | include l'**approvazione esplicita dell'effetto del trigger su `staff` da M1** |
+| B3 | esegue M0 (backup), M1 (tabelle), M2 (generazione), M3 (equivalenza) | solo dopo B2 |
+| B4 | prepara `shadow` | controlli compatibili; `requireStaffPage` come adattatore |
+| B5 | — | pagina Gestione accessi |
+| B6 | prima di M5 | prove complete con account di prova e archivio locale |
+| B7 | M4 ombra → M5 canarino → M6 attivazione | solo dopo il rapporto e l'approvazione |
+| B8 | M7 | facoltativa, approvazione separata |
+**Fase attualmente consentita:** consolidamento documentale e verifica in sola lettura (`RAPPORTO-CONSOLIDAMENTO-HANDOVER.md`). **B1 non è iniziata:** prima si chiudono le decisioni A1–A5 e N-1…N-5.
+
