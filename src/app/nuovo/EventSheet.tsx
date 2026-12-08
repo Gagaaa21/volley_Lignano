@@ -9,6 +9,7 @@ import { CatPill, eventKind, eventTitle } from "./Parts";
 import { TeamBadge } from "./TeamBadge";
 import { logoKey, type LogoMap } from "./logoKey";
 import { DirectionsLink, SheetEscape, ShareButton } from "./Extras";
+import { PosterButton, SheetDrag } from "./Mobile";
 
 const STATUS: Record<string, string> = { present: "Presente", absent_justified: "Assente giustificata", absent_unjustified: "Assente", absent: "Assente" };
 
@@ -23,6 +24,7 @@ export function EventSheet({ event, data, closeHref, logos }: { event: CalendarE
     <div className="lg-sheet-wrap" role="dialog" aria-modal="true" aria-label={eventTitle(event)} data-nuovo-sheet>
       <Link href={closeHref} scroll={false} prefetch={false} className="lg-sheet-close" aria-label="Chiudi" />
       <SheetEscape closeHref={closeHref} />
+      <SheetDrag closeHref={closeHref} />
       <div className="lg-sheet">
         <div className="lg-grabber" aria-hidden />
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start", gap: 12 }}>
@@ -75,6 +77,12 @@ export function EventSheet({ event, data, closeHref, logos }: { event: CalendarE
           <ShareButton title={eventTitle(event)} text={`${eventTitle(event)} — ${when}${event.location ? ` · ${event.location}` : ""}`} className="lg-btn lg-btn--tinted">
             Condividi
           </ShareButton>
+          {/* L'immagine della partita da mandare nei gruppi: la locandina prima, il risultato dopo. */}
+          {isMatch && !event.isTournament && (
+            <PosterButton eventId={event.id} date={event.date} name={`${eventTitle(event)} ${event.date}`}>
+              {event.resultSetsWon !== null ? "Immagine" : "Locandina"}
+            </PosterButton>
+          )}
         </div>
         {isMatch && event.resultSetsWon !== null && event.resultSetsLost !== null && (
           <section className="lg-sec">

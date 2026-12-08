@@ -149,3 +149,42 @@ test("Classifica e Bilancio nella stessa scheda, con selettore", async ({ page }
   await page.getByRole("link", { name: "Bilancio", exact: true }).click();
   await expect(page).toHaveURL(/vista=bilancio/);
 });
+
+test.describe("telefono: gesti e comodità", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test("la barra in basso si fa da parte scorrendo giù e torna risalendo", async ({ page }) => {
+    await page.goto("/nuovo/calendario");
+    // Con poche cose in calendario la pagina è corta: si allunga per provare lo scorrimento.
+    await page.evaluate(() => document.querySelector("main")!.insertAdjacentHTML("beforeend", '<div style="height:3000px"></div>'));
+    const bar = page.locator(".lg-tabbar");
+    await page.evaluate(() => window.scrollTo(0, 200));
+    await page.evaluate(() => window.scrollTo(0, 700));
+    await expect(bar).toHaveAttribute("data-away", "");
+    await page.evaluate(() => window.scrollTo(0, 500));
+    await expect(bar).not.toHaveAttribute("data-away");
+  });
+
+  test("il mese del calendario si cambia scorrendo di lato sulla griglia, e «Oggi» riporta al mese corrente", async ({ page, browserName }) => {
+    test.skip(browserName !== "chromium", "tocchi simulati solo con Chromium");
+    await page.goto("/nuovo/calendario?month=2026-03");
+    await expect(page.locator("[data-nuovo-month]")).toHaveText(/marzo 2026/i);
+    const grid = (await page.locator("[data-month-swipe]").boundingBox())!;
+    const cdp = await page.context().newCDPSession(page);
+    const y = grid.y + grid.height / 2;
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: grid.x + grid.width - 30, y }] });
+    for (let i = 1; i <= 10; i++) {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: grid.x + grid.width - 30 - i * 25, y }] });
+    }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await expect(page).toHaveURL(/month=2026-04/);
+    await expect(page.locator("[data-nuovo-month]")).toHaveText(/aprile 2026/i);
+    await page.locator("[data-back-today]").click();
+    await expect(page.locator("[data-back-today]")).toHaveCount(0);
+  });
+
+  test("locandina: senza partita indicata o con una partita che non c'è non si genera nulla", async ({ request }) => {
+    expect((await request.get("/nuovo/locandina")).status()).toBe(400);
+    expect((await request.get("/nuovo/locandina?e=non-esiste&d=2026-03-01")).status()).toBe(404);
+  });
+});

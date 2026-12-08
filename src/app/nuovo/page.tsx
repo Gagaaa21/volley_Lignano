@@ -17,6 +17,7 @@ import { eventStart, loadUpcoming, norm } from "./data";
 import { CatPill, eventKind, eventTitle, relativeDay } from "./Parts";
 import { lg } from "./base";
 import { DirectionsLink, ShareButton } from "./Extras";
+import { PosterButton } from "./Mobile";
 
 export const maxDuration = 60;
 // La pagina non legge indirizzo né cookie: senza questo Next la costruirebbe una volta sola e «Lunedì 7 dicembre», la partita in
@@ -119,11 +120,19 @@ export default async function Oggi() {
                   <Info size={19} aria-hidden />
                 </Link>
                 {hero.location && <DirectionsLink location={hero.location} />}
-                <ShareButton
-                  title={hero.kind === "match" ? eventTitle(hero) : hero.title}
-                  text={`${eventTitle(hero)} — ${format(parseISO(hero.date), "EEEE d MMMM", { locale: it })} alle ${hero.kind === "match" ? hero.time : hero.startTime}${hero.location ? ` · ${hero.location}` : ""}`}
-                  path={sheet(hero)}
-                />
+                {(() => {
+                  const link = {
+                    title: hero.kind === "match" ? eventTitle(hero) : hero.title,
+                    text: `${eventTitle(hero)} — ${format(parseISO(hero.date), "EEEE d MMMM", { locale: it })} alle ${hero.kind === "match" ? hero.time : hero.startTime}${hero.location ? ` · ${hero.location}` : ""}`,
+                    path: sheet(hero),
+                  };
+                  // Per una partita «Condividi» apre la locandina (immagine per i gruppi) con anche il collegamento; per il resto il collegamento.
+                  return hero.kind === "match" && !hero.isTournament ? (
+                    <PosterButton eventId={hero.id} date={hero.date} name={`${eventTitle(hero)} ${hero.date}`} className="lg-btn lg-btn--glass lg-btn--icon" link={link} />
+                  ) : (
+                    <ShareButton {...link} />
+                  );
+                })()}
               </div>
             </article>
           ) : (
@@ -225,6 +234,14 @@ export default async function Oggi() {
                   const won = r.resultSetsWon > r.resultSetsLost;
                   return (
                     <li key={r.id} className="lgc-res" data-nuovo-result data-won={won}>
+                      {/* Tutta la riga si tocca: apre la partita (parziali e immagine del risultato da condividere). */}
+                      <Link
+                        href={`${lg("/calendario")}?month=${r.date.slice(0, 7)}&e=${encodeURIComponent(`${r.id}|${r.date}`)}`}
+                        scroll={false}
+                        prefetch={false}
+                        className="lgx-stretch"
+                        aria-label={`${r.isHome ? "Lignano" : r.opponent} – ${r.isHome ? r.opponent : "Lignano"} ${r.isHome ? r.resultSetsWon : r.resultSetsLost}–${r.isHome ? r.resultSetsLost : r.resultSetsWon}: dettagli`}
+                      />
                       <span className="lgc-vp" data-won={won} aria-label={won ? "Vinta" : "Persa"}>
                         {won ? "V" : "P"}
                       </span>

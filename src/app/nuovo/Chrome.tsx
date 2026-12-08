@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { CalendarDays, House, Trophy, UserRound, ClipboardList, Bell } from "lucide-react";
 import { ThemePopover } from "@/components/theme/ThemeSwitcher";
 import crest from "@/assets/lignano-crest.png";
@@ -11,6 +11,12 @@ import crestMini from "@/assets/minivolley-crest.png";
 import { lg } from "./base";
 import { markTabNav, useSwipeTabs } from "@/components/layout/useSwipeTabs";
 import { PageExtras } from "./Extras";
+import { PullToRefresh, haptic } from "./Mobile";
+
+// La scheda attiva della volta prima: la pillola colorata parte da lì e scivola sulla nuova (ogni pagina ha la sua barra).
+let lastTab = -1;
+// Prima della prima pittura nel browser; sul server non serve (e non esiste).
+const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 interface Tab {
   href: string;
@@ -64,12 +70,68 @@ export function TabBar({ tabs }: { tabs: Tab[] }) {
   const path = usePathname();
   const current = (href: string) => (href === lg() || href === lg("/minivolley") ? path === href : path.startsWith(href));
   const hrefs = tabs.map((t) => t.href);
+  const index = tabs.findIndex((t) => current(t.href));
+  // Al tocco la pillola si sposta subito sulla scheda scelta, senza aspettare la pagina nuova.
+  const [picked, setPicked] = useState<number | null>(null);
+  const [from, setFrom] = useState<number | null>(null);
+  const nav = useRef<HTMLElement>(null);
+  const cur = picked ?? index;
   // Scorrere di lato sulla pagina porta alla scheda accanto (Oggi · Calendario · Classifica).
   useSwipeTabs(hrefs, path);
+
+  useBeforePaint(() => {
+    if (lastTab >= 0 && lastTab !== index && index >= 0) setFrom(lastTab);
+    lastTab = index;
+  }, [index]);
+
+  // Scorrendo verso il basso la barra si fa da parte (più spazio per leggere); torna appena si risale, in cima e in fondo.
+  useEffect(() => {
+    const el = nav.current;
+    if (!el) return;
+    let last = window.scrollY;
+    let run = 0;
+    const set = (hide: boolean) => el.toggleAttribute("data-away", hide);
+    const onScroll = () => {
+      const y = window.scrollY;
+      const d = y - last;
+      last = y;
+      const atEnd = window.innerHeight + y >= document.documentElement.scrollHeight - 24;
+      if (y < 60 || atEnd) {
+        run = 0;
+        set(false);
+        return;
+      }
+      run = Math.sign(d) === Math.sign(run) ? run + d : d;
+      if (run > 36) set(true);
+      else if (run < -16) set(false);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
-    <nav className="lg-tabbar" aria-label="Sezioni" style={{ ["--lg-tabs" as string]: tabs.length }}>
-      {tabs.map((t) => (
-        <Link key={t.href} href={t.href} aria-current={current(t.href) ? "page" : undefined} onClick={() => markTabNav(hrefs, path, t.href)}>
+    <nav
+      ref={nav}
+      className="lg-tabbar"
+      aria-label="Sezioni"
+      data-slide={from !== null && picked === null ? "" : undefined}
+      style={{ ["--lg-tabs" as string]: tabs.length, ["--lg-cur" as string]: Math.max(0, cur), ["--lg-from" as string]: from ?? Math.max(0, cur) }}
+    >
+      {cur >= 0 && <i className="lg-tab-pill" aria-hidden />}
+      {tabs.map((t, i) => (
+        <Link
+          key={t.href}
+          href={t.href}
+          aria-current={current(t.href) ? "page" : undefined}
+          data-picked={picked === i ? "" : undefined}
+          onClick={() => {
+            markTabNav(hrefs, path, t.href);
+            if (i !== index) {
+              haptic();
+              setPicked(i);
+            }
+          }}
+        >
           <span className="lg-tab-ico">
             <t.icon size={22} aria-hidden />
             {t.live && <i className="lg-dot-live" aria-label="In diretta" />}
@@ -110,6 +172,7 @@ export function PublicChrome({ mini = false }: { mini?: boolean }) {
       />
       <TabBar tabs={tabs} />
       <PageExtras />
+      {!mini && <PullToRefresh />}
     </>
   );
 }

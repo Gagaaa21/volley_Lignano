@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { addDays, addMonths, format, isSameMonth, isValid, parseISO } from "date-fns";
 import { it } from "date-fns/locale";
-import { CalendarPlus, ChevronLeft, ChevronRight, Ellipsis, FileDown } from "lucide-react";
+import { CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, Ellipsis, FileDown } from "lucide-react";
 import { FileLink } from "@/components/files/FileLink";
 import { CATEGORY_LABELS } from "@/lib/category";
 import { eventHasPassed, groupEventsByDate } from "@/lib/calendar";
 import { formatMonthParam } from "@/lib/month";
 import { PublicChrome } from "./Chrome";
 import { CalendarKeys } from "./Extras";
+import { MonthSwipe } from "./Mobile";
 import { EventSheet } from "./EventSheet";
 import { LargeTitle } from "./LargeTitle";
 import { loadMonth, one, parseCat } from "./data";
@@ -100,7 +101,9 @@ export async function CalendarView({ params, team = "u14u15" }: { params: Record
           </p>
         )}
 
-        <section className="lg-month" aria-label="Mese">
+        {/* Sul telefono il mese si cambia anche scorrendo di lato sulla griglia (non cambia scheda: data-no-swipe). */}
+        <MonthSwipe prev={qs({ month: prev })} next={qs({ month: next })} />
+        <section className="lg-month" aria-label="Mese" data-month-swipe data-no-swipe>
           <div className="lg-weekdays" aria-hidden>
             {["lun", "mar", "mer", "gio", "ven", "sab", "dom"].map((d) => <span key={d}>{d}</span>)}
           </div>
@@ -157,6 +160,12 @@ export async function CalendarView({ params, team = "u14u15" }: { params: Record
           )}
         </section>
       </main>
+      {/* Sfogliando un altro mese, un tasto «Oggi» sopra la barra in basso riporta al mese corrente. */}
+      {!mini && formatMonthParam(today) !== monthParam && (
+        <Link href={qs({ month: formatMonthParam(today), day: undefined })} scroll={false} prefetch={false} className="lgx-today" data-back-today>
+          <CalendarDays size={17} aria-hidden /> Oggi
+        </Link>
+      )}
       {sheetEvent && <EventSheet event={sheetEvent} data={data} closeHref={qs({ day: dayParam, e: undefined })} logos={logos} />}
     </div>
   );

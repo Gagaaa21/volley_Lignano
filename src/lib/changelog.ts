@@ -14,6 +14,12 @@ export interface ChangelogEntry {
 /** Dalla più recente alla più vecchia. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "sito-pubblico-telefono",
+    date: "2026-12-08",
+    title: "Sito 2.0 sul telefono: locandine da condividere e gesti da app",
+    body: "Per ogni partita c'è l'immagine da mandare nei gruppi: prima la locandina (squadre, giorno, ora, luogo), dopo il risultato con i parziali e i punti; si condivide o si salva dalla partita e dal biglietto di «Oggi». Sul telefono: il foglio di un appuntamento si chiude trascinandolo giù, il mese del calendario si cambia scorrendo di lato e un tasto «Oggi» riporta al mese corrente, la barra in basso si fa da parte mentre si legge e la sua pillola scivola da una scheda all'altra, in classifica la riga di Lignano resta sempre in vista, i risultati di «Oggi» si aprono con un tocco e nell'app sulla schermata Home si aggiorna tirando giù.",
+  },
+  {
     id: "sito-pubblico-tribuna",
     date: "2026-12-08",
     title: "Sito 2.0: nuove forme e funzioni in più",

@@ -857,3 +857,309 @@ html[data-lg-compact] .lg:has(.lgc--tribuna) .lg-bar {
   font-size: 1.5rem;
   letter-spacing: 0;
 }
+
+/* =====================================================================================================================
+ * Telefono: gesti e comodità «da app» (Mobile.tsx). Barra in basso con la pillola che scivola e che si fa da parte mentre si
+ * legge, foglio che si trascina giù, mese che si sfoglia col dito, «Oggi» a portata di pollice, locandina da condividere,
+ * riga della nostra squadra sempre in vista in classifica, tocchi con una risposta visibile.
+ * ===================================================================================================================== */
+
+/* Barra in basso: si fa da parte scorrendo verso il basso, torna risalendo (e con un foglio aperto non c'è) */
+.lg-tabbar {
+  transition:
+    transform 0.38s cubic-bezier(0.2, 0.9, 0.25, 1),
+    opacity 0.25s;
+}
+.lg-tabbar[data-away],
+html:has([data-nuovo-sheet]) .lg-tabbar,
+html:has(dialog.lgx-poster[open]) .lg-tabbar {
+  transform: translate(-50%, calc(100% + 28px));
+  opacity: 0;
+  pointer-events: none;
+}
+html:has([data-nuovo-sheet]) .lgx-top,
+html:has([data-nuovo-sheet]) .lgx-today {
+  visibility: hidden;
+}
+
+/* La pillola colorata della scheda attiva: una sola, scivola da una scheda all'altra (con un piccolo rimbalzo) */
+.lg-tab-pill {
+  display: none;
+}
+.lg:has(.lgc--tribuna) .lg-tabbar {
+  gap: 0;
+}
+.lg:has(.lgc--tribuna) .lg-tab-pill {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 6px;
+  display: block;
+  width: calc((100% - 12px) / var(--lg-tabs));
+  border-radius: 24px;
+  background: var(--lg-grad);
+  box-shadow: 0 8px 18px -8px rgb(91 63 224 / 0.8);
+  transform: translateX(calc(var(--lg-cur) * 100%));
+  transition: transform 0.42s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.lg:has(.lgc--tribuna) .lg-tabbar[data-slide] .lg-tab-pill {
+  animation: lgx-pill 0.42s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+}
+@keyframes lgx-pill {
+  from {
+    transform: translateX(calc(var(--lg-from) * 100%));
+  }
+}
+.lg:has(.lgc--tribuna) .lg-tabbar a {
+  position: relative;
+  z-index: 1;
+}
+.lg:has(.lgc--tribuna) .lg-tabbar a[aria-current="page"],
+.lg:has(.lgc--tribuna) .lg-tabbar a[data-picked] {
+  background: transparent;
+  box-shadow: none;
+  color: #fff;
+}
+.lg:has(.lgc--tribuna) .lg-tabbar:has(a[data-picked]) a[aria-current="page"]:not([data-picked]) {
+  color: var(--lg-ink-2);
+}
+.lg:has(.lgc--tribuna) .lg-tabbar a svg {
+  transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.lg:has(.lgc--tribuna) .lg-tabbar:not(:has(a[data-picked])) a[aria-current="page"] svg,
+.lg:has(.lgc--tribuna) .lg-tabbar a[data-picked] svg {
+  transform: translateY(-1px) scale(1.08);
+}
+
+/* Tocchi: niente lampo grigio del telefono, ma un leggero «affondare» di ciò che si tocca */
+.lg:has(.lgc--tribuna) a,
+.lg:has(.lgc--tribuna) button,
+.lg:has(.lgc--tribuna) summary {
+  -webkit-tap-highlight-color: transparent;
+}
+.lg:has(.lgc--tribuna) :is(.lgc-tl, .lgc-tile, .lg-row, .lgc-res, .lg-day, .lg-btn, .lg-iconbtn) {
+  transition:
+    transform 0.18s cubic-bezier(0.2, 0.9, 0.25, 1),
+    background-color 0.2s;
+}
+.lg:has(.lgc--tribuna) :is(.lgc-tl, .lgc-tile, a.lg-row, .lg-day, .lg-btn, .lg-iconbtn):active,
+.lg:has(.lgc--tribuna) .lgc-res:has(.lgx-stretch:active) {
+  transform: scale(0.97);
+}
+
+/* Una riga intera che si tocca (risultati di «Oggi») senza cambiare il suo contenuto */
+.lgc-res {
+  position: relative;
+}
+.lgx-stretch {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+.lgx-stretch:focus-visible {
+  outline: 2px solid var(--lg-tint);
+  outline-offset: 2px;
+}
+
+/* Calendario: la griglia del mese segue il dito in orizzontale (in verticale la pagina scorre normalmente) */
+.lg-month[data-month-swipe] {
+  touch-action: pan-y;
+  will-change: transform;
+}
+
+/* «Oggi» flottante sopra la barra in basso, quando si sfoglia un altro mese */
+.lgx-today {
+  position: fixed;
+  left: 50%;
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 84px);
+  z-index: 44;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--lg-grad);
+  color: #fff;
+  font-family: var(--lg-head);
+  font-size: 1.05rem;
+  font-weight: 700;
+  box-shadow: 0 12px 28px -10px rgb(60 50 200 / 0.75);
+  transform: translateX(-50%);
+  animation: lgx-today-in 0.4s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+}
+@keyframes lgx-today-in {
+  from {
+    transform: translate(-50%, 24px) scale(0.9);
+    opacity: 0;
+  }
+}
+@media (min-width: 900px) {
+  .lgx-today {
+    bottom: 28px;
+  }
+}
+
+/* Classifica: la riga di Lignano resta in vista (in alto o in basso) mentre si scorre la sua tabella */
+.lg:has(.lgc--tribuna) .lgt-table {
+  overflow: clip;
+}
+.lg:has(.lgc--tribuna) .lgt-table .lg-row--us {
+  position: sticky;
+  top: 62px;
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 78px);
+  z-index: 3;
+  background-color: var(--lg-card);
+  background-image: linear-gradient(var(--lg-tint-soft), var(--lg-tint-soft));
+}
+.lg:has(.lgc--tribuna) .lgt-table .lg-row--us[data-cat="U14"] {
+  background-image: linear-gradient(var(--lg-u14-soft), var(--lg-u14-soft));
+}
+@media (min-width: 900px) {
+  .lg:has(.lgc--tribuna) .lgt-table .lg-row--us {
+    bottom: 16px;
+  }
+}
+
+/* Foglio: la maniglia più grande e invitante; il foglio si trascina giù */
+.lg:has(.lgc--tribuna) .lg-grabber {
+  width: 44px;
+  height: 5px;
+  margin: 6px auto 14px;
+}
+.lg:has(.lgc--tribuna) .lg-sheet {
+  overscroll-behavior: contain;
+  will-change: transform;
+}
+
+/* «Tira giù per aggiornare» (solo nell'app sulla schermata Home) */
+.lgx-ptr {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  left: 50%;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--lg-card);
+  color: var(--lg-tint);
+  box-shadow: 0 0 0 1px var(--t-line), var(--lg-shadow);
+  opacity: 0;
+  transform: translate(-50%, calc(var(--ptr, 0px) - 48px));
+  pointer-events: none;
+}
+.lgx-ptr:not([data-state="idle"]) {
+  opacity: 1;
+}
+.lgx-ptr[data-state="ready"] {
+  background: var(--lg-grad);
+  color: #fff;
+}
+.lgx-ptr[data-state="busy"] {
+  transition: transform 0.25s;
+}
+.lgx-ptr[data-state="busy"] svg {
+  animation: lgs-spin 0.8s linear infinite;
+}
+
+/* Locandina e immagine del risultato: anteprima a tutto schermo e pulsanti grandi sotto */
+.lgx-poster {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+}
+.lgx-poster::backdrop {
+  background: rgb(5 8 20 / 0.82);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.lgx-poster[open] {
+  display: grid;
+  place-items: center;
+}
+.lgx-poster-in {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  width: min(420px, calc(100% - 32px), calc((100dvh - 190px) * 0.8));
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) 0 calc(env(safe-area-inset-bottom, 0px) + 8px);
+  animation: lgx-poster-in 0.42s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+@keyframes lgx-poster-in {
+  from {
+    transform: translateY(30px) scale(0.96);
+    opacity: 0;
+  }
+}
+.lgx-poster-x {
+  justify-self: end;
+}
+.lgx-poster-img {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 22px;
+  background: linear-gradient(110deg, rgb(255 255 255 / 0.06) 30%, rgb(255 255 255 / 0.16) 50%, rgb(255 255 255 / 0.06) 70%) 0 0 / 300% 100%;
+  box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.9);
+  animation: lgx-shimmer 1.2s linear infinite;
+}
+.lgx-poster-img[data-ready] {
+  animation: none;
+}
+@keyframes lgx-shimmer {
+  to {
+    background-position: -300% 0;
+  }
+}
+.lgx-poster-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.lgx-poster-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 10px;
+}
+.lg:has(.lgc--tribuna) .lgx-poster-actions .lg-btn--glass {
+  background: rgb(255 255 255 / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
+  color: #fff;
+}
+.lgx-poster-actions .lg-btn:disabled {
+  opacity: 0.55;
+}
+.lgx-poster-actions svg {
+  flex: none;
+}
+.lg:has(.lgc--tribuna) .lgx-poster .lg-iconbtn {
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-tabbar,
+  .lg-tab-pill,
+  .lgx-poster-in,
+  .lgx-today {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+@media print {
+  .lgx-today,
+  .lgx-ptr {
+    display: none !important;
+  }
+}
