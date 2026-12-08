@@ -34,29 +34,35 @@ const at = (rest: string) => new RegExp(`${BASE.replace(/\//g, "\\/")}${rest}$`)
 
 const LEFT = { from: { x: 300, y: 300 }, to: { x: 140, y: 304 } };
 const RIGHT = { from: { x: 90, y: 300 }, to: { x: 250, y: 304 } };
+// Sito pubblico: in alto, sotto la barra (sul calendario più in basso c'è la griglia del mese, dove scorrere di lato cambia mese).
+const PUB_LEFT = { from: { x: 300, y: 150 }, to: { x: 140, y: 154 } };
+const PUB_RIGHT = { from: { x: 90, y: 150 }, to: { x: 250, y: 154 } };
 
 test("sito pubblico: sinistra → scheda successiva, destra → precedente, nessuna oltre la prima e l'ultima", async ({ page }) => {
   await page.goto(ROOT);
   await expect(page.locator("main")).toBeVisible();
   await page.waitForLoadState("networkidle");
   // Sulla prima scheda scorrere a destra non porta da nessuna parte.
-  await swipe(page, RIGHT.from, RIGHT.to);
+  await swipe(page, PUB_RIGHT.from, PUB_RIGHT.to);
   await page.waitForTimeout(500);
   expect(new URL(page.url()).pathname).toBe(ROOT);
 
-  await swipeUntil(page, LEFT.from, LEFT.to, at("\\/calendario"));
+  await swipeUntil(page, PUB_LEFT.from, PUB_LEFT.to, at("\\/calendario"));
   await expect(page.locator("main")).toBeVisible();
   await page.waitForLoadState("networkidle");
 
-  await swipeUntil(page, LEFT.from, LEFT.to, at("\\/classifica"));
+  await swipeUntil(page, PUB_LEFT.from, PUB_LEFT.to, at("\\/squadra\\/U14"));
+  await page.waitForLoadState("networkidle");
+
+  await swipeUntil(page, PUB_LEFT.from, PUB_LEFT.to, at("\\/classifica"));
   await page.waitForLoadState("networkidle");
 
   // Sull'ultima scheda scorrere a sinistra non porta da nessuna parte.
-  await swipe(page, LEFT.from, LEFT.to);
+  await swipe(page, PUB_LEFT.from, PUB_LEFT.to);
   await page.waitForTimeout(500);
   expect(new URL(page.url()).pathname).toBe(`${BASE}/classifica`);
 
-  await swipeUntil(page, RIGHT.from, RIGHT.to, at("\\/calendario"));
+  await swipeUntil(page, PUB_RIGHT.from, PUB_RIGHT.to, at("\\/squadra\\/U14"));
 });
 
 test("sito pubblico: una scorsa in verticale, un gesto corto e il bordo dello schermo non cambiano scheda", async ({ page }) => {

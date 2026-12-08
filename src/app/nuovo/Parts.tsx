@@ -4,6 +4,8 @@ import { format, parseISO } from "date-fns";
 import { it } from "date-fns/locale";
 import { ChevronRight } from "lucide-react";
 import { CATEGORY_LABELS } from "@/lib/category";
+import { eventHasPassed } from "@/lib/calendar";
+export { relativeDay } from "@/lib/relativeDay";
 import type { CalendarEvent, Category } from "@/lib/types";
 import type { Cat } from "./data";
 import { TeamBadge } from "./TeamBadge";
@@ -106,12 +108,14 @@ export function EventRow({ e, href, logos }: { e: CalendarEvent; href?: string; 
     </>
   );
   const cls = `lg-row${isMatch ? " lg-row--logo" : ""}`;
+  // Gli appuntamenti già passati restano, ma attenuati: a colpo d'occhio si vede dov'è «oggi».
+  const past = eventHasPassed(e, new Date()) ? "" : undefined;
   return href ? (
-    <Link href={href} scroll={false} prefetch={false} className={cls} data-nuovo-event data-cat={cat ?? undefined}>
+    <Link href={href} scroll={false} prefetch={false} className={cls} data-nuovo-event data-cat={cat ?? undefined} data-past={past}>
       {inner}
     </Link>
   ) : (
-    <li className={cls} data-nuovo-event data-cat={cat ?? undefined}>
+    <li className={cls} data-nuovo-event data-cat={cat ?? undefined} data-past={past}>
       {inner}
     </li>
   );

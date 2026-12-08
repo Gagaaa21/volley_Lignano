@@ -1,7 +1,7 @@
 import { manualLogoFor } from "@/components/calendar/manualTeamLogos";
 import { getRepo } from "@/lib/db";
 import { logoProxyUrl, opponentLogoFor } from "@/lib/federation/teamLogos";
-import type { CalendarEvent } from "@/lib/types";
+import type { CalendarEvent, Category } from "@/lib/types";
 import { logoKey, type LogoMap } from "./logoKey";
 
 const manual = (team: string) => manualLogoFor(team)?.src ?? null;
@@ -23,4 +23,9 @@ export async function opponentLogos(events: readonly CalendarEvent[]): Promise<L
   } catch {
     return {};
   }
+}
+
+/** Come opponentLogos, ma da coppie categoria/avversaria (per i risultati, che non sono eventi del calendario). */
+export async function logosFor(pairs: readonly { category: Category | null; opponent: string }[]): Promise<LogoMap> {
+  return opponentLogos(pairs.map((p) => ({ kind: "match", category: p.category, opponent: p.opponent }) as CalendarEvent));
 }

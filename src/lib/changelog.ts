@@ -14,6 +14,24 @@ export interface ChangelogEntry {
 /** Dalla più recente alla più vecchia. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "sito-pubblico-palazzetto",
+    date: "2026-12-09",
+    title: "Sito 2.0 rifatto: il palazzetto",
+    body: "Ogni pagina si apre su un palco scuro con il campo da pallavolo disegnato e il foglio dei contenuti che sale sopra. «Oggi»: la prossima partita con le due squadre faccia a faccia e il conto alla rovescia a cifre (giorni, ore, minuti, secondi), poi gli impegni in arrivo da scorrere di lato, le squadre, i risultati e le scorciatoie. Nuova scheda «Squadre»: la pagina di Under 14 e Under 15 nel loro colore, con piazzamento, punti, ultime partite, prossima partita, classifica del girone e allenamenti. Classifica: il podio delle prime tre con gli stemmi e una tabella più compatta. Calendario: il mese sul palco con i giorni delle partite nel colore della squadra e l'agenda come un palinsesto, con le partite a biglietto.",
+  },
+  {
+    id: "sito-pubblico-telefono",
+    date: "2026-12-08",
+    title: "Sito 2.0 sul telefono: locandine da condividere e gesti da app",
+    body: "Per ogni partita c'è l'immagine da mandare nei gruppi: prima la locandina (squadre, giorno, ora, luogo), dopo il risultato con i parziali e i punti; si condivide o si salva dalla partita e dal biglietto di «Oggi». Sul telefono: il foglio di un appuntamento si chiude trascinandolo giù, il mese del calendario si cambia scorrendo di lato e un tasto «Oggi» riporta al mese corrente, la barra in basso si fa da parte mentre si legge e la sua pillola scivola da una scheda all'altra, in classifica la riga di Lignano resta sempre in vista, i risultati di «Oggi» si aprono con un tocco e nell'app sulla schermata Home si aggiorna tirando giù.",
+  },
+  {
+    id: "sito-pubblico-tribuna",
+    date: "2026-12-08",
+    title: "Sito 2.0: nuove forme e funzioni in più",
+    body: "Nel sito pubblico 2.0 la prossima partita è un «biglietto» con le due squadre in grande, la spirale dello stemma che conta i giorni e sotto giorno, ora e categoria; i risultati come sul tabellone, con i punti guadagnati; le squadre con la forma delle ultime partite e la prossima avversaria; in classifica la barra dei punti rispetto alla prima. In più: Indicazioni (mappe) e Condividi per ogni appuntamento, «Torna su», giorni del calendario che restano in vista mentre si scorre, tasti ← → e T sul computer, Esc per chiudere. Colori blu e viola come prima.",
+  },
+  {
     id: "scout-punteggio-sempre",
     date: "2026-12-07",
     title: "Scout: il punteggio resta sempre in vista",
