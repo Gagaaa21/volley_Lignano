@@ -395,15 +395,28 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
 }
 
 /* In programma: una fila di biglietti da scorrere di lato */
+.lgp-flow {
+  --lgp-gut: 16px;
+}
+@media (max-width: 340px) {
+  .lgp-flow {
+    --lgp-gut: 10px;
+  }
+}
+@media (min-width: 900px) {
+  .lgp-flow {
+    --lgp-gut: 32px;
+  }
+}
 .lgp-rail {
   display: flex;
   gap: 12px;
-  margin: -6px -16px 0;
-  padding: 6px 16px 14px;
+  margin: -6px calc(-1 * var(--lgp-gut)) 0;
+  padding: 6px var(--lgp-gut) 14px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
-  scroll-padding-inline: 16px;
+  scroll-padding-inline: var(--lgp-gut);
   scrollbar-width: none;
   list-style: none;
 }
@@ -714,6 +727,9 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
+.lgp-q:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
 .lgp-q {
   display: grid;
   justify-items: start;
@@ -738,7 +754,10 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
 
 @media (min-width: 560px) {
   .lgp-quick {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .lgp-q:last-child:nth-child(odd) {
+    grid-column: auto;
   }
 }
 @media (min-width: 900px) {
