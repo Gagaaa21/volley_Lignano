@@ -25,7 +25,7 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <header className={cn("mb-6 sm:mb-8", className)}>
+    <header className={cn("mb-6 sm:mb-8", className)} data-page-head>
       {back && (
         <Link prefetch={false}
           href={back.href}
