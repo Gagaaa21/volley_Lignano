@@ -155,13 +155,21 @@ test.describe("telefono: gesti e comodità", () => {
 
   test("la barra in basso si fa da parte scorrendo giù e torna risalendo", async ({ page }) => {
     await page.goto("/nuovo/calendario");
-    // Con poche cose in calendario la pagina è corta: si allunga per provare lo scorrimento.
-    await page.evaluate(() => document.querySelector("main")!.insertAdjacentHTML("beforeend", '<div style="height:3000px"></div>'));
     const bar = page.locator(".lg-tabbar");
-    await page.evaluate(() => window.scrollTo(0, 200));
-    await page.evaluate(() => window.scrollTo(0, 700));
-    await expect(bar).toHaveAttribute("data-away", "");
-    await page.evaluate(() => window.scrollTo(0, 500));
+    // Finché la pagina non è pronta (prima compilazione in sviluppo) lo scorrimento non viene ascoltato: si riprova.
+    await expect(async () => {
+      // Con poche cose in calendario la pagina è corta: si allunga per provare lo scorrimento (di nuovo se React l'ha ridisegnata).
+      await page.evaluate(() => {
+        if (!document.getElementById("e2e-tall")) document.body.insertAdjacentHTML("beforeend", '<div id="e2e-tall" style="height:3000px"></div>');
+      });
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+      await page.waitForTimeout(100);
+      await page.evaluate(() => window.scrollTo({ top: 300, behavior: "instant" }));
+      await page.waitForTimeout(100);
+      await page.evaluate(() => window.scrollTo({ top: 900, behavior: "instant" }));
+      await expect(bar).toHaveAttribute("data-away", "", { timeout: 1000 });
+    }).toPass({ timeout: 20_000 });
+    await page.evaluate(() => window.scrollTo({ top: 700, behavior: "instant" }));
     await expect(bar).not.toHaveAttribute("data-away");
   });
 
@@ -169,15 +177,18 @@ test.describe("telefono: gesti e comodità", () => {
     test.skip(browserName !== "chromium", "tocchi simulati solo con Chromium");
     await page.goto("/nuovo/calendario?month=2026-03");
     await expect(page.locator("[data-nuovo-month]")).toHaveText(/marzo 2026/i);
-    const grid = (await page.locator("[data-month-swipe]").boundingBox())!;
     const cdp = await page.context().newCDPSession(page);
-    const y = grid.y + grid.height / 2;
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: grid.x + grid.width - 30, y }] });
-    for (let i = 1; i <= 10; i++) {
-      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: grid.x + grid.width - 30 - i * 25, y }] });
-    }
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-    await expect(page).toHaveURL(/month=2026-04/);
+    // Come sopra: finché la pagina non è pronta il gesto non viene ascoltato, si riprova.
+    await expect(async () => {
+      const grid = (await page.locator("[data-month-swipe]").boundingBox())!;
+      const y = grid.y + grid.height / 2;
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: grid.x + grid.width - 30, y }] });
+      for (let i = 1; i <= 10; i++) {
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: grid.x + grid.width - 30 - i * 25, y }] });
+      }
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await expect(page).toHaveURL(/month=2026-04/, { timeout: 3000 });
+    }).toPass({ timeout: 30_000 });
     await expect(page.locator("[data-nuovo-month]")).toHaveText(/aprile 2026/i);
     await page.locator("[data-back-today]").click();
     await expect(page.locator("[data-back-today]")).toHaveCount(0);
