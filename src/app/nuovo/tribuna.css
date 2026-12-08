@@ -846,3 +846,14 @@ html[data-lg-compact] .lg:has(.lgc--tribuna) .lg-bar {
     font-size: 2rem;
   }
 }
+
+/* Stato vuoto («Nessun impegno in programma») nel carattere dei titoli, con i bordi degli altri riquadri */
+.lg:has(.lgc--tribuna) .lgc-grid > .lg-state {
+  border-radius: 28px;
+  box-shadow: var(--lg-card-shadow);
+}
+.lg:has(.lgc--tribuna) .lg-state h2 {
+  font-family: var(--lg-head);
+  font-size: 1.5rem;
+  letter-spacing: 0;
+}
