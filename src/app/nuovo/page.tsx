@@ -50,7 +50,8 @@ export default async function Oggi() {
     opponentLogos(events.filter((e) => e.kind === "match").slice(0, 10)),
     logosFor(results.map((r) => ({ category: r.category, opponent: r.opponent }))),
   ]);
-  const sheet = (e: (typeof events)[number]) => `${lg("/calendario")}?month=${e.date.slice(0, 7)}&day=${e.date}&e=${encodeURIComponent(`${e.id}|${e.date}`)}`;
+  const sheet = (e: (typeof events)[number]) =>
+    `${lg("/calendario")}?month=${e.date.slice(0, 7)}&day=${e.date}&e=${encodeURIComponent(`${e.id}|${e.date}`)}`;
   const today = format(new Date(), "EEEE d MMMM", { locale: it });
 
   const heroLink = hero
@@ -72,7 +73,12 @@ export default async function Oggi() {
           <div className="lg-col lgp-stage-in">
             <p className="lgp-today">{today}</p>
             <h1 id="lgp-stage-title" className="sr-only">
-              Volley Lignano: {hero ? (hero.kind === "match" ? `prossima partita, ${eventTitle(hero)}` : `prossimo impegno, ${hero.title}`) : "nessun impegno in programma"}
+              Volley Lignano:{" "}
+              {hero
+                ? hero.kind === "match"
+                  ? `prossima partita, ${eventTitle(hero)}`
+                  : `prossimo impegno, ${hero.title}`
+                : "nessun impegno in programma"}
             </h1>
             {hero ? (
               <>
@@ -88,7 +94,12 @@ export default async function Oggi() {
                       { name: hero.isHome ? hero.opponent : "Lignano", ours: !hero.isHome },
                     ].map((t, i) => (
                       <div key={i} className="lgp-side" data-ours={t.ours ? "" : undefined}>
-                        <TeamBadge name={t.ours ? "Volley Lignano" : t.name} ours={t.ours} src={t.ours ? null : logos[logoKey(hero.category, hero.opponent)]} size="lg" />
+                        <TeamBadge
+                          name={t.ours ? "Volley Lignano" : t.name}
+                          ours={t.ours}
+                          src={t.ours ? null : logos[logoKey(hero.category, hero.opponent)]}
+                          size="lg"
+                        />
                         <b>{t.name}</b>
                         <small>{i === 0 ? "Casa" : "Ospiti"}</small>
                       </div>
@@ -118,11 +129,24 @@ export default async function Oggi() {
                   {hero.location && <DirectionsLink location={hero.location} className="lg-btn lg-btn--glass lg-btn--icon" />}
                   {heroLink &&
                     (hero.kind === "match" && !hero.isTournament ? (
-                      <PosterButton eventId={hero.id} date={hero.date} name={`${eventTitle(hero)} ${hero.date}`} className="lg-btn lg-btn--glass lg-btn--icon" link={heroLink} />
+                      <PosterButton
+                        eventId={hero.id}
+                        date={hero.date}
+                        name={`${eventTitle(hero)} ${hero.date}`}
+                        className="lg-btn lg-btn--glass lg-btn--icon"
+                        link={heroLink}
+                      />
                     ) : (
                       <ShareButton {...heroLink} className="lg-btn lg-btn--glass lg-btn--icon" />
                     ))}
-                  <Link href={sheet(hero)} scroll={false} prefetch={false} className="lg-btn lg-btn--glass lg-btn--icon" aria-label="Dettagli" title="Dettagli">
+                  <Link
+                    href={sheet(hero)}
+                    scroll={false}
+                    prefetch={false}
+                    className="lg-btn lg-btn--glass lg-btn--icon"
+                    aria-label="Dettagli"
+                    title="Dettagli"
+                  >
                     <Info size={19} aria-hidden />
                   </Link>
                 </div>
@@ -154,7 +178,15 @@ export default async function Oggi() {
                     const match = e.kind === "match";
                     return (
                       <li key={e.id + e.date}>
-                        <Link href={sheet(e)} scroll={false} prefetch={false} className="lgp-card" data-kind={e.kind} data-cat={match ? (e.category ?? undefined) : undefined} data-nuovo-event>
+                        <Link
+                          href={sheet(e)}
+                          scroll={false}
+                          prefetch={false}
+                          className="lgp-card"
+                          data-kind={e.kind}
+                          data-cat={match ? (e.category ?? undefined) : undefined}
+                          data-nuovo-event
+                        >
                           <span className="lgp-card-date">
                             <b>{format(d, "d")}</b>
                             <span>
@@ -163,7 +195,11 @@ export default async function Oggi() {
                               {format(d, "MMM", { locale: it })}
                             </span>
                           </span>
-                          <span className="lgp-card-kind">{relativeDay(e.date) === "Oggi" || relativeDay(e.date) === "Domani" ? `${relativeDay(e.date)} · ${eventKind(e)}` : eventKind(e)}</span>
+                          <span className="lgp-card-kind">
+                            {relativeDay(e.date) === "Oggi" || relativeDay(e.date) === "Domani"
+                              ? `${relativeDay(e.date)} · ${eventKind(e)}`
+                              : eventKind(e)}
+                          </span>
                           {match && !e.isTournament ? (
                             <span className="lgp-card-teams">
                               <TeamBadge name={e.opponent} src={logos[logoKey(e.category, e.opponent)]} size="sm" />
@@ -204,34 +240,40 @@ export default async function Oggi() {
                   const form = [...recent[c]].reverse().slice(-5);
                   return (
                     <Link key={c} href={lg(`/squadra/${c}`)} className="lgp-team" data-cat={c} data-nuovo-team={c}>
-                      <span className="lgp-team-name">{CATEGORY_LABELS[c]}</span>
-                      <span className="lgp-team-pos">
-                        {mine ? (
-                          <>
-                            <b>{mine.position}</b>
+                      <span className="lgp-team-head">
+                        <span className="lgp-team-name">{CATEGORY_LABELS[c]}</span>
+                        <ChevronRight size={20} aria-hidden />
+                      </span>
+                      {mine ? (
+                        <span className="lgp-team-pos">
+                          <b>
+                            {mine.position}
                             <sup>°</sup>
-                            <small>in classifica</small>
-                          </>
-                        ) : (
+                          </b>
+                          <small>in classifica</small>
+                        </span>
+                      ) : (
+                        <span className="lgp-team-pos">
                           <small>Classifica in arrivo</small>
-                        )}
-                      </span>
-                      <span className="lgp-team-stats">
-                        <span>
-                          <b>{mine?.points ?? 0}</b> punti
                         </span>
-                        <span>
-                          <b>{rec?.wins ?? 0}</b>V <b>{rec?.losses ?? 0}</b>P
+                      )}
+                      <span className="lgp-team-foot">
+                        <span className="lgp-team-stats">
+                          <b>{mine?.points ?? 0}</b> punti · <b>{rec?.wins ?? 0}</b>V <b>{rec?.losses ?? 0}</b>P
                         </span>
-                      </span>
-                      <span className="lgp-form" aria-label={form.length ? `Ultime partite: ${form.map((f) => (f.resultSetsWon > f.resultSetsLost ? "vinta" : "persa")).join(", ")}` : "Nessuna partita giocata"}>
-                        {Array.from({ length: 5 }, (_, i) => {
-                          const f = form[i];
-                          return f ? <i key={f.id} data-won={f.resultSetsWon > f.resultSetsLost} /> : <i key={`e${i}`} data-empty="" />;
-                        })}
-                      </span>
-                      <span className="lgp-team-go">
-                        Squadra <ChevronRight size={16} aria-hidden />
+                        <span
+                          className="lgp-form"
+                          aria-label={
+                            form.length
+                              ? `Ultime partite: ${form.map((f) => (f.resultSetsWon > f.resultSetsLost ? "vinta" : "persa")).join(", ")}`
+                              : "Nessuna partita giocata"
+                          }
+                        >
+                          {Array.from({ length: 5 }, (_, i) => {
+                            const f = form[i];
+                            return f ? <i key={f.id} data-won={f.resultSetsWon > f.resultSetsLost} /> : <i key={`e${i}`} data-empty="" />;
+                          })}
+                        </span>
                       </span>
                     </Link>
                   );
