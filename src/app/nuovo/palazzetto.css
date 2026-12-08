@@ -568,7 +568,10 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
   font-weight: 800;
 }
 .lgp-team-pos {
-  display: block;
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  align-items: start;
   line-height: 1;
 }
 .lgp-team-pos b {
@@ -578,14 +581,15 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
   line-height: 0.85;
 }
 .lgp-team-pos sup {
-  margin-left: 2px;
+  margin: 0.5rem 0 0 2px;
   font-family: var(--lg-head);
   font-size: 1.6rem;
   font-weight: 800;
   line-height: 1;
-  vertical-align: 1.9rem;
+  vertical-align: 0;
 }
 .lgp-team-pos small {
+  grid-column: 1 / -1;
   display: block;
   margin-top: 4px;
   font-size: 0.8125rem;
