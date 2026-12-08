@@ -11,6 +11,7 @@ import type { CalendarEvent } from "@/lib/types";
 import { loadMonth } from "../data";
 import { opponentLogos } from "../logos";
 import { logoKey } from "../logoKey";
+import { leaguePoints } from "../sport";
 
 /**
  * L'immagine da condividere di una partita (1080×1350, il formato verticale di WhatsApp e Instagram):
@@ -48,12 +49,6 @@ async function opponentLogo(match: CalendarEvent & { kind: "match" }): Promise<s
   } catch {
     return null;
   }
-}
-
-/** Punti in classifica di un risultato (3-0/3-1 → 3, 3-2 → 2, 2-3 → 1, il resto 0). */
-function leaguePoints(won: number, lost: number): number {
-  if (won === 3) return lost === 2 ? 2 : 3;
-  return won === 2 && lost === 3 ? 1 : 0;
 }
 
 function Badge({ ours, name, src, crest }: { ours: boolean; name: string; src: string | null; crest: string }) {

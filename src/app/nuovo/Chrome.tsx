@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { CalendarDays, House, Trophy, UserRound, ClipboardList, Bell } from "lucide-react";
+import { CalendarDays, House, Trophy, UserRound, ClipboardList, Bell, Shirt } from "lucide-react";
 import { ThemePopover } from "@/components/theme/ThemeSwitcher";
 import crest from "@/assets/lignano-crest.png";
 import crestMini from "@/assets/minivolley-crest.png";
@@ -23,11 +23,14 @@ interface Tab {
   label: string;
   icon: typeof House;
   live?: boolean;
+  /** Scheda attiva per tutti gli indirizzi che iniziano così (es. le due pagine delle squadre). */
+  match?: string;
 }
 
 const TABS: Tab[] = [
   { href: lg(), label: "Oggi", icon: House },
   { href: lg("/calendario"), label: "Calendario", icon: CalendarDays },
+  { href: lg("/squadra/U14"), label: "Squadre", icon: Shirt, match: lg("/squadra/") },
   { href: lg("/classifica"), label: "Classifica", icon: Trophy },
 ];
 const MINI_TABS: Tab[] = [
@@ -39,7 +42,7 @@ const MINI_TABS: Tab[] = [
 /** Barra compatta in alto (vetro) con il titolo che compare quando il titolo grande esce dallo schermo. */
 export function Bar({ brand, mini = false, home, tabs = [], right }: { brand: string; mini?: boolean; home: string; tabs?: Tab[]; right?: ReactNode }) {
   const path = usePathname();
-  const current = (href: string) => (href === lg() || href === lg("/minivolley") ? path === href : path.startsWith(href));
+  const current = (t: Tab) => (t.match ? path.startsWith(t.match) : t.href === lg() || t.href === lg("/minivolley") ? path === t.href : path.startsWith(t.href));
   const hrefs = tabs.map((t) => t.href);
   return (
     <header className="lg-bar">
@@ -54,7 +57,7 @@ export function Bar({ brand, mini = false, home, tabs = [], right }: { brand: st
         {tabs.length > 0 && (
           <nav className="lg-links" aria-label="Principale">
             {tabs.map((t) => (
-              <Link key={t.href} href={t.href} aria-current={current(t.href) ? "page" : undefined} onClick={() => markTabNav(hrefs, path, t.href)}>
+              <Link key={t.href} href={t.href} aria-current={current(t) ? "page" : undefined} onClick={() => markTabNav(hrefs, path, t.href)}>
                 {t.label}
               </Link>
             ))}
@@ -68,9 +71,10 @@ export function Bar({ brand, mini = false, home, tabs = [], right }: { brand: st
 
 export function TabBar({ tabs }: { tabs: Tab[] }) {
   const path = usePathname();
-  const current = (href: string) => (href === lg() || href === lg("/minivolley") ? path === href : path.startsWith(href));
-  const hrefs = tabs.map((t) => t.href);
-  const index = tabs.findIndex((t) => current(t.href));
+  const current = (t: Tab) => (t.match ? path.startsWith(t.match) : t.href === lg() || t.href === lg("/minivolley") ? path === t.href : path.startsWith(t.href));
+  // Sulla pagina di una squadra la scheda «Squadre» è quella pagina (così lo scorrimento di lato parte anche da lì).
+  const hrefs = tabs.map((t) => (t.match && path.startsWith(t.match) ? path : t.href));
+  const index = tabs.findIndex((t) => current(t));
   // Al tocco la pillola si sposta subito sulla scheda scelta, senza aspettare la pagina nuova.
   const [picked, setPicked] = useState<number | null>(null);
   const [from, setFrom] = useState<number | null>(null);
@@ -122,7 +126,7 @@ export function TabBar({ tabs }: { tabs: Tab[] }) {
         <Link
           key={t.href}
           href={t.href}
-          aria-current={current(t.href) ? "page" : undefined}
+          aria-current={current(t) ? "page" : undefined}
           data-picked={picked === i ? "" : undefined}
           onClick={() => {
             markTabNav(hrefs, path, t.href);

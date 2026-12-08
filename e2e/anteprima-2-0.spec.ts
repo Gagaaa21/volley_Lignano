@@ -8,7 +8,7 @@ import { expect, test, type Page } from "@playwright/test";
  */
 const WIDTHS = [320, 375, 390, 430];
 const PATHS = [
-  "/nuovo", "/nuovo/calendario", "/nuovo/classifica", "/nuovo/classifica?vista=bilancio", "/nuovo/diretta", "/nuovo/minivolley", "/nuovo/minivolley/presenze", "/nuovo/minivolley/calendario",
+  "/nuovo", "/nuovo/calendario", "/nuovo/squadra/U14", "/nuovo/squadra/U15", "/nuovo/classifica", "/nuovo/classifica?vista=bilancio", "/nuovo/diretta", "/nuovo/minivolley", "/nuovo/minivolley/presenze", "/nuovo/minivolley/calendario",
   "/nuovo/famiglia", "/nuovo/login", "/nuovo/stati", "/nuovo/admin", "/nuovo/admin?ruolo=segreteria", "/nuovo/admin?ruolo=respmini",
   "/nuovo/admin/partite", "/nuovo/admin/presenze", "/nuovo/admin/atlete/1?ruolo=segreteria", "/nuovo/admin/allenamenti",
   "/nuovo/admin/altro", "/nuovo/admin/persone?ruolo=developer", "/nuovo/admin/persone?ruolo=developer&vista=matrice",
@@ -198,4 +198,16 @@ test.describe("telefono: gesti e comodità", () => {
     expect((await request.get("/nuovo/locandina")).status()).toBe(400);
     expect((await request.get("/nuovo/locandina?e=non-esiste&d=2026-03-01")).status()).toBe(404);
   });
+});
+
+test("pagina della squadra: piazzamento, classifica del girone e collegamento all'altra squadra", async ({ page }) => {
+  await page.goto("/nuovo/squadra/U14");
+  await expect(page.getByRole("heading", { level: 1, name: "Under 14" })).toBeVisible();
+  await expect(page.locator(".lgq-switch a[aria-current='page']")).toHaveText("Under 14");
+  await page.locator("a.lgq-other").click();
+  await expect(page).toHaveURL(/\/squadra\/U15$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Under 15" })).toBeVisible();
+  // Una categoria che non esiste: pagina «non trovata» (con la pagina di attesa lo stato resta 200 mentre arriva).
+  await page.goto("/nuovo/squadra/U99");
+  await expect(page.getByRole("heading", { name: "Pagina non trovata" })).toBeVisible();
 });

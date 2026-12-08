@@ -14,6 +14,12 @@ export interface ChangelogEntry {
 /** Dalla più recente alla più vecchia. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "sito-pubblico-palazzetto",
+    date: "2026-12-09",
+    title: "Sito 2.0 rifatto: il palazzetto",
+    body: "Ogni pagina si apre su un palco scuro con il campo da pallavolo disegnato e il foglio dei contenuti che sale sopra. «Oggi»: la prossima partita con le due squadre faccia a faccia e il conto alla rovescia a cifre (giorni, ore, minuti, secondi), poi gli impegni in arrivo da scorrere di lato, le squadre, i risultati e le scorciatoie. Nuova scheda «Squadre»: la pagina di Under 14 e Under 15 nel loro colore, con piazzamento, punti, ultime partite, prossima partita, classifica del girone e allenamenti. Classifica: il podio delle prime tre con gli stemmi e una tabella più compatta. Calendario: il mese sul palco con i giorni delle partite nel colore della squadra e l'agenda come un palinsesto, con le partite a biglietto.",
+  },
+  {
     id: "sito-pubblico-telefono",
     date: "2026-12-08",
     title: "Sito 2.0 sul telefono: locandine da condividere e gesti da app",

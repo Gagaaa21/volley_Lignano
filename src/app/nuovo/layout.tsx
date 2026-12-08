@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Baloo_2, Saira_Condensed, Sora } from "next/font/google";
 import "./lg.css";
 import "./tribuna.css";
+import "./palazzetto.css";
 
 // Anteprima del nuovo design (Volley Lignano 2.0): non esiste in produzione e non si indicizza.
 export const metadata: Metadata = {
