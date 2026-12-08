@@ -6,7 +6,8 @@
  */
 
 .lg:has(.lgc--tribuna) {
-  --p-stage: radial-gradient(120% 70% at 50% 112%, rgb(124 58 237 / 0.55), transparent 62%),
+  --p-stage:
+    radial-gradient(120% 70% at 50% 112%, rgb(124 58 237 / 0.55), transparent 62%),
     radial-gradient(80% 60% at 0% 0%, rgb(31 95 217 / 0.55), transparent 60%),
     linear-gradient(170deg, #0a1240 0%, #17257a 40%, #3d27b8 74%, #5b2fd6 100%);
   --p-radius: 26px;
@@ -180,7 +181,9 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
   font-size: 1.7rem;
   font-family: var(--lg-head);
   font-weight: 800;
-  box-shadow: 0 18px 40px -14px rgb(5 8 40 / 0.8), 0 0 0 4px rgb(255 255 255 / 0.18);
+  box-shadow:
+    0 18px 40px -14px rgb(5 8 40 / 0.8),
+    0 0 0 4px rgb(255 255 255 / 0.18);
 }
 .lgp-side .lgt--init,
 :root[data-color-scheme="dark"] .lgp-side .lgt--init,
@@ -252,7 +255,9 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
   background: rgb(6 10 40 / 0.55);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
-  box-shadow: inset 0 0 0 1px var(--p-glass-line), inset 0 -18px 24px -18px rgb(255 255 255 / 0.12);
+  box-shadow:
+    inset 0 0 0 1px var(--p-glass-line),
+    inset 0 -18px 24px -18px rgb(255 255 255 / 0.12);
 }
 .lgp-cell b {
   font-family: var(--lg-head);
@@ -307,7 +312,14 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
 .lgp-when {
   display: grid;
   gap: 4px;
-  margin-top: 16px;
+  width: min(100%, 360px);
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgb(6 10 40 / 0.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 0 0 1px var(--p-glass-line);
 }
 .lgp-when b {
   font-family: var(--lg-head);
@@ -547,9 +559,9 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
 .lgp-team {
   position: relative;
   display: grid;
-  align-content: start;
-  gap: 10px;
-  min-height: 214px;
+  grid-template-rows: auto 1fr auto;
+  gap: 8px;
+  min-height: 188px;
   padding: 16px;
   overflow: hidden;
   border-radius: var(--p-radius);
@@ -562,18 +574,11 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
 .lgp-team[data-cat="U15"] {
   background: var(--t-u15);
 }
-/* Una rete stilizzata nell'angolo */
-.lgp-team::after {
-  content: "";
-  position: absolute;
-  right: -30px;
-  bottom: -30px;
-  width: 140px;
-  height: 140px;
-  border-radius: 50%;
-  background: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.09) 0 2px, transparent 2px 12px),
-    repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.09) 0 2px, transparent 2px 12px);
-  pointer-events: none;
+.lgp-team-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 .lgp-team-name {
   font-family: var(--lg-head);
@@ -582,43 +587,42 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
 }
 .lgp-team-pos {
   display: grid;
-  grid-template-columns: auto auto;
-  justify-content: start;
-  align-items: start;
-  line-height: 1;
+  align-content: center;
+  justify-items: start;
+  gap: 2px;
 }
 .lgp-team-pos b {
+  display: inline-flex;
+  align-items: flex-start;
   font-family: var(--lg-head);
-  font-size: 4.2rem;
+  font-size: 4rem;
   font-weight: 800;
-  line-height: 0.85;
+  line-height: 0.9;
 }
 .lgp-team-pos sup {
-  margin: 0.5rem 0 0 2px;
-  font-family: var(--lg-head);
-  font-size: 1.6rem;
-  font-weight: 800;
+  margin: 0.2em 0 0 1px;
+  font-size: 0.5em;
   line-height: 1;
-  vertical-align: 0;
+  vertical-align: baseline;
 }
 .lgp-team-pos small {
-  grid-column: 1 / -1;
-  display: block;
-  margin-top: 4px;
   font-size: 0.8125rem;
   font-weight: 600;
   opacity: 0.85;
 }
+.lgp-team-foot {
+  display: grid;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgb(255 255 255 / 0.28);
+}
 .lgp-team-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
   font-size: 0.875rem;
   font-weight: 600;
 }
 .lgp-team-stats b {
   font-family: var(--lg-head);
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   font-weight: 800;
 }
 .lgp-form {
@@ -641,14 +645,6 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
 }
 .lgp-form i[data-empty] {
   opacity: 0.35;
-}
-.lgp-team-go {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  margin-top: auto;
-  font-size: 0.875rem;
-  font-weight: 800;
 }
 
 /* Risultati: schede punteggio come sul tabellone */
@@ -801,7 +797,7 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
     padding: 14px;
   }
   .lgp-team-pos b {
-    font-size: 3.4rem;
+    font-size: 3.2rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -827,12 +823,14 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
  * Pagina della squadra (/squadra/U14, /squadra/U15): il palco nel colore della squadra
  * ===================================================================================================================== */
 .lgq[data-cat="U14"] {
-  --p-stage: radial-gradient(110% 70% at 50% 115%, rgb(61 217 198 / 0.4), transparent 60%),
+  --p-stage:
+    radial-gradient(110% 70% at 50% 115%, rgb(61 217 198 / 0.4), transparent 60%),
     radial-gradient(80% 60% at 0% 0%, rgb(31 95 217 / 0.45), transparent 60%), linear-gradient(170deg, #062a3a 0%, #075a57 45%, #0d8f84 100%);
   --q-accent: #3dd9c6;
 }
 .lgq[data-cat="U15"] {
-  --p-stage: radial-gradient(110% 70% at 50% 115%, rgb(182 156 255 / 0.45), transparent 60%),
+  --p-stage:
+    radial-gradient(110% 70% at 50% 115%, rgb(182 156 255 / 0.45), transparent 60%),
     radial-gradient(80% 60% at 0% 0%, rgb(31 95 217 / 0.45), transparent 60%), linear-gradient(170deg, #160a4a 0%, #3b1a8f 45%, #7c3aed 100%);
   --q-accent: #c9b8ff;
 }
@@ -1258,12 +1256,12 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
 }
 .lgr-podium[data-cat="U14"] {
   --r-accent: #3dd9c6;
-  background: radial-gradient(110% 70% at 50% 115%, rgb(61 217 198 / 0.35), transparent 60%),
-    linear-gradient(170deg, #062a3a 0%, #075a57 50%, #0d8f84 100%);
+  background:
+    radial-gradient(110% 70% at 50% 115%, rgb(61 217 198 / 0.35), transparent 60%), linear-gradient(170deg, #062a3a 0%, #075a57 50%, #0d8f84 100%);
 }
 .lgr-podium[data-cat="U15"] {
-  background: radial-gradient(110% 70% at 50% 115%, rgb(182 156 255 / 0.4), transparent 60%),
-    linear-gradient(170deg, #160a4a 0%, #3b1a8f 50%, #7c3aed 100%);
+  background:
+    radial-gradient(110% 70% at 50% 115%, rgb(182 156 255 / 0.4), transparent 60%), linear-gradient(170deg, #160a4a 0%, #3b1a8f 50%, #7c3aed 100%);
 }
 /* Un fascio di luce sulla prima */
 .lgr-podium::before {
@@ -1282,10 +1280,14 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
   text-align: center;
 }
 .lgr-step .lgt {
-  box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.6), 0 0 0 3px rgb(255 255 255 / 0.25);
+  box-shadow:
+    0 10px 24px -10px rgb(0 0 0 / 0.6),
+    0 0 0 3px rgb(255 255 255 / 0.25);
 }
 .lgr-step[data-pos="1"] .lgt {
-  box-shadow: 0 14px 30px -10px rgb(0 0 0 / 0.6), 0 0 0 4px var(--r-accent);
+  box-shadow:
+    0 14px 30px -10px rgb(0 0 0 / 0.6),
+    0 0 0 4px var(--r-accent);
 }
 .lgr-step .lgt--init,
 :root[data-color-scheme="dark"] .lgr-step .lgt--init {
