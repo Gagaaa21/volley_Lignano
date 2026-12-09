@@ -5,6 +5,8 @@ import { PwaInstallProvider } from "@/components/pwa/PwaInstallContext";
 import { ThemeSync } from "@/components/theme/ThemeSwitcher";
 import { SITE_URL } from "@/lib/siteUrl";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
+import { RulesSync } from "@/components/RulesSync";
+import { currentRules } from "@/lib/rules";
 import "./globals.css";
 
 const body = Inter({
@@ -84,6 +86,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full flex flex-col bg-background text-foreground font-sans">
         <PwaInstallProvider>
+          {/* Le regole dell'Editor del sito anche nel browser, prima delle pagine. */}
+          <RulesSync rules={currentRules()} />
           {children}
           <PwaClient />
           <ThemeSync />

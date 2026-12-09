@@ -1,5 +1,6 @@
 import { scoutDataSchema } from "./schema";
 import { canonicalJson, scoutContent } from "./sync";
+import { rule } from "@/lib/rules";
 import type { ScoutData } from "./types";
 
 /**
@@ -88,5 +89,5 @@ export function withoutOldest(list: readonly ArchiveEntry[]): ArchiveEntry[] {
 export function isArchiveStale(list: readonly ArchiveEntry[], now: number): boolean {
   if (list.length === 0) return true;
   const newest = Math.max(...list.map((item) => item.at));
-  return now - newest > ARCHIVE_KEEP_DAYS * 24 * 60 * 60 * 1000;
+  return now - newest > rule("scoutArchiveDays") * 24 * 60 * 60 * 1000;
 }

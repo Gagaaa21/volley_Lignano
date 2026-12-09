@@ -16,6 +16,7 @@ test.describe("Editor del sito", () => {
     await page.goto("/admin/centro-controllo");
     await page.locator("[data-cc-editor]").click();
     await expect(page.getByRole("heading", { name: "Editor del sito" })).toBeVisible();
+    await page.getByRole("link", { name: "Testi e avvisi" }).click();
 
     // Avviso e un testo.
     await page.getByText("Avviso acceso").click();
@@ -74,6 +75,42 @@ test.describe("Editor del sito", () => {
     await expect(page.locator("[data-site-banner]")).toHaveCount(0);
     await expect(page.locator('[data-site-tabs="header"]').getByRole("link", { name: "Classifica" })).toBeVisible();
     await expect(page.getByText("Settore giovanile femminile").first()).toBeVisible();
+  });
+
+  test("sul sito: tocco un titolo nell'anteprima, lo cambio, e si vede; poi torna com'era", async ({ page }) => {
+    await loginAsDev(page);
+    await page.goto("/admin/editor");
+    const preview = page.locator("[data-preview-ready]");
+    await expect(preview).not.toHaveAttribute("data-preview-ready", "0");
+    const site = page.frameLocator("[data-visual-editor]");
+    const title = site.locator('[data-site-text="upcomingTitle"]');
+    await title.click();
+    const box = page.getByRole("dialog", { name: "Cambia il testo" }).getByRole("textbox");
+    await box.fill("Prossimi appuntamenti");
+    await page.getByRole("button", { name: "Salva", exact: true }).click();
+    await expect(site.locator('[data-site-text="upcomingTitle"]')).toHaveText("Prossimi appuntamenti");
+    // Dopo il salvataggio l'anteprima si ricarica: si aspetta che sia di nuovo pronta per i tocchi.
+    await expect(preview).not.toHaveAttribute("data-preview-ready", "1");
+    await site.locator('[data-site-text="upcomingTitle"]').click();
+    await box.fill("");
+    await page.getByRole("button", { name: "Salva", exact: true }).click();
+    await expect(site.locator('[data-site-text="upcomingTitle"]')).toHaveText("In programma");
+  });
+
+  test("regole: la durata del certificato si cambia e si rimette", async ({ page }) => {
+    await loginAsDev(page);
+    await page.goto("/admin/editor?scheda=regole");
+    await page.getByLabel("Durata del certificato medico").fill("200");
+    await page.getByRole("button", { name: "Salva regole" }).click();
+    await expect(page.getByText(/Regole salvate/)).toBeVisible();
+    await page.reload();
+    await expect(page.getByLabel("Durata del certificato medico")).toHaveValue("200");
+    await page.getByLabel("Durata del certificato medico").fill("5");
+    await page.getByRole("button", { name: "Salva regole" }).click();
+    await expect(page.getByText(/tra 30 e 1100/)).toBeVisible();
+    await page.getByLabel("Durata del certificato medico").fill("");
+    await page.getByRole("button", { name: "Salva regole" }).click();
+    await expect(page.getByText(/Regole salvate/)).toBeVisible();
   });
 
   test("Dati e Storico dicono che serve il database vero (sito di prova)", async ({ page }) => {

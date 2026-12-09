@@ -2,7 +2,8 @@ import "server-only";
 import { revalidateTag } from "next/cache";
 import { after } from "next/server";
 import { getRepo, isDemoMode } from "@/lib/db";
-import { AUTO_REFRESH_MIN_INTERVAL_MS, refreshFederation } from "@/lib/federation/refresh";
+import { refreshFederation } from "@/lib/federation/refresh";
+import { rule } from "@/lib/rules";
 import { PUBLIC_CALENDAR_TAG } from "@/lib/publicCalendarData";
 
 /** Ogni istanza del server controlla al massimo ogni 5 minuti se i dati sono
@@ -28,7 +29,7 @@ export function scheduleFederationRefresh(): void {
 
   after(async () => {
     try {
-      const outcomes = await refreshFederation(await getRepo(), { minIntervalMs: AUTO_REFRESH_MIN_INTERVAL_MS });
+      const outcomes = await refreshFederation(await getRepo(), { minIntervalMs: rule("federationRefreshHours") * 60 * 60 * 1000 });
       if (outcomes.some((outcome) => outcome.status === "updated")) {
         revalidateTag(PUBLIC_CALENDAR_TAG, "max");
       }

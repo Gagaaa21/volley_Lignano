@@ -16,6 +16,8 @@ import {
   type SiteContent,
 } from "@/lib/siteEditor/content";
 import { forgetSiteContent } from "@/lib/siteEditor/content.server";
+import { RULES, RULES_SETTING_KEY, RULE_KEYS, cleanRules, type RuleValues } from "@/lib/rules";
+import { setRulesNow } from "@/lib/rules.server";
 import {
   checkKey,
   deleteRow,
@@ -121,6 +123,69 @@ export async function saveLookAction(_prev: EditorState, formData: FormData): Pr
   if (useColor && !/^#[0-9a-f]{6}$/i.test(color)) return { error: "Scegli un colore valido." };
   const hidden = HIDEABLE_KEYS.filter((key) => formData.get(`hide_${key}`) === "on") as HideablePart[];
   return writeContent({ ...content, look: { primaryColor: useColor ? color : "", hidden } }, who);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// Modifica sul sito (anteprima con i testi da toccare)
+// ---------------------------------------------------------------------------------------------------------------------------
+
+/** Un testo toccato nell'anteprima: vuoto = torna quello di serie. «banner» è il testo dell'avviso in cima. */
+export async function saveTextAction(key: string, value: string): Promise<EditorState> {
+  const who = await actor();
+  const text = String(value ?? "").trim();
+  const content = await readContent();
+  if (key === "banner") {
+    if (text.length > 300) return { error: "L'avviso è troppo lungo (al massimo 300 caratteri)." };
+    return writeContent({ ...content, banner: { ...content.banner, text, enabled: Boolean(text) } }, who);
+  }
+  if (!(TEXT_KEYS as readonly string[]).includes(key)) return { error: "Questo testo non si può cambiare da qui." };
+  if (text.length > 400) return { error: "Il testo è troppo lungo (al massimo 400 caratteri)." };
+  const texts = { ...content.texts };
+  if (text) texts[key as (typeof TEXT_KEYS)[number]] = text;
+  else delete texts[key as (typeof TEXT_KEYS)[number]];
+  return writeContent({ ...content, texts }, who);
+}
+
+/** Nasconde o rimette una parte del sito toccata nell'anteprima. */
+export async function setPartHiddenAction(part: string, hidden: boolean): Promise<EditorState> {
+  const who = await actor();
+  if (!(HIDEABLE_KEYS as readonly string[]).includes(part)) return { error: "Questa parte non si può nascondere." };
+  const content = await readContent();
+  const set = new Set(content.look.hidden);
+  if (hidden) set.add(part as HideablePart);
+  else set.delete(part as HideablePart);
+  return writeContent({ ...content, look: { ...content.look, hidden: [...set] } }, who);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// Regole del sito
+// ---------------------------------------------------------------------------------------------------------------------------
+
+export async function saveRulesAction(_prev: EditorState, formData: FormData): Promise<EditorState> {
+  const who = await actor();
+  const values: RuleValues = {};
+  for (const key of RULE_KEYS) {
+    const raw = str(formData, `rule_${key}`).trim();
+    if (!raw) continue; // vuoto = valore di serie
+    const def = RULES[key];
+    const value = Number(raw);
+    if (!Number.isInteger(value) || value < def.min || value > def.max) {
+      return { error: `«${def.label}»: scrivi un numero intero tra ${def.min} e ${def.max}.` };
+    }
+    values[key] = value;
+  }
+  const value = JSON.stringify(cleanRules(values));
+  if (isDemoMode()) {
+    await (await getRepo()).setAppSetting(RULES_SETTING_KEY, value);
+    setRulesNow(value);
+    refreshEverything();
+    return { success: "Regole salvate." };
+  }
+  const result = await saveSetting(RULES_SETTING_KEY, value, who);
+  if (!result.ok) return { error: result.error };
+  setRulesNow(value);
+  refreshEverything();
+  return { success: "Regole salvate: valgono da subito (sugli altri server entro mezzo minuto).", warning: notLogged(result.logged) };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------

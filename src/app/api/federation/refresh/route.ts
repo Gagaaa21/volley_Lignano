@@ -2,7 +2,8 @@ import { timingSafeEqual } from "node:crypto";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { getRepo } from "@/lib/db";
-import { AUTO_REFRESH_MIN_INTERVAL_MS, refreshFederation } from "@/lib/federation/refresh";
+import { refreshFederation } from "@/lib/federation/refresh";
+import { rule } from "@/lib/rules";
 import { PUBLIC_CALENDAR_TAG } from "@/lib/publicCalendarData";
 
 // Lettura di due gironi con qualche tentativo ciascuno: più del minimo di default.
@@ -29,7 +30,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Non autorizzato." }, { status: 401 });
   }
 
-  const outcomes = await refreshFederation(await getRepo(), { minIntervalMs: AUTO_REFRESH_MIN_INTERVAL_MS });
+  const outcomes = await refreshFederation(await getRepo(), { minIntervalMs: rule("federationRefreshHours") * 60 * 60 * 1000 });
 
   if (outcomes.some((outcome) => outcome.status === "updated")) {
     revalidateTag(PUBLIC_CALENDAR_TAG, "max");

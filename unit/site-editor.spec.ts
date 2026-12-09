@@ -106,3 +106,22 @@ test("ogni azione dell'editor controlla sul server che chi scrive sia il Develop
   const page = readFileSync(path.join(process.cwd(), "src/app/admin/editor/page.tsx"), "utf8");
   expect(page).toMatch(/export default async function EditorPage\(.*\) \{\n\s*const session = await requireDev\(\);/);
 });
+
+test("regole: valori fuori dai limiti o sconosciuti tornano a quelli di serie, e il sito li usa", async () => {
+  const { RULES, applyRules, cleanRules, parseRules, rule } = await import("@/lib/rules");
+  const { expiryFor, warningFrom } = await import("@/lib/medical/certificate");
+  expect(cleanRules({ certificateValidityDays: 5, nonEsiste: 3, predictionGraceMinutes: 1.5 })).toEqual({});
+  expect(parseRules('{"certificateValidityDays":200}')).toEqual({ certificateValidityDays: 200 });
+  expect(parseRules("rotto")).toEqual({});
+  try {
+    applyRules({ certificateValidityDays: 200, certificateWarningDays: 10 });
+    expect(rule("certificateValidityDays")).toBe(200);
+    expect(expiryFor("2026-01-01")).toBe("2026-07-20");
+    expect(warningFrom("2027-03-31")).toBe("2027-03-21");
+  } finally {
+    applyRules({});
+  }
+  expect(rule("certificateValidityDays")).toBe(RULES.certificateValidityDays.default);
+  // Di serie: un mese di calendario, come prima.
+  expect(warningFrom("2027-03-31")).toBe("2027-02-28");
+});
