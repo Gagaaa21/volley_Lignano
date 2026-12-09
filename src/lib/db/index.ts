@@ -3,6 +3,7 @@ import { cache } from "react";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
 import { getSession } from "@/lib/auth/session";
 import type { Repo } from "@/lib/db/repo";
+import { ensureRules } from "@/lib/rules.server";
 
 export function isDemoMode(): boolean {
   return !isSupabaseConfigured();
@@ -18,6 +19,8 @@ export async function getRepo(): Promise<Repo> {
       ? (await import("@/lib/db/supabase")).supabaseRepo
       : (await import("@/lib/db/memory")).memoryRepo;
   }
+  // Le regole scelte nell'Editor del sito (scheda «Regole»): pronte prima che la pagina o l'azione le usi.
+  await ensureRules(cached);
   return cached;
 }
 

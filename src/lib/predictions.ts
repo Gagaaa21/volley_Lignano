@@ -1,3 +1,4 @@
+import { rule } from "@/lib/rules";
 import type { Match, MatchPrediction, SetScore, TournamentGame } from "@/lib/types";
 import { addDays, format } from "date-fns";
 import { it } from "date-fns/locale";
@@ -17,7 +18,7 @@ const MINUTE_MS = 60_000;
  * fuso: sul server vale perché il server lavora in ora italiana
  * (src/instrumentation.ts). `now` è iniettabile per i test. */
 export function isMatchLocked(matchDate: string, now: number = Date.now()): boolean {
-  return new Date(matchDate).getTime() + PREDICTION_GRACE_MINUTES * MINUTE_MS <= now;
+  return new Date(matchDate).getTime() + rule("predictionGraceMinutes") * MINUTE_MS <= now;
 }
 
 /** Vero se i pronostici sono chiusi: 10 minuti dopo l'inizio, oppure subito se il
@@ -36,13 +37,13 @@ export function canPredict(match: Match, now: number = Date.now()): boolean {
 /** Ora di chiusura, per mostrarla: «18:10», o «00:05» con `nextDay` se la
  * partita è così tarda che la chiusura cade dopo mezzanotte. */
 export function predictionClosingTime(matchDate: string): { time: string; nextDay: boolean } {
-  const closes = new Date(new Date(matchDate).getTime() + PREDICTION_GRACE_MINUTES * MINUTE_MS);
+  const closes = new Date(new Date(matchDate).getTime() + rule("predictionGraceMinutes") * MINUTE_MS);
   return { time: format(closes, "HH:mm"), nextDay: format(closes, "yyyy-MM-dd") !== matchDate.slice(0, 10) };
 }
 
 /** Quando si chiudono, rispetto ad adesso: «oggi alle 18:10», «domani alle 00:05», «sab 14 nov alle 15:40». */
 export function predictionClosingLabel(matchDate: string, now: number = Date.now()): string {
-  const closes = new Date(new Date(matchDate).getTime() + PREDICTION_GRACE_MINUTES * MINUTE_MS);
+  const closes = new Date(new Date(matchDate).getTime() + rule("predictionGraceMinutes") * MINUTE_MS);
   const day = format(closes, "yyyy-MM-dd");
   const today = new Date(now);
   const when =
@@ -56,7 +57,7 @@ export function predictionClosingLabel(matchDate: string, now: number = Date.now
 
 /** Vero se si chiudono entro 24 ore: in elenco l'orario si colora, per non dimenticarsene. */
 export function predictionClosingSoon(matchDate: string, now: number = Date.now()): boolean {
-  const closes = new Date(matchDate).getTime() + PREDICTION_GRACE_MINUTES * MINUTE_MS;
+  const closes = new Date(matchDate).getTime() + rule("predictionGraceMinutes") * MINUTE_MS;
   return closes > now && closes - now <= 24 * 60 * MINUTE_MS;
 }
 

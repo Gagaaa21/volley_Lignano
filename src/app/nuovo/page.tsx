@@ -160,8 +160,8 @@ export default async function Oggi() {
               </>
             ) : (
               <div className="lgp-empty">
-                <p className="lgp-solo">{siteText(site, "noEventsTitle")}</p>
-                <p>{siteText(site, "noEventsText")}</p>
+                <p className="lgp-solo" data-site-text="noEventsTitle">{siteText(site, "noEventsTitle")}</p>
+                <p data-site-text="noEventsText">{siteText(site, "noEventsText")}</p>
               </div>
             )}
             <span className="lgp-probe" aria-hidden />
@@ -172,9 +172,9 @@ export default async function Oggi() {
         <div className="lgp-sheet">
           <div className="lg-col lgp-flow">
             {show("upcoming") && (
-              <section aria-labelledby="lgp-rail-h" className="lgp-block">
+              <section aria-labelledby="lgp-rail-h" className="lgp-block" data-site-part="upcoming">
                 <div className="lgp-head">
-                  <h2 id="lgp-rail-h">{siteText(site, "upcomingTitle")}</h2>
+                  <h2 id="lgp-rail-h" data-site-text="upcomingTitle">{siteText(site, "upcomingTitle")}</h2>
                   <Link href={lg("/calendario")}>Calendario</Link>
                 </div>
                 {rail.length === 0 ? (
@@ -236,9 +236,9 @@ export default async function Oggi() {
             )}
 
             {show("teams") && (
-              <section aria-labelledby="lgp-teams-h" className="lgp-block">
+              <section aria-labelledby="lgp-teams-h" className="lgp-block" data-site-part="teams">
                 <div className="lgp-head">
-                  <h2 id="lgp-teams-h">{siteText(site, "teamsTitle")}</h2>
+                  <h2 id="lgp-teams-h" data-site-text="teamsTitle">{siteText(site, "teamsTitle")}</h2>
                   {show("classifica") && <Link href={lg("/classifica")}>Classifica</Link>}
                 </div>
                 <div className="lgp-teams">
@@ -293,13 +293,13 @@ export default async function Oggi() {
             )}
 
             {show("recentResults") && (
-              <section aria-labelledby="lgp-res-h" className="lgp-block">
+              <section aria-labelledby="lgp-res-h" className="lgp-block" data-site-part="recentResults">
                 <div className="lgp-head">
-                  <h2 id="lgp-res-h">{siteText(site, "resultsTitle")}</h2>
+                  <h2 id="lgp-res-h" data-site-text="resultsTitle">{siteText(site, "resultsTitle")}</h2>
                   <Link href={lg("/calendario")}>Calendario</Link>
                 </div>
                 {results.length === 0 ? (
-                  <p className="lgp-none">{siteText(site, "noResultsText")}</p>
+                  <p className="lgp-none" data-site-text="noResultsText">{siteText(site, "noResultsText")}</p>
                 ) : (
                   <ul className="lgp-scores">
                     {results.map((r) => (

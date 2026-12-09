@@ -158,9 +158,10 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 pb-16 pt-7 sm:gap-8 sm:px-6 sm:pb-24 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:items-center lg:gap-14 lg:px-8">
             <div>
               <p className="eyebrow rise text-sm normal-case tracking-normal text-sand-300" style={{ "--i": 0 } as CSSProperties}>
-                {siteText(content, "heroEyebrow")}
+                <span data-site-text="heroEyebrow">{siteText(content, "heroEyebrow")}</span>
               </p>
               <h1
+                data-site-text="heroTitle"
                 className="display-wide rise mt-2 break-words text-[2.6rem] leading-[0.98] text-white sm:mt-3 sm:text-[4.25rem] sm:leading-[0.96]"
                 style={{ "--i": 1 } as CSSProperties}
               >
@@ -173,7 +174,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
                 )}
               </h1>
               <p className="rise mt-3 hidden max-w-md text-base leading-relaxed text-white/80 sm:block" style={{ "--i": 2 } as CSSProperties}>
-                {siteText(content, "heroSubtitle")}
+                <span data-site-text="heroSubtitle">{siteText(content, "heroSubtitle")}</span>
               </p>
               <div className="rise mt-4 grid grid-cols-2 gap-2.5 sm:mt-6 sm:flex sm:flex-wrap sm:items-center sm:gap-3" style={{ "--i": 3 } as CSSProperties}>
                 {!isHidden(content, "icsButton") && (

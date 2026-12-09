@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Database, History, Palette, PenLine, Search, Shield, TriangleAlert } from "lucide-react";
+import { Database, History, MousePointerClick, Palette, PenLine, Search, Shield, SlidersHorizontal, TriangleAlert } from "lucide-react";
 import { requireDev } from "@/lib/auth/guard";
 import { getRepo, isDemoMode } from "@/lib/db";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
@@ -14,12 +14,17 @@ import { TextsForm } from "./TextsForm";
 import { LookForm } from "./LookForm";
 import { DataGrid } from "./DataGrid";
 import { HistoryList } from "./HistoryList";
+import { RulesForm } from "./RulesForm";
+import { VisualEditor } from "./VisualEditor";
+import { RULES_SETTING_KEY, parseRules } from "@/lib/rules";
 
 export const metadata: Metadata = { title: "Editor del sito" };
 
 const TABS = [
+  { id: "sito", label: "Sul sito", icon: MousePointerClick },
   { id: "testi", label: "Testi e avvisi", icon: PenLine },
   { id: "aspetto", label: "Aspetto", icon: Palette },
+  { id: "regole", label: "Regole", icon: SlidersHorizontal },
   { id: "dati", label: "Dati", icon: Database },
   { id: "storico", label: "Storico", icon: History },
 ] as const;
@@ -36,7 +41,7 @@ export default async function EditorPage({ searchParams }: PageProps<"/admin/edi
   const session = await requireDev();
   const params = await searchParams;
   const one = (name: string) => (typeof params[name] === "string" ? (params[name] as string) : "");
-  const tab: Tab = (TABS.find((item) => item.id === one("scheda"))?.id ?? "testi") as Tab;
+  const tab: Tab = (TABS.find((item) => item.id === one("scheda"))?.id ?? "sito") as Tab;
   const demo = isDemoMode();
 
   return (
@@ -50,7 +55,7 @@ export default async function EditorPage({ searchParams }: PageProps<"/admin/edi
           </>
         }
         title="Editor del sito"
-        description="Cambia testi, avvisi, aspetto e dati del sito da qui, senza scrivere codice. Ogni modifica finisce nello Storico e si annulla con un tasto."
+        description="Cambia il sito da qui, senza scrivere codice: tocca i testi direttamente sul sito, scegli avvisi, colori, regole e dati. Ogni modifica finisce nello Storico e si annulla con un tasto."
       />
 
       <SegmentedLinks
@@ -74,7 +79,9 @@ export default async function EditorPage({ searchParams }: PageProps<"/admin/edi
         </Notice>
       )}
 
+      {tab === "sito" && <VisualTab />}
       {tab === "testi" && <TextsTab />}
+      {tab === "regole" && <RulesTab />}
       {tab === "aspetto" && <LookTab />}
       {tab === "dati" &&
         (demo ? (
@@ -103,6 +110,16 @@ function Notice({ children }: { children: React.ReactNode }) {
 
 async function readContent() {
   return parseSiteContent(await (await getRepo()).getAppSetting(SITE_CONTENT_KEY).catch(() => null));
+}
+
+async function VisualTab() {
+  const content = await readContent();
+  return <VisualEditor hidden={content.look.hidden} bannerOn={content.banner.enabled && Boolean(content.banner.text)} bannerText={content.banner.text} />;
+}
+
+async function RulesTab() {
+  const raw = await (await getRepo()).getAppSetting(RULES_SETTING_KEY).catch(() => null);
+  return <RulesForm values={parseRules(raw)} />;
 }
 
 async function TextsTab() {

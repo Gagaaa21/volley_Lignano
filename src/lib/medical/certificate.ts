@@ -1,4 +1,5 @@
-import { addDays, differenceInCalendarDays, format, parseISO, subMonths, subYears } from "date-fns";
+import { addDays, differenceInCalendarDays, format, parseISO, subDays, subMonths, subYears } from "date-fns";
+import { RULES, rule } from "@/lib/rules";
 import { it } from "date-fns/locale";
 import { parsePhoto, type CertificatePhoto } from "./photo";
 
@@ -27,7 +28,7 @@ export interface MedicalCertificate {
 export const CERTIFICATE_PREFIX = "medical_certificate:";
 export const certificateKey = (athleteId: string) => `${CERTIFICATE_PREFIX}${athleteId}`;
 
-/** Quanto dura un certificato: sempre 364 giorni dalla visita (il giorno della visita è il primo). */
+/** Quanto dura un certificato di serie: 364 giorni dalla visita (il giorno della visita è il primo). Si cambia dall'Editor del sito (Regole). */
 export const CERTIFICATE_VALIDITY_DAYS = 364;
 /** Una visita di più di due anni fa è quasi sicuramente un errore di battitura (l'anno sbagliato). */
 export const MAX_VISIT_AGE_YEARS = 2;
@@ -46,12 +47,15 @@ const iso = (date: Date) => format(date, "yyyy-MM-dd");
 
 /** Da quando diventa rosso: un mese prima della scadenza (scadenza il 31 marzo → dal 28 febbraio). */
 export function warningFrom(validUntil: string): string {
-  return iso(subMonths(parseISO(validUntil), 1));
+  // Regola dell'Editor del sito: il valore di serie (30) è «un mese di calendario», come sempre; un altro numero, quei giorni.
+  const days = rule("certificateWarningDays");
+  if (days === RULES.certificateWarningDays.default) return iso(subMonths(parseISO(validUntil), 1));
+  return iso(subDays(parseISO(validUntil), days));
 }
 
 /** L'ultimo giorno in cui vale: 364 giorni dopo la visita (visita il 20 ottobre 2026 → vale fino al 19 ottobre 2027). */
 export function expiryFor(issuedOn: string): string {
-  return iso(addDays(parseISO(issuedOn), CERTIFICATE_VALIDITY_DAYS));
+  return iso(addDays(parseISO(issuedOn), rule("certificateValidityDays")));
 }
 
 /**

@@ -14,6 +14,13 @@ export interface ChangelogEntry {
 /** Dalla più recente alla più vecchia. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "editor-sul-sito-regole",
+    date: "2026-12-10",
+    title: "Editor del sito: modifica sul sito e regole",
+    body: "Nell'Editor del sito ci sono due schede nuove. «Sul sito»: il sito vero in una finestra; tocchi un testo sottolineato e lo cambi, tocchi una parte arancione e la nascondi, e da lì metti anche l'avviso in cima. «Regole»: durata del certificato medico e da quando diventa rosso, minuti per i pronostici dopo l'inizio, attesa tra due richieste di notifiche, classifica «vecchia», rilettura dalla federazione, archivio dello Scout. Ogni modifica va nello Storico. Avviso, colore, testi e parti nascoste ora valgono anche sul sito 2.0, quello pubblicato.",
+    devOnly: true,
+  },
+  {
     id: "editor-del-sito",
     date: "2026-12-09",
     title: "Editor del sito",

@@ -23,7 +23,7 @@ export function SiteBannerView({ banner }: { banner: SiteContent["banner"] }) {
       <div className="mx-auto flex max-w-6xl items-start gap-2.5 px-4 py-2.5 text-sm font-semibold sm:items-center sm:px-6 lg:px-8">
         <Icon className="mt-0.5 h-4 w-4 shrink-0 sm:mt-0" aria-hidden />
         <p className="min-w-0 flex-1 whitespace-pre-line">
-          {banner.text}
+          <span data-site-text="banner">{banner.text}</span>
           {banner.linkLabel.trim() && isSafeHref(href) && (
             <>
               {" "}
