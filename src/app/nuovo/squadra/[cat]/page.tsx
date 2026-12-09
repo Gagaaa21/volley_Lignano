@@ -6,7 +6,9 @@ import { ChevronRight, MapPin } from "lucide-react";
 import { CATEGORY_LABELS } from "@/lib/category";
 import { getPublicRecentResults, getPublicSeasonRecord, getPublicStandings } from "@/lib/publicCalendarData";
 import type { Category } from "@/lib/types";
-import { PublicChrome } from "../../Chrome";
+import { SiteChrome } from "../../SiteChrome";
+import { getSiteContent } from "@/lib/siteEditor/content.server";
+import { isHidden } from "@/lib/siteEditor/content";
 import { TeamBadge } from "../../TeamBadge";
 import { logosFor, opponentLogos } from "../../logos";
 import { logoKey } from "../../logoKey";
@@ -33,11 +35,12 @@ export default async function Squadra({ params }: { params: Promise<{ cat: strin
   const cat = CATS.find((c) => c.toLowerCase() === raw.toLowerCase());
   if (!cat) notFound();
 
-  const [events, records, standings, results] = await Promise.all([
+  const [events, records, standings, results, site] = await Promise.all([
     loadUpcoming(cat),
     getPublicSeasonRecord(),
     getPublicStandings(),
     getPublicRecentResults(cat),
+    getSiteContent(),
   ]);
   const matches = events.filter((e) => e.kind === "match" && e.category === cat);
   const next = matches[0];
@@ -57,7 +60,7 @@ export default async function Squadra({ params }: { params: Promise<{ cat: strin
 
   return (
     <>
-      <PublicChrome />
+      <SiteChrome content={site} />
       <main className="lg-page lgp-home lgq" data-cat={cat}>
         <section className="lgp-stage lgq-stage" aria-labelledby="lgq-title">
           <StageWatch title={CATEGORY_LABELS[cat]} />
@@ -214,17 +217,19 @@ export default async function Squadra({ params }: { params: Promise<{ cat: strin
               )}
             </section>
 
-            <section aria-labelledby="lgq-table-h" className="lgp-block">
-              <div className="lgp-head">
-                <h2 id="lgq-table-h">Classifica</h2>
-                <Link href={`${lg("/classifica")}?cat=${cat}`}>Completa</Link>
-              </div>
-              {!table ? (
-                <p className="lgp-none">La classifica del girone non è ancora disponibile.</p>
-              ) : (
-                <StandingsTable rows={table.rows} aliases={aliases} category={cat} />
-              )}
-            </section>
+            {!isHidden(site, "classifica") && (
+              <section aria-labelledby="lgq-table-h" className="lgp-block">
+                <div className="lgp-head">
+                  <h2 id="lgq-table-h">Classifica</h2>
+                  <Link href={`${lg("/classifica")}?cat=${cat}`}>Completa</Link>
+                </div>
+                {!table ? (
+                  <p className="lgp-none">La classifica del girone non è ancora disponibile.</p>
+                ) : (
+                  <StandingsTable rows={table.rows} aliases={aliases} category={cat} />
+                )}
+              </section>
+            )}
 
             {trainings.length > 0 && (
               <section aria-labelledby="lgq-tr-h" className="lgp-block">

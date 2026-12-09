@@ -6,7 +6,9 @@ import { FileLink } from "@/components/files/FileLink";
 import { CATEGORY_LABELS } from "@/lib/category";
 import { getPublicRecentResults, getPublicSeasonRecord, getPublicStandings } from "@/lib/publicCalendarData";
 import type { Category } from "@/lib/types";
-import { PublicChrome } from "./Chrome";
+import { SiteChrome } from "./SiteChrome";
+import { getSiteContent } from "@/lib/siteEditor/content.server";
+import { isHidden, siteText } from "@/lib/siteEditor/content";
 import { TeamBadge } from "./TeamBadge";
 import { logosFor, opponentLogos } from "./logos";
 import { logoKey } from "./logoKey";
@@ -31,13 +33,16 @@ const CATS: Category[] = ["U14", "U15"];
  * scorrere col dito, le due squadre, gli ultimi risultati come sul tabellone e le scorciatoie.
  */
 export default async function Oggi() {
-  const [events, records, standings, formU14, formU15] = await Promise.all([
+  const [events, records, standings, formU14, formU15, site] = await Promise.all([
     loadUpcoming("all"),
     getPublicSeasonRecord(),
     getPublicStandings(),
     getPublicRecentResults("U14"),
     getPublicRecentResults("U15"),
+    // Testi, avviso, colore e parti nascoste scelti nell'Editor del sito (vuoto = la pagina di serie).
+    getSiteContent(),
   ]);
+  const show = (part: Parameters<typeof isHidden>[1]) => !isHidden(site, part);
   const recent: Record<Category, typeof formU14> = { U14: formU14, U15: formU15 };
   // Gli ultimi risultati delle due squadre insieme, dal più recente.
   const results = CATS.flatMap((category) => recent[category].map((r) => ({ ...r, category })))
@@ -64,7 +69,7 @@ export default async function Oggi() {
 
   return (
     <>
-      <PublicChrome />
+      <SiteChrome content={site} />
       <main className="lg-page lgp-home">
         {/* ---------- Il palco ---------- */}
         <section className="lgp-stage" data-kind={hero?.kind ?? "none"} aria-labelledby="lgp-stage-title" data-nuovo-next={hero ? "" : undefined}>
@@ -123,9 +128,11 @@ export default async function Oggi() {
                 <div className="lgp-actions">
                   {/* FileLink e non un link semplice: nell'app sulla schermata Home dell'iPhone un file si apre nella stessa finestra,
                       senza «indietro» e senza salvataggio. */}
-                  <FileLink href="/calendario.ics" sheetTitle="Calendario Volley Lignano" className="lg-btn lg-btn--white">
-                    <CalendarPlus size={18} aria-hidden /> Aggiungi
-                  </FileLink>
+                  {show("icsButton") && (
+                    <FileLink href="/calendario.ics" sheetTitle="Calendario Volley Lignano" className="lg-btn lg-btn--white">
+                      <CalendarPlus size={18} aria-hidden /> Aggiungi
+                    </FileLink>
+                  )}
                   {hero.location && <DirectionsLink location={hero.location} className="lg-btn lg-btn--glass lg-btn--icon" />}
                   {heroLink &&
                     (hero.kind === "match" && !hero.isTournament ? (
@@ -153,8 +160,8 @@ export default async function Oggi() {
               </>
             ) : (
               <div className="lgp-empty">
-                <p className="lgp-solo">Nessun impegno in programma</p>
-                <p>Quando lo staff inserisce un allenamento o una partita compare qui, con il conto alla rovescia.</p>
+                <p className="lgp-solo">{siteText(site, "noEventsTitle")}</p>
+                <p>{siteText(site, "noEventsText")}</p>
               </div>
             )}
             <span className="lgp-probe" aria-hidden />
@@ -164,152 +171,164 @@ export default async function Oggi() {
         {/* ---------- Il foglio dei contenuti ---------- */}
         <div className="lgp-sheet">
           <div className="lg-col lgp-flow">
-            <section aria-labelledby="lgp-rail-h" className="lgp-block">
-              <div className="lgp-head">
-                <h2 id="lgp-rail-h">In programma</h2>
-                <Link href={lg("/calendario")}>Calendario</Link>
-              </div>
-              {rail.length === 0 ? (
-                <p className="lgp-none">Dopo questo, ancora nulla in calendario.</p>
-              ) : (
-                <ol className="lgp-rail" data-no-swipe aria-label="Prossimi impegni, scorri di lato">
-                  {rail.map((e) => {
-                    const d = parseISO(e.date);
-                    const match = e.kind === "match";
+            {show("upcoming") && (
+              <section aria-labelledby="lgp-rail-h" className="lgp-block">
+                <div className="lgp-head">
+                  <h2 id="lgp-rail-h">{siteText(site, "upcomingTitle")}</h2>
+                  <Link href={lg("/calendario")}>Calendario</Link>
+                </div>
+                {rail.length === 0 ? (
+                  <p className="lgp-none">Dopo questo, ancora nulla in calendario.</p>
+                ) : (
+                  <ol className="lgp-rail" data-no-swipe aria-label="Prossimi impegni, scorri di lato">
+                    {rail.map((e) => {
+                      const d = parseISO(e.date);
+                      const match = e.kind === "match";
+                      return (
+                        <li key={e.id + e.date}>
+                          <Link
+                            href={sheet(e)}
+                            scroll={false}
+                            prefetch={false}
+                            className="lgp-card"
+                            data-kind={e.kind}
+                            data-cat={match ? (e.category ?? undefined) : undefined}
+                            data-nuovo-event
+                          >
+                            <span className="lgp-card-date">
+                              <b>{format(d, "d")}</b>
+                              <span>
+                                {format(d, "EEE", { locale: it })}
+                                <br />
+                                {format(d, "MMM", { locale: it })}
+                              </span>
+                            </span>
+                            <span className="lgp-card-kind">
+                              {relativeDay(e.date) === "Oggi" || relativeDay(e.date) === "Domani"
+                                ? `${relativeDay(e.date)} · ${eventKind(e)}`
+                                : eventKind(e)}
+                            </span>
+                            {match && !e.isTournament ? (
+                              <span className="lgp-card-teams">
+                                <TeamBadge name={e.opponent} src={logos[logoKey(e.category, e.opponent)]} size="sm" />
+                                <b>{e.opponent}</b>
+                              </span>
+                            ) : (
+                              <b className="lgp-card-title">{eventTitle(e)}</b>
+                            )}
+                            <span className="lgp-card-foot">
+                              <time>{match ? e.time : e.startTime}</time>
+                              {match && e.category ? <i>{e.category}</i> : <span>{e.location}</span>}
+                            </span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                    <li>
+                      <Link href={lg("/calendario")} className="lgp-card lgp-card--more">
+                        <span>Tutto il calendario</span>
+                        <ChevronRight size={22} aria-hidden />
+                      </Link>
+                    </li>
+                  </ol>
+                )}
+              </section>
+            )}
+
+            {show("teams") && (
+              <section aria-labelledby="lgp-teams-h" className="lgp-block">
+                <div className="lgp-head">
+                  <h2 id="lgp-teams-h">{siteText(site, "teamsTitle")}</h2>
+                  {show("classifica") && <Link href={lg("/classifica")}>Classifica</Link>}
+                </div>
+                <div className="lgp-teams">
+                  {CATS.map((c) => {
+                    const rec = records.find((r) => r.category === c);
+                    const table = standings.find((s) => s.category === c);
+                    const aliases = new Set((table?.teamAliases ?? []).map(norm));
+                    const mine = table?.rows.find((row) => aliases.has(norm(row.team)));
+                    const form = [...recent[c]].reverse().slice(-5);
                     return (
-                      <li key={e.id + e.date}>
-                        <Link
-                          href={sheet(e)}
-                          scroll={false}
-                          prefetch={false}
-                          className="lgp-card"
-                          data-kind={e.kind}
-                          data-cat={match ? (e.category ?? undefined) : undefined}
-                          data-nuovo-event
-                        >
-                          <span className="lgp-card-date">
-                            <b>{format(d, "d")}</b>
-                            <span>
-                              {format(d, "EEE", { locale: it })}
-                              <br />
-                              {format(d, "MMM", { locale: it })}
-                            </span>
+                      <Link key={c} href={lg(`/squadra/${c}`)} className="lgp-team" data-cat={c} data-nuovo-team={c}>
+                        <span className="lgp-team-head">
+                          <span className="lgp-team-name">{CATEGORY_LABELS[c]}</span>
+                          <ChevronRight size={20} aria-hidden />
+                        </span>
+                        {mine ? (
+                          <span className="lgp-team-pos">
+                            <b>
+                              {mine.position}
+                              <sup>°</sup>
+                            </b>
+                            <small>in classifica</small>
                           </span>
-                          <span className="lgp-card-kind">
-                            {relativeDay(e.date) === "Oggi" || relativeDay(e.date) === "Domani"
-                              ? `${relativeDay(e.date)} · ${eventKind(e)}`
-                              : eventKind(e)}
+                        ) : (
+                          <span className="lgp-team-pos">
+                            <small>Classifica in arrivo</small>
                           </span>
-                          {match && !e.isTournament ? (
-                            <span className="lgp-card-teams">
-                              <TeamBadge name={e.opponent} src={logos[logoKey(e.category, e.opponent)]} size="sm" />
-                              <b>{e.opponent}</b>
-                            </span>
-                          ) : (
-                            <b className="lgp-card-title">{eventTitle(e)}</b>
-                          )}
-                          <span className="lgp-card-foot">
-                            <time>{match ? e.time : e.startTime}</time>
-                            {match && e.category ? <i>{e.category}</i> : <span>{e.location}</span>}
+                        )}
+                        <span className="lgp-team-foot">
+                          <span className="lgp-team-stats">
+                            <b>{mine?.points ?? 0}</b> punti · <b>{rec?.wins ?? 0}</b>V <b>{rec?.losses ?? 0}</b>P
                           </span>
-                        </Link>
-                      </li>
+                          <span
+                            className="lgp-form"
+                            aria-label={
+                              form.length
+                                ? `Ultime partite: ${form.map((f) => (f.resultSetsWon > f.resultSetsLost ? "vinta" : "persa")).join(", ")}`
+                                : "Nessuna partita giocata"
+                            }
+                          >
+                            {Array.from({ length: 5 }, (_, i) => {
+                              const f = form[i];
+                              return f ? <i key={f.id} data-won={f.resultSetsWon > f.resultSetsLost} /> : <i key={`e${i}`} data-empty="" />;
+                            })}
+                          </span>
+                        </span>
+                      </Link>
                     );
                   })}
-                  <li>
-                    <Link href={lg("/calendario")} className="lgp-card lgp-card--more">
-                      <span>Tutto il calendario</span>
-                      <ChevronRight size={22} aria-hidden />
-                    </Link>
-                  </li>
-                </ol>
-              )}
-            </section>
+                </div>
+              </section>
+            )}
 
-            <section aria-labelledby="lgp-teams-h" className="lgp-block">
-              <div className="lgp-head">
-                <h2 id="lgp-teams-h">Le squadre</h2>
-                <Link href={lg("/classifica")}>Classifica</Link>
-              </div>
-              <div className="lgp-teams">
-                {CATS.map((c) => {
-                  const rec = records.find((r) => r.category === c);
-                  const table = standings.find((s) => s.category === c);
-                  const aliases = new Set((table?.teamAliases ?? []).map(norm));
-                  const mine = table?.rows.find((row) => aliases.has(norm(row.team)));
-                  const form = [...recent[c]].reverse().slice(-5);
-                  return (
-                    <Link key={c} href={lg(`/squadra/${c}`)} className="lgp-team" data-cat={c} data-nuovo-team={c}>
-                      <span className="lgp-team-head">
-                        <span className="lgp-team-name">{CATEGORY_LABELS[c]}</span>
-                        <ChevronRight size={20} aria-hidden />
-                      </span>
-                      {mine ? (
-                        <span className="lgp-team-pos">
-                          <b>
-                            {mine.position}
-                            <sup>°</sup>
-                          </b>
-                          <small>in classifica</small>
-                        </span>
-                      ) : (
-                        <span className="lgp-team-pos">
-                          <small>Classifica in arrivo</small>
-                        </span>
-                      )}
-                      <span className="lgp-team-foot">
-                        <span className="lgp-team-stats">
-                          <b>{mine?.points ?? 0}</b> punti · <b>{rec?.wins ?? 0}</b>V <b>{rec?.losses ?? 0}</b>P
-                        </span>
-                        <span
-                          className="lgp-form"
-                          aria-label={
-                            form.length
-                              ? `Ultime partite: ${form.map((f) => (f.resultSetsWon > f.resultSetsLost ? "vinta" : "persa")).join(", ")}`
-                              : "Nessuna partita giocata"
-                          }
-                        >
-                          {Array.from({ length: 5 }, (_, i) => {
-                            const f = form[i];
-                            return f ? <i key={f.id} data-won={f.resultSetsWon > f.resultSetsLost} /> : <i key={`e${i}`} data-empty="" />;
-                          })}
-                        </span>
-                      </span>
-                    </Link>
-                  );
-                })}
-              </div>
-            </section>
-
-            <section aria-labelledby="lgp-res-h" className="lgp-block">
-              <div className="lgp-head">
-                <h2 id="lgp-res-h">Risultati</h2>
-                <Link href={lg("/calendario")}>Calendario</Link>
-              </div>
-              {results.length === 0 ? (
-                <p className="lgp-none">Ancora nessun risultato.</p>
-              ) : (
-                <ul className="lgp-scores">
-                  {results.map((r) => (
-                    <ScoreCard key={r.id} r={r} category={r.category} logo={resultLogos[logoKey(r.category, r.opponent)]} />
-                  ))}
-                </ul>
-              )}
-            </section>
+            {show("recentResults") && (
+              <section aria-labelledby="lgp-res-h" className="lgp-block">
+                <div className="lgp-head">
+                  <h2 id="lgp-res-h">{siteText(site, "resultsTitle")}</h2>
+                  <Link href={lg("/calendario")}>Calendario</Link>
+                </div>
+                {results.length === 0 ? (
+                  <p className="lgp-none">{siteText(site, "noResultsText")}</p>
+                ) : (
+                  <ul className="lgp-scores">
+                    {results.map((r) => (
+                      <ScoreCard key={r.id} r={r} category={r.category} logo={resultLogos[logoKey(r.category, r.opponent)]} />
+                    ))}
+                  </ul>
+                )}
+              </section>
+            )}
 
             <nav aria-label="Scorciatoie" className="lgp-block lgp-quick">
-              <FileLink href="/calendario.ics" sheetTitle="Calendario Volley Lignano" className="lgp-q">
-                <CalendarPlus size={22} aria-hidden />
-                <span>Calendario sul telefono</span>
-              </FileLink>
-              <FileLink href="/calendario-partite.pdf" sheetTitle="Calendario partite · Volley Lignano" className="lgp-q">
-                <FileDown size={22} aria-hidden />
-                <span>Partite in PDF</span>
-              </FileLink>
-              <Link href={lg("/classifica")} className="lgp-q">
-                <Trophy size={22} aria-hidden />
-                <span>Classifica</span>
-              </Link>
+              {show("icsButton") && (
+                <FileLink href="/calendario.ics" sheetTitle="Calendario Volley Lignano" className="lgp-q">
+                  <CalendarPlus size={22} aria-hidden />
+                  <span>Calendario sul telefono</span>
+                </FileLink>
+              )}
+              {show("pdfButton") && (
+                <FileLink href="/calendario-partite.pdf" sheetTitle="Calendario partite · Volley Lignano" className="lgp-q">
+                  <FileDown size={22} aria-hidden />
+                  <span>Partite in PDF</span>
+                </FileLink>
+              )}
+              {show("classifica") && (
+                <Link href={lg("/classifica")} className="lgp-q">
+                  <Trophy size={22} aria-hidden />
+                  <span>Classifica</span>
+                </Link>
+              )}
             </nav>
           </div>
         </div>

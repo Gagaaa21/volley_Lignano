@@ -42,7 +42,7 @@ export function LookForm({ content, parts }: { content: SiteContent; parts: { ke
           <div>
             <h2 className="font-display text-base font-bold text-foreground">Colore principale</h2>
             <p className="mt-0.5 text-sm text-muted-foreground">
-              Testata, pulsanti e collegamenti del sito pubblico. Spento, resta il blu del club.
+              Pulsanti, collegamenti e dettagli colorati delle pagine pubbliche U14/U15. Spento, resta il blu del club.
             </p>
           </div>
         </CardHeader>

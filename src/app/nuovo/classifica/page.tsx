@@ -1,7 +1,10 @@
 import { CATEGORY_LABELS } from "@/lib/category";
 import { getPublicSeasonRecord, getPublicStandings } from "@/lib/publicCalendarData";
 import type { Category } from "@/lib/types";
-import { PublicChrome } from "../Chrome";
+import { redirect } from "next/navigation";
+import { SiteChrome } from "../SiteChrome";
+import { getSiteContent } from "@/lib/siteEditor/content.server";
+import { isHidden } from "@/lib/siteEditor/content";
 import { LargeTitle } from "../LargeTitle";
 import { norm, one, parseCat } from "../data";
 import { CatSeg, Seg, Section } from "../Parts";
@@ -18,7 +21,12 @@ export const maxDuration = 60;
 export default async function Classifica({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
   const cat = parseCat(params.cat);
-  const vista = one(params.vista) === "bilancio" ? "bilancio" : "classifica";
+  // Classifica e Bilancio si possono nascondere dall'Editor del sito: chi arriva a una vista nascosta va all'altra, o alla home.
+  const site = await getSiteContent();
+  const hideStandings = isHidden(site, "classifica");
+  const hideRecord = isHidden(site, "bilancio");
+  if (hideStandings && hideRecord) redirect(lg());
+  const vista = hideRecord ? "classifica" : hideStandings || one(params.vista) === "bilancio" ? "bilancio" : "classifica";
   const catQ = cat === "all" ? "" : `cat=${cat}`;
   const href = (v: string) => `${lg("/classifica")}?${[v === "bilancio" ? "vista=bilancio" : "", catQ].filter(Boolean).join("&")}`.replace(/\?$/, "");
 
@@ -31,7 +39,7 @@ export default async function Classifica({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <PublicChrome />
+      <SiteChrome content={site} />
       <main className="lg-col lg-page lg-stack" style={{ paddingTop: 12 }}>
         <LargeTitle title={vista === "bilancio" ? "Bilancio" : "Classifica"} eyebrow="Dati federali e stagione" />
         <Seg
@@ -40,7 +48,7 @@ export default async function Classifica({ searchParams }: { searchParams: Promi
           items={[
             { key: "classifica", label: "Classifica", href: href("classifica") },
             { key: "bilancio", label: "Bilancio", href: href("bilancio") },
-          ]}
+          ].filter((item) => (item.key === "classifica" ? !hideStandings : !hideRecord))}
         />
         <CatSeg base={lg("/classifica")} cat={cat} extra={vista === "bilancio" ? "vista=bilancio" : ""} />
 

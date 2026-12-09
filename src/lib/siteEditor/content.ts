@@ -16,43 +16,62 @@ export const BANNER_TONE_LABELS: Record<BannerTone, string> = {
   danger: "Rosso (urgente)",
 };
 
-/** I testi che si possono cambiare, con il testo di serie (quello che il sito mostrava prima dell'editor). */
+/**
+ * I testi che si possono cambiare, con il testo di serie (quello che il sito mostrava prima dell'editor). `site` dice dove si
+ * vedono: «nuovo» = il sito 2.0 (quello in produzione), «classico» = la versione di prima (ancora agli indirizzi di prova).
+ */
 export const TEXT_FIELDS = {
-  heroEyebrow: { label: "Sopratitolo della home", default: "Settore giovanile femminile", long: false },
-  heroTitle: { label: "Titolo grande della home", default: "Allenamenti & partite", long: false },
+  upcomingTitle: { label: "Titolo «In programma»", default: "In programma", long: false, site: "nuovo" },
+  teamsTitle: { label: "Titolo «Le squadre»", default: "Le squadre", long: false, site: "nuovo" },
+  resultsTitle: { label: "Titolo «Risultati»", default: "Risultati", long: false, site: "nuovo" },
+  noEventsTitle: { label: "Quando non c'è nessun impegno: titolo", default: "Nessun impegno in programma", long: false, site: "nuovo" },
+  noEventsText: {
+    label: "Quando non c'è nessun impegno: testo",
+    default: "Quando lo staff inserisce un allenamento o una partita compare qui, con il conto alla rovescia.",
+    long: true,
+    site: "nuovo",
+  },
+  noResultsText: { label: "Quando non ci sono risultati", default: "Ancora nessun risultato.", long: false, site: "nuovo" },
+  heroEyebrow: { label: "Sopratitolo della home", default: "Settore giovanile femminile", long: false, site: "classico" },
+  heroTitle: { label: "Titolo grande della home", default: "Allenamenti & partite", long: false, site: "classico" },
   heroSubtitle: {
     label: "Sottotitolo della home",
     default: "Under 14 e Under 15 di Lignano Sabbiadoro: orari, luoghi, convocazioni e risultati, sempre aggiornati dallo staff.",
     long: true,
+    site: "classico",
   },
-  classificaSubtitle: { label: "Sottotitolo della Classifica", default: "Il girone di campionato, con i dati ufficiali della federazione.", long: true },
-  bilancioSubtitle: { label: "Sottotitolo del Bilancio", default: "Vinte e perse delle partite di campionato con il risultato registrato.", long: true },
+  classificaSubtitle: { label: "Sottotitolo della Classifica", default: "Il girone di campionato, con i dati ufficiali della federazione.", long: true, site: "classico" },
+  bilancioSubtitle: { label: "Sottotitolo del Bilancio", default: "Vinte e perse delle partite di campionato con il risultato registrato.", long: true, site: "classico" },
   classificaEmpty: {
     label: "Classifica non ancora disponibile",
     default: "La classifica non è ancora disponibile: compare appena la federazione pubblica il girone.",
     long: true,
+    site: "classico",
   },
   bilancioEmpty: {
     label: "Bilancio non ancora disponibile",
     default: "Il bilancio compare dopo le prime partite di campionato con il risultato registrato.",
     long: true,
+    site: "classico",
   },
-  footerName: { label: "Nome in fondo alla pagina", default: "Settore giovanile femminile", long: false },
-  footerTagline: { label: "Riga in fondo alla pagina", default: "Under 14 & Under 15 · Lignano Sabbiadoro", long: false },
+  footerName: { label: "Nome in fondo alla pagina", default: "Settore giovanile femminile", long: false, site: "classico" },
+  footerTagline: { label: "Riga in fondo alla pagina", default: "Under 14 & Under 15 · Lignano Sabbiadoro", long: false, site: "classico" },
 } as const;
 export type TextKey = keyof typeof TEXT_FIELDS;
+export type TextSite = (typeof TEXT_FIELDS)[TextKey]["site"];
 export const TEXT_KEYS = Object.keys(TEXT_FIELDS) as TextKey[];
 
 /** Le parti del sito pubblico che si possono nascondere. */
 export const HIDEABLE_PARTS = {
-  classifica: "Scheda «Classifica»",
-  bilancio: "Scheda «Bilancio»",
-  diretta: "Collegamento «Diretta»",
-  liveBanner: "Riquadro del punteggio in diretta",
-  upcoming: "Riquadro «Prossimi appuntamenti» della home",
+  classifica: "Classifica (scheda e collegamenti)",
+  bilancio: "Bilancio della stagione",
+  upcoming: "Prossimi impegni della home («In programma»)",
+  teams: "Le squadre (riquadri della home)",
   recentResults: "Ultimi risultati",
-  icsButton: "Pulsante «Aggiungi al tuo calendario»",
-  pdfButton: "Pulsante «Scarica le partite (PDF)»",
+  icsButton: "Pulsanti «Aggiungi» / «Calendario sul telefono»",
+  pdfButton: "Pulsante «Partite in PDF»",
+  diretta: "Collegamento «Diretta» (versione classica)",
+  liveBanner: "Riquadro del punteggio in diretta (versione classica)",
 } as const;
 export type HideablePart = keyof typeof HIDEABLE_PARTS;
 export const HIDEABLE_KEYS = Object.keys(HIDEABLE_PARTS) as HideablePart[];
@@ -166,6 +185,16 @@ export function romeDay(date: Date): string {
  * un solo colore mescolato con bianco e nero, e nel tema scuro il colore dei pulsanti si schiarisce un po' per restare leggibile.
  * Vuoto se il colore non è valido (il sito resta com'è).
  */
+/** Come lookCss(), per il sito 2.0: la tinta delle pagine pubbliche U14/U15 (marcatore .lgc--tribuna). */
+export function lookCss2(content: SiteContent): string {
+  const color = content.look.primaryColor;
+  if (!HEX.test(color)) return "";
+  return (
+    `html .lg:has(.lgc--tribuna){--lg-tint:${color};--lg-tint-soft:color-mix(in oklab,${color} 12%,transparent)}` +
+    `html[data-color-scheme="dark"] .lg:has(.lgc--tribuna){--lg-tint:color-mix(in oklab,${color} 65%,white);--lg-tint-soft:color-mix(in oklab,${color} 22%,transparent)}`
+  );
+}
+
 export function lookCss(content: SiteContent): string {
   const color = content.look.primaryColor;
   if (!HEX.test(color)) return "";
