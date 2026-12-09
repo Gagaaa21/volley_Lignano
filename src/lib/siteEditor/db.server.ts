@@ -58,7 +58,8 @@ async function readOpenApi(): Promise<OpenApiSpec | null> {
   if (!url || !key) return null;
   try {
     const response = await fetch(`${url.replace(/\/$/, "")}/rest/v1/`, {
-      headers: { apikey: key, Authorization: `Bearer ${key}`, Accept: "application/openapi+json" },
+      // Le chiavi nuove di Supabase («sb_secret_…») vanno solo in «apikey»; quelle vecchie (JWT) anche in Authorization.
+      headers: { apikey: key, ...(key.startsWith("sb_") ? {} : { Authorization: `Bearer ${key}` }), Accept: "application/openapi+json" },
       cache: "no-store",
       signal: AbortSignal.timeout(8000),
     });
