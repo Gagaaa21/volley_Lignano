@@ -31,6 +31,9 @@ import {
 import { formatMonthParam, parseMonthParam } from "@/lib/month";
 import type { Category } from "@/lib/types";
 import type { EventAttendance, EventCallUps, EventPlan } from "@/components/calendar/EventDetailDialog";
+import { SiteBannerView } from "@/components/layout/SiteBanner";
+import { getSiteContent } from "@/lib/siteEditor/content.server";
+import { hasDefaultHeroTitle, isBannerVisible, isHidden, lookCss, siteText } from "@/lib/siteEditor/content";
 
 // La lettura dei gironi dal portale (qualche tentativo ciascuno) può superare
 // il tempo massimo di default delle funzioni, soprattutto sul piano gratuito di
@@ -42,7 +45,13 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const monthParamRaw = typeof params.month === "string" ? params.month : undefined;
   const catParamRaw = typeof params.cat === "string" ? params.cat : undefined;
   // La scheda del sito: Calendario (di partenza), Classifica o Bilancio. Si leggono solo i dati che servono alla scheda aperta.
-  const tab = parseSiteTab(typeof params.vista === "string" ? params.vista : undefined);
+  // Testi, avviso, colore e parti nascoste scelti dal Developer nell'Editor del sito (vuoto = il sito di serie).
+  const content = await getSiteContent();
+  const requestedTab = parseSiteTab(typeof params.vista === "string" ? params.vista : undefined);
+  // Una scheda nascosta dall'editor non si apre nemmeno dal vecchio indirizzo: si torna al calendario.
+  const tab = requestedTab !== "calendario" && isHidden(content, requestedTab) ? "calendario" : requestedTab;
+  const hiddenTabs = content.look.hidden;
+  const css = lookCss(content);
 
   const monthDate = parseMonthParam(monthParamRaw);
   const monthParam = formatMonthParam(monthDate);
@@ -137,61 +146,76 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
 
   return (
     <div className="ambient flex min-h-screen flex-col">
-      <PublicHeader nav={<SiteTabs active={tab} cat={catForTabs} variant="header" />} />
+      {/* Il colore scelto nell'editor: solo un colore valido (#rrggbb) arriva qui, vedi lookCss(). */}
+      {css && <style>{css}</style>}
+      {isBannerVisible(content) && <SiteBannerView banner={content.banner} />}
+      <PublicHeader nav={<SiteTabs active={tab} cat={catForTabs} variant="header" hidden={hiddenTabs} />} />
       {tab === "calendario" && <PublicTour team="u14u15" />}
-      <LiveScoreBanner team="u14u15" />
+      {!isHidden(content, "liveBanner") && <LiveScoreBanner team="u14u15" />}
 
       {tab === "calendario" ? (
         <section className="court-stage">
           <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 pb-16 pt-7 sm:gap-8 sm:px-6 sm:pb-24 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:items-center lg:gap-14 lg:px-8">
             <div>
               <p className="eyebrow rise text-sm normal-case tracking-normal text-sand-300" style={{ "--i": 0 } as CSSProperties}>
-                Settore giovanile femminile
+                {siteText(content, "heroEyebrow")}
               </p>
               <h1
                 className="display-wide rise mt-2 break-words text-[2.6rem] leading-[0.98] text-white sm:mt-3 sm:text-[4.25rem] sm:leading-[0.96]"
                 style={{ "--i": 1 } as CSSProperties}
               >
-                Allenamenti <span className="text-sand-300">&amp;</span> partite
+                {hasDefaultHeroTitle(content) ? (
+                  <>
+                    Allenamenti <span className="text-sand-300">&amp;</span> partite
+                  </>
+                ) : (
+                  siteText(content, "heroTitle")
+                )}
               </h1>
               <p className="rise mt-3 hidden max-w-md text-base leading-relaxed text-white/80 sm:block" style={{ "--i": 2 } as CSSProperties}>
-                Under 14 e Under 15 di Lignano Sabbiadoro: orari, luoghi, convocazioni e risultati, sempre aggiornati dallo staff.
+                {siteText(content, "heroSubtitle")}
               </p>
               <div className="rise mt-4 grid grid-cols-2 gap-2.5 sm:mt-6 sm:flex sm:flex-wrap sm:items-center sm:gap-3" style={{ "--i": 3 } as CSSProperties}>
-                <FileLink
-                  href={activeCategory === "all" ? "/calendario.ics" : `/calendario.ics?cat=${activeCategory}`}
-                  aria-label="Aggiungi al tuo calendario"
-                  data-tour="public-ics-button"
-                  data-public-ics
-                  className={buttonVariants({ variant: "secondary", size: "lg", className: "btn-shine h-11 px-3 text-sm focus-visible:ring-white focus-visible:ring-offset-sea-950 sm:h-12 sm:px-6 sm:text-[15px]" })}
-                  sheetTitle={activeCategory === "all" ? "Calendario Volley Lignano" : `Calendario Volley Lignano ${CATEGORY_LABELS[activeCategory]}`}
-                >
-                  <CalendarPlus className="h-[18px] w-[18px]" />
-                  <span className="sm:hidden">Aggiungi</span>
-                  <span className="hidden sm:inline">Aggiungi al tuo calendario</span>
-                </FileLink>
-                <FileLink
-                  href={pdfHref}
-                  data-public-matches-pdf
-                  data-tour="public-pdf"
-                  className={buttonVariants({ variant: "onDark", size: "lg", className: "h-11 px-3 text-sm focus-visible:ring-white focus-visible:ring-offset-sea-950 sm:h-12 sm:px-6 sm:text-[15px]" })}
-                  sheetTitle={pdfTitle}
-                >
-                  <FileDown className="h-[18px] w-[18px]" />
-                  <span className="sm:hidden">PDF partite</span>
-                  <span className="hidden sm:inline">Scarica le partite (PDF)</span>
-                </FileLink>
+                {!isHidden(content, "icsButton") && (
+                  <FileLink
+                    href={activeCategory === "all" ? "/calendario.ics" : `/calendario.ics?cat=${activeCategory}`}
+                    aria-label="Aggiungi al tuo calendario"
+                    data-tour="public-ics-button"
+                    data-public-ics
+                    className={buttonVariants({ variant: "secondary", size: "lg", className: "btn-shine h-11 px-3 text-sm focus-visible:ring-white focus-visible:ring-offset-sea-950 sm:h-12 sm:px-6 sm:text-[15px]" })}
+                    sheetTitle={activeCategory === "all" ? "Calendario Volley Lignano" : `Calendario Volley Lignano ${CATEGORY_LABELS[activeCategory]}`}
+                  >
+                    <CalendarPlus className="h-[18px] w-[18px]" />
+                    <span className="sm:hidden">Aggiungi</span>
+                    <span className="hidden sm:inline">Aggiungi al tuo calendario</span>
+                  </FileLink>
+                )}
+                {!isHidden(content, "pdfButton") && (
+                  <FileLink
+                    href={pdfHref}
+                    data-public-matches-pdf
+                    data-tour="public-pdf"
+                    className={buttonVariants({ variant: "onDark", size: "lg", className: "h-11 px-3 text-sm focus-visible:ring-white focus-visible:ring-offset-sea-950 sm:h-12 sm:px-6 sm:text-[15px]" })}
+                    sheetTitle={pdfTitle}
+                  >
+                    <FileDown className="h-[18px] w-[18px]" />
+                    <span className="sm:hidden">PDF partite</span>
+                    <span className="hidden sm:inline">Scarica le partite (PDF)</span>
+                  </FileLink>
+                )}
               </div>
             </div>
 
-            <UpcomingPanel
-              className="rise"
-              style={{ "--i": 4 } as CSSProperties}
-              events={upcoming}
-              plansByEventId={plansByEventId}
-              attendanceByEventId={attendanceByEventId}
-              callUpsByEventId={callUpsByEventId}
-            />
+            {!isHidden(content, "upcoming") && (
+              <UpcomingPanel
+                className="rise"
+                style={{ "--i": 4 } as CSSProperties}
+                events={upcoming}
+                plansByEventId={plansByEventId}
+                attendanceByEventId={attendanceByEventId}
+                callUpsByEventId={callUpsByEventId}
+              />
+            )}
           </div>
         </section>
       ) : (
@@ -200,15 +224,13 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           <div className="relative z-10 mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-x-6 gap-y-3 px-4 pb-5 pt-6 sm:px-6 sm:pb-7 sm:pt-9 lg:px-8">
             <div>
               <p className="eyebrow rise" style={{ "--i": 0 } as CSSProperties}>
-                Settore giovanile femminile
+                {siteText(content, "heroEyebrow")}
               </p>
               <h1 className="display-wide rise mt-2 text-[2rem] leading-[1.04] text-foreground sm:text-[2.75rem]" style={{ "--i": 1 } as CSSProperties}>
                 {tab === "classifica" ? "Classifica" : "Bilancio stagione"}
               </h1>
               <p className="rise mt-2 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base" style={{ "--i": 2 } as CSSProperties}>
-                {tab === "classifica"
-                  ? "Il girone di campionato, con i dati ufficiali della federazione."
-                  : "Vinte e perse delle partite di campionato con il risultato registrato."}
+                {tab === "classifica" ? siteText(content, "classificaSubtitle") : siteText(content, "bilancioSubtitle")}
               </p>
             </div>
             <div className="rise w-full sm:w-72" style={{ "--i": 3 } as CSSProperties}>
@@ -219,7 +241,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       )}
 
       <main key={tab} className="tab-panel mx-auto w-full max-w-6xl flex-1 px-4 pb-10 pt-5 sm:px-6 sm:pb-14 sm:pt-9 lg:px-8">
-        {tab === "calendario" && <RecentResults results={results} />}
+        {tab === "calendario" && !isHidden(content, "recentResults") && <RecentResults results={results} />}
         {tab === "calendario" && (
           <CalendarSection
             monthDate={monthDate}
@@ -236,19 +258,19 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           (standingsShown.length > 0 ? (
             <StandingsSection standings={standingsShown} />
           ) : (
-            <EmptyTab icon={<Trophy className="h-5 w-5" />} text="La classifica non è ancora disponibile: compare appena la federazione pubblica il girone." />
+            <EmptyTab icon={<Trophy className="h-5 w-5" />} text={siteText(content, "classificaEmpty")} />
           ))}
 
         {tab === "bilancio" &&
           (recordsShown.some((record) => record.played > 0) ? (
             <SeasonRecordSection records={recordsShown} />
           ) : (
-            <EmptyTab icon={<BarChart3 className="h-5 w-5" />} text="Il bilancio compare dopo le prime partite di campionato con il risultato registrato." />
+            <EmptyTab icon={<BarChart3 className="h-5 w-5" />} text={siteText(content, "bilancioEmpty")} />
           ))}
       </main>
 
-      <PublicFooter />
-      <SiteTabs active={tab} cat={catForTabs} variant="bar" />
+      <PublicFooter tagline={siteText(content, "footerTagline")} name={siteText(content, "footerName")} />
+      <SiteTabs active={tab} cat={catForTabs} variant="bar" hidden={hiddenTabs} />
     </div>
   );
 }

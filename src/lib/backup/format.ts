@@ -52,6 +52,7 @@ export const BACKUP_TABLES: readonly { name: string; key: readonly string[] }[] 
   { name: "app_settings", key: ["key"] },
   { name: "test_mode_store", key: ["id"] },
   { name: "live_score_state", key: ["id"] },
+  { name: "site_editor_log", key: ["id"] },
 ];
 
 export type BackupRow = Record<string, unknown>;

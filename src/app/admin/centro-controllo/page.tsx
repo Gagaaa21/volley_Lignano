@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Activity, Bell, BellRing, Clock, KeyRound, ListChecks, Shield, Sparkles, Trophy } from "lucide-react";
+import Link from "next/link";
+import { Activity, ArrowRight, Bell, BellRing, Clock, KeyRound, ListChecks, PenLine, Shield, Sparkles, Trophy } from "lucide-react";
 import { CHANGELOG } from "@/lib/changelog";
 import { requireDev } from "@/lib/auth/guard";
 import { getRepo } from "@/lib/db";
@@ -182,6 +183,25 @@ export default async function CentroControlloPage() {
           </a>
         ))}
       </nav>
+
+      {/* Editor del sito: testi, avviso, aspetto e dati, senza passare dal codice. */}
+      <Link
+        prefetch={false}
+        href="/admin/editor"
+        data-cc-editor
+        className="group mb-5 flex items-center gap-4 rounded-2xl border border-primary/25 bg-primary-soft px-5 py-4 transition-colors hover:border-primary/50"
+      >
+        <span className="icon-chip shrink-0">
+          <PenLine className="h-4 w-4" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-display text-base font-bold text-foreground">Editor del sito</span>
+          <span className="mt-0.5 block text-sm text-muted-foreground">
+            Testi, avviso in cima, colori, parti da nascondere e tutti i dati del database. Ogni modifica si può annullare.
+          </span>
+        </span>
+        <ArrowRight className="h-5 w-5 shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
+      </Link>
 
       <SystemStatus matches={matches} athletes={athletes} staffCount={staff.length} subscriptions={pushSubscriptions.length} />
 

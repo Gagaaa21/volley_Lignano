@@ -14,6 +14,13 @@ export interface ChangelogEntry {
 /** Dalla più recente alla più vecchia. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "editor-del-sito",
+    date: "2026-12-09",
+    title: "Editor del sito",
+    body: "Nel Centro di controllo c'è l'Editor del sito, solo per il Developer. «Testi e avvisi»: una striscia colorata in cima alla home (con data di fine e collegamento) e i testi principali del sito pubblico. «Aspetto»: il colore principale e le parti da nascondere (Classifica, Bilancio, Diretta, pulsanti…). «Dati»: tutte le tabelle del database come un foglio, da cercare, modificare, riempire o svuotare riga per riga. «Storico»: ogni modifica fatta dall'editor, com'era prima e com'è dopo, con il tasto per annullarla. Le password non si vedono e non si toccano da qui.",
+    devOnly: true,
+  },
+  {
     id: "sito-pubblico-palazzetto",
     date: "2026-12-09",
     title: "Sito 2.0 rifatto: il palazzetto",
