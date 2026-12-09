@@ -156,7 +156,7 @@ export function TextsForm({ content, fields }: { content: SiteContent; fields: T
         </CardBody>
       </Card>
 
-      <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card/95 px-4 py-3 shadow-card backdrop-blur">
+      <div className="sticky bottom-[calc(5.9rem+env(safe-area-inset-bottom,0px))] z-10 lg:bottom-4 flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card/95 px-4 py-3 shadow-card backdrop-blur">
         <SaveButton />
         <StateMessage state={state} />
       </div>
