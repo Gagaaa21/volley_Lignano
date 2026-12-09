@@ -8,7 +8,8 @@ import type { TrainingTeam } from "@/lib/types";
 export function PublicFooter({
   tagline = "Under 14 & Under 15 · Lignano Sabbiadoro",
   team = "u14u15",
-}: { tagline?: string; team?: TrainingTeam } = {}) {
+  name,
+}: { tagline?: string; team?: TrainingTeam; /** Il nome dopo «Volley Lignano ·» (dall'Editor del sito). */ name?: string } = {}) {
   return (
     <footer className="reveal border-t border-border bg-card">
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 px-4 py-8 text-center sm:flex-row sm:justify-between sm:px-6 sm:text-left lg:px-8">
@@ -24,7 +25,7 @@ export function PublicFooter({
             />
           </span>
           <p className="text-sm font-semibold text-foreground/80">
-            Volley Lignano · {team === "minivolley" ? "Minivolley" : "Settore giovanile femminile"}
+            Volley Lignano · {name ?? (team === "minivolley" ? "Minivolley" : "Settore giovanile femminile")}
           </p>
         </div>
         <div className="flex flex-col items-center gap-1.5 sm:items-end">

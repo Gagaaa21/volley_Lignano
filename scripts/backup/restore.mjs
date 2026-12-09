@@ -51,6 +51,7 @@ export const RESTORE_ORDER = [
   "app_settings",
   "test_mode_store",
   "live_score_state",
+  "site_editor_log",
 ];
 
 /** La chiave primaria di ogni tabella (per l'upsert). */
@@ -79,6 +80,7 @@ const CONFLICT = {
   app_settings: "key",
   test_mode_store: "id",
   live_score_state: "id",
+  site_editor_log: "id",
 };
 
 /** Apre il contenuto di un file di backup (cifrato o no) e restituisce il documento. */
