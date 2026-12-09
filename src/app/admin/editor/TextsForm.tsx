@@ -16,6 +16,7 @@ interface TextField {
   label: string;
   default: string;
   long: boolean;
+  site: "nuovo" | "classico";
 }
 
 function SaveButton() {
@@ -43,7 +44,7 @@ export function TextsForm({ content, fields }: { content: SiteContent; fields: T
           <div>
             <h2 className="font-display text-base font-bold text-foreground">Avviso in cima al sito</h2>
             <p className="mt-0.5 text-sm text-muted-foreground">
-              Una striscia colorata sopra la home pubblica: rinvii, palestra chiusa, iscrizioni aperte…
+              Una striscia colorata in cima alle pagine pubbliche U14/U15: rinvii, palestra chiusa, iscrizioni aperte…
             </p>
           </div>
         </CardHeader>
@@ -126,40 +127,55 @@ export function TextsForm({ content, fields }: { content: SiteContent; fields: T
         </CardBody>
       </Card>
 
-      <Card>
-        <CardHeader className="flex flex-row items-start gap-3.5">
-          <span className="icon-chip shrink-0">
-            <Type className="h-4 w-4" />
-          </span>
-          <div>
-            <h2 className="font-display text-base font-bold text-foreground">Testi del sito pubblico</h2>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              Lascia un campo vuoto per tenere il testo di serie (quello scritto in grigio).
-            </p>
-          </div>
-        </CardHeader>
-        <CardBody className="space-y-4">
-          {fields.map((field) => {
-            const id = `text_${field.key}`;
-            const value = content.texts[field.key as keyof SiteContent["texts"]] ?? "";
-            return (
-              <div key={field.key}>
-                <Label htmlFor={id}>{field.label}</Label>
-                {field.long ? (
-                  <Textarea id={id} name={id} maxLength={400} defaultValue={value} placeholder={field.default} className="min-h-20" />
-                ) : (
-                  <Input id={id} name={id} maxLength={400} defaultValue={value} placeholder={field.default} />
-                )}
-              </div>
-            );
-          })}
-        </CardBody>
-      </Card>
+      <TextsCard
+        title="Testi del sito pubblico"
+        description="Lascia un campo vuoto per tenere il testo di serie (quello scritto in grigio)."
+        fields={fields.filter((field) => field.site === "nuovo")}
+        content={content}
+      />
+      <TextsCard
+        title="Testi della versione classica"
+        description="Si vedono solo nella versione di prima del sito (oggi non è quella pubblicata)."
+        fields={fields.filter((field) => field.site === "classico")}
+        content={content}
+      />
 
       <div className="sticky bottom-[calc(5.9rem+env(safe-area-inset-bottom,0px))] z-10 lg:bottom-4 flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card/95 px-4 py-3 shadow-card backdrop-blur">
         <SaveButton />
         <StateMessage state={state} />
       </div>
     </form>
+  );
+}
+
+function TextsCard({ title, description, fields, content }: { title: string; description: string; fields: TextField[]; content: SiteContent }) {
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-start gap-3.5">
+        <span className="icon-chip shrink-0">
+          <Type className="h-4 w-4" />
+        </span>
+        <div>
+          <h2 className="font-display text-base font-bold text-foreground">{title}</h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
+        </div>
+      </CardHeader>
+      <CardBody className="space-y-4">
+        {fields.map((field) => {
+          const id = `text_${field.key}`;
+          const value = content.texts[field.key as keyof SiteContent["texts"]] ?? "";
+          return (
+            <div key={field.key}>
+              <Label htmlFor={id}>{field.label}</Label>
+              {field.long ? (
+                <Textarea id={id} name={id} maxLength={400} defaultValue={value} placeholder={field.default} className="min-h-20" />
+              ) : (
+                <Input id={id} name={id} maxLength={400} defaultValue={value} placeholder={field.default} />
+              )}
+            </div>
+          );
+        })}
+      </CardBody>
+    </Card>
   );
 }

@@ -6,7 +6,7 @@ import { FileLink } from "@/components/files/FileLink";
 import { CATEGORY_LABELS } from "@/lib/category";
 import { eventHasPassed, groupEventsByDate } from "@/lib/calendar";
 import { formatMonthParam } from "@/lib/month";
-import { PublicChrome } from "./Chrome";
+import { SiteChrome } from "./SiteChrome";
 import { CalendarKeys } from "./Extras";
 import { MonthSwipe } from "./Mobile";
 import { EventSheet } from "./EventSheet";
@@ -237,7 +237,7 @@ export async function CalendarView({
 
   return (
     <div className={mini ? "lg-mini" : undefined}>
-      <PublicChrome mini={mini} />
+      <SiteChrome mini={mini} />
       {mini ? (
         <main className="lg-col lg-page lg-stack" style={{ paddingTop: 12 }}>
           <LargeTitle title="Calendario" eyebrow="Minivolley" />

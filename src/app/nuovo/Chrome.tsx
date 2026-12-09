@@ -148,8 +148,8 @@ export function TabBar({ tabs }: { tabs: Tab[] }) {
 }
 
 /** Sito pubblico: barra in alto + barra in basso. Il Minivolley ha le sue schede, il suo stemma e le sue notifiche. */
-export function PublicChrome({ mini = false }: { mini?: boolean }) {
-  const tabs = mini ? MINI_TABS : TABS;
+export function PublicChrome({ mini = false, hidden = [] }: { mini?: boolean; /** Parti nascoste nell'Editor del sito. */ hidden?: readonly string[] }) {
+  const tabs = mini ? MINI_TABS : TABS.filter((t) => !(hidden.includes("classifica") && t.href === lg("/classifica")));
   return (
     <>
       {/* Marcatore dello stile: «Mosaico» per il Minivolley, «Tribuna» (forme nuove, stessi colori blu e viola: lgc--tribuna) per U14/U15. */}
