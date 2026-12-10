@@ -8,9 +8,9 @@ import { Input, Label, Textarea, FieldError, FieldHint, FormActions, FormSection
 import { QuickChips } from "@/components/forms/QuickChips";
 import { WeekdayPicker } from "@/components/forms/WeekdayPicker";
 import { cn } from "@/lib/cn";
-import { trainingDotClass, TRAINING_COLOR_LABELS } from "@/lib/category";
+import { trainingDotClass, TRAINING_COLOR_LABELS, CATEGORY_LABELS, NO_CATEGORY_LABEL } from "@/lib/category";
 import { saveTrainingAction, type TrainingFormState } from "./actions";
-import { DEFAULT_TRAINING_COLOR, TRAINING_COLORS, type TrainingColor, type TrainingRepeat, type TrainingRule, type TrainingTeam } from "@/lib/types";
+import { DEFAULT_TRAINING_COLOR, TRAINING_COLORS, type AthleteCategory, type TrainingColor, type TrainingRepeat, type TrainingRule, type TrainingTeam } from "@/lib/types";
 import { clockTimePlusMinutes, minutesBetween, quickDates } from "@/lib/quickDates";
 import { todayIso } from "@/lib/today";
 
@@ -42,7 +42,7 @@ export function TrainingForm({
   athletes = [],
 }: {
   /** Atlete attive della squadra, per scegliere chi è convocato. */
-  athletes?: { id: string; fullName: string }[];
+  athletes?: { id: string; fullName: string; category?: AthleteCategory | null }[];
   training?: TrainingRule;
   team?: TrainingTeam;
   allowTournament?: boolean;
@@ -54,6 +54,9 @@ export function TrainingForm({
     (values?.repeat as TrainingRepeat | undefined) ??
       training?.repeat ??
       (defaultIsTournament ? "once" : "weekly"),
+  );
+  const [convoked, setConvoked] = useState<Set<string>>(
+    () => new Set(values?.convokedAthleteIds ?? training?.convokedAthleteIds ?? []),
   );
   const [color, setColor] = useState<TrainingColor>(
     (values?.color as TrainingColor | undefined) ?? training?.color ?? DEFAULT_TRAINING_COLOR,
@@ -71,6 +74,24 @@ export function TrainingForm({
     const end = clockTimePlusMinutes(time, length);
     if (end) setEndTime(end);
   };
+
+  function toggleGroup(ids: string[], on: boolean) {
+    setConvoked((prev) => {
+      const next = new Set(prev);
+      for (const id of ids) {
+        if (on) next.add(id);
+        else next.delete(id);
+      }
+      return next;
+    });
+  }
+  const convokedGroups = (["U14", "U15", "U12", null] as const)
+    .map((c) => ({
+      key: c ?? "none",
+      label: c ? CATEGORY_LABELS[c] : NO_CATEGORY_LABEL,
+      athletes: athletes.filter((a) => (a.category ?? null) === c),
+    }))
+    .filter((g) => g.athletes.length > 0);
 
   return (
     <form action={formAction} noValidate>
@@ -233,24 +254,46 @@ export function TrainingForm({
       {athletes.length > 0 && (
         <FormSection
           title="Chi è convocato"
-          description="Per un gruppo piccolo: scegli le atlete e nelle presenze compariranno solo loro. Senza nessuna spunta sono convocate tutte."
+          description="Per un gruppo piccolo: scegli le atlete (o un'intera categoria con un tocco) e nelle presenze compariranno solo loro. Senza nessuna spunta sono convocate tutte."
         >
-          <div className="grid gap-2 sm:grid-cols-2" data-convoked-picker>
-            {athletes.map((a) => (
-              <label
-                key={a.id}
-                className="flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm transition-colors hover:bg-surface-muted has-[:checked]:border-foreground/40 has-[:checked]:bg-surface-muted"
-              >
-                <input
-                  type="checkbox"
-                  name="convokedAthleteIds"
-                  value={a.id}
-                  defaultChecked={(values?.convokedAthleteIds ?? training?.convokedAthleteIds ?? []).includes(a.id)}
-                  className="h-4 w-4 accent-foreground"
-                />
-                <span className="font-medium">{a.fullName}</span>
-              </label>
-            ))}
+          <div className="space-y-4" data-convoked-picker>
+            {convokedGroups.map((g) => {
+              const allOn = g.athletes.every((a) => convoked.has(a.id));
+              return (
+                <div key={g.key} data-convoked-group={g.key}>
+                  <div className="mb-2 flex items-center justify-between gap-3">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      {g.label} · {g.athletes.length}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => toggleGroup(g.athletes.map((a) => a.id), !allOn)}
+                      className="rounded-full border border-border px-3 py-1 text-xs font-medium transition-colors hover:bg-surface-muted"
+                    >
+                      {allOn ? "Togli tutta la categoria" : "Tutta la categoria"}
+                    </button>
+                  </div>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {g.athletes.map((a) => (
+                      <label
+                        key={a.id}
+                        className="flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm transition-colors hover:bg-surface-muted has-[:checked]:border-foreground/40 has-[:checked]:bg-surface-muted"
+                      >
+                        <input
+                          type="checkbox"
+                          name="convokedAthleteIds"
+                          value={a.id}
+                          checked={convoked.has(a.id)}
+                          onChange={(e) => toggleGroup([a.id], e.target.checked)}
+                          className="h-4 w-4 accent-foreground"
+                        />
+                        <span className="font-medium">{a.fullName}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </FormSection>
       )}

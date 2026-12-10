@@ -20,7 +20,7 @@ export default async function NewTrainingPage({
   const isTournament = team === "minivolley" && type === "torneo";
   const athletes = (await (await getActiveRepo()).listAthletes({ team }))
     .filter((a) => a.isActive)
-    .map((a) => ({ id: a.id, fullName: a.fullName }));
+    .map((a) => ({ id: a.id, fullName: a.fullName, category: a.category }));
 
   return (
     <div className="mx-auto max-w-3xl">

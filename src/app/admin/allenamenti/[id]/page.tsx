@@ -36,7 +36,7 @@ export default async function EditTrainingPage({ params }: { params: Promise<{ i
     repo.listTrainingOccurrencePlans(),
     repo.listAthletes({ team: training.team }),
   ]);
-  const athletes = teamAthletes.filter((a) => a.isActive).map((a) => ({ id: a.id, fullName: a.fullName }));
+  const athletes = teamAthletes.filter((a) => a.isActive).map((a) => ({ id: a.id, fullName: a.fullName, category: a.category }));
 
   const today = new Date();
   const todayStr = todayIso(today);

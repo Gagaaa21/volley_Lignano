@@ -191,3 +191,36 @@ test("Under 12/13: si assegna dall'elenco e nelle partite Under 14 compaiono com
     await deleteAthletes(page, [gina, anna]);
   }
 });
+
+test("Allenamento: «Tutta la categoria» spunta in blocco le atlete del gruppo e si può togliere", async ({ page }) => {
+  test.setTimeout(240_000);
+  await loginAsDev(page);
+  await switchTeam(page, "u14u15");
+
+  const tag = lettersTag();
+  const gina = `Gina Dodici ${tag}`;
+  const lia = `Lia Dodici ${tag}`;
+  const anna = `Anna Quattordici ${tag}`;
+  await addAthletes(page, [anna], "U14");
+  await addAthletes(page, [gina, lia], "U12");
+  try {
+    await page.goto("/admin/allenamenti/nuovo");
+    const group = page.locator('[data-convoked-group="U12"]');
+    const box = (name: string) => page.locator("[data-convoked-picker] label", { hasText: name }).locator("input");
+    await expect(group).toBeVisible();
+    await expect(group).toContainText("Under 12/13");
+    // Le Under 14 stanno in un altro gruppo: non vengono toccate.
+    await expect(group).not.toContainText(anna);
+
+    await group.getByRole("button", { name: "Tutta la categoria" }).click();
+    await expect(box(gina)).toBeChecked();
+    await expect(box(lia)).toBeChecked();
+    await expect(box(anna)).not.toBeChecked();
+
+    await group.getByRole("button", { name: "Togli tutta la categoria" }).click();
+    await expect(box(gina)).not.toBeChecked();
+    await expect(box(lia)).not.toBeChecked();
+  } finally {
+    await deleteAthletes(page, [gina, lia, anna]);
+  }
+});
