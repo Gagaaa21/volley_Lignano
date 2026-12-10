@@ -8,12 +8,12 @@ import { Input, Label, Select, Textarea, FieldError, FieldHint, FormActions, Tog
 import { CATEGORY_LABELS, MINIVOLLEY_GROUP_LABELS } from "@/lib/category";
 import { jerseyText, parseJerseyNumber } from "@/lib/jersey";
 import { saveAthleteAction, type AthleteFormState } from "./actions";
-import type { Athlete, Category, TrainingTeam } from "@/lib/types";
+import type { Athlete, AthleteCategory, TrainingTeam } from "@/lib/types";
 
 /** Un'altra atleta attiva che ha già un numero di maglia: serve ad avvisare se si sceglie lo stesso. */
 export interface TakenJersey {
   name: string;
-  category: Category | null;
+  category: AthleteCategory | null;
   jerseyNumber: number;
 }
 
@@ -79,6 +79,7 @@ export function AthleteForm({ athlete, team, taken = [] }: { athlete?: Athlete; 
               <option value="">Nessuna categoria</option>
               <option value="U14">{CATEGORY_LABELS.U14}</option>
               <option value="U15">{CATEGORY_LABELS.U15}</option>
+              <option value="U12">{CATEGORY_LABELS.U12}</option>
             </Select>
           </div>
           <JerseyNumberField defaultValue={athlete?.jerseyNumber ?? null} taken={taken} />

@@ -122,6 +122,13 @@ export type Category = "U14" | "U15";
 
 export const CATEGORIES: Category[] = ["U14", "U15"];
 
+/** Categoria di un'atleta: oltre a quelle delle partite c'è «U12/13» (la
+ * squadra che si allena soltanto, senza partite). Salvata come "U12". Nelle
+ * partite conta come Under 14 (vedi matchCategoryOf in lib/category.ts). */
+export type AthleteCategory = Category | "U12";
+
+export const ATHLETE_CATEGORIES: AthleteCategory[] = ["U14", "U15", "U12"];
+
 /** Gruppo di appartenenza dentro il Minivolley: due sedi (CDA) distinte,
  * analogo di Category ma per l'altro asse — si applica solo dentro
  * "minivolley", resta sempre null per u14u15. */
@@ -432,7 +439,7 @@ export interface Athlete {
   /** Squadra a cui appartiene. Category si applica solo dentro "u14u15": per
    * il Minivolley resta sempre null. */
   team: TrainingTeam;
-  category: Category | null;
+  category: AthleteCategory | null;
   /** Speculare a category ma per il Minivolley: resta sempre null dentro
    * "u14u15". Opzionale anche dentro Minivolley (assegnabile in un secondo
    * momento), come già avviene per category. */

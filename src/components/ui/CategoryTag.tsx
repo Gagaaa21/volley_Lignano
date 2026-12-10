@@ -1,7 +1,7 @@
 import type { HTMLAttributes } from "react";
 import { CATEGORY_LABELS, CATEGORY_SHORT, CATEGORY_SOLID } from "@/lib/category";
 import { cn } from "@/lib/cn";
-import type { Category } from "@/lib/types";
+import type { AthleteCategory } from "@/lib/types";
 
 const SIZES = {
   xs: "rounded px-1 py-px text-[10px] leading-[14px]",
@@ -21,7 +21,7 @@ export function CategoryTag({
   long = false,
   className,
   ...props
-}: Omit<HTMLAttributes<HTMLSpanElement>, "children"> & { category: Category | null; size?: keyof typeof SIZES; long?: boolean }) {
+}: Omit<HTMLAttributes<HTMLSpanElement>, "children"> & { category: AthleteCategory | null; size?: keyof typeof SIZES; long?: boolean }) {
   if (!category) return null;
   const name = CATEGORY_LABELS[category];
   return (

@@ -14,6 +14,12 @@ export interface ChangelogEntry {
 /** Dalla più recente alla più vecchia. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "categoria-u12-13",
+    date: "2026-12-10",
+    title: "Nuova categoria Under 12/13",
+    body: "Nell'anagrafica delle atlete, tra le categorie c'è ora «Under 12/13». Sceglierla sostituisce la categoria che l'atleta aveva prima. Nelle partite, nelle convocazioni, le Under 12/13 compaiono come Under 14.",
+  },
+  {
     id: "diretta-video-su-tocco",
     date: "2026-12-10",
     title: "Diretta: il video parte con un tocco",

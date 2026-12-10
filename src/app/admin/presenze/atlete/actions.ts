@@ -24,7 +24,7 @@ function revalidateAthletes() {
 
 const schema = z.object({
   fullName: z.string().min(1, "Inserisci nome e cognome."),
-  category: z.union([z.enum(["U14", "U15"]), z.null()]),
+  category: z.union([z.enum(["U14", "U15", "U12"]), z.null()]),
   group: z.union([z.enum(["lignano", "san_michele"]), z.null()]),
   notes: z.string().optional(),
   isActive: z.boolean(),
@@ -98,7 +98,7 @@ export async function saveAthleteAction(
 
 const bulkSchema = z.object({
   names: z.string().min(1, "Inserisci almeno un nominativo."),
-  category: z.union([z.enum(["U14", "U15"]), z.null()]),
+  category: z.union([z.enum(["U14", "U15", "U12"]), z.null()]),
 });
 
 export interface BulkAthleteFormState {

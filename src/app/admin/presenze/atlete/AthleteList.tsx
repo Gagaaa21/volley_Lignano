@@ -142,6 +142,14 @@ export function AthleteList({ athletes, team }: { athletes: Athlete[]; team: Tra
                 namesByJersey={namesByJersey}
               />
               <AthleteGroup
+                label={categoryLabel("U12")}
+                dotClass={categoryDotClass("U12")}
+                tone="u14"
+                athletes={filtered.filter((a) => a.category === "U12")}
+                withJersey={withJersey}
+                namesByJersey={namesByJersey}
+              />
+              <AthleteGroup
                 label={categoryLabel(null)}
                 dotClass={categoryDotClass(null)}
                 tone="neutral"

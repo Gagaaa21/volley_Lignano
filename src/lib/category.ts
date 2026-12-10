@@ -1,31 +1,36 @@
-import type { Category, MinivolleyGroup, TrainingColor } from "@/lib/types";
+import type { AthleteCategory, Category, MinivolleyGroup, TrainingColor } from "@/lib/types";
 
-export const CATEGORY_LABELS: Record<Category, string> = {
+export const CATEGORY_LABELS: Record<AthleteCategory, string> = {
   U14: "Under 14",
   U15: "Under 15",
+  U12: "Under 12/13",
 };
 
-export const CATEGORY_DOT: Record<Category, string> = {
+export const CATEGORY_DOT: Record<AthleteCategory, string> = {
   U14: "bg-[var(--color-u14)]",
   U15: "bg-[var(--color-u15)]",
+  U12: "bg-[var(--color-training-orange)]",
 };
 
 /** Sigla corta, per le etichette strette (una cella del calendario, una riga d'elenco). */
-export const CATEGORY_SHORT: Record<Category, string> = {
+export const CATEGORY_SHORT: Record<AthleteCategory, string> = {
   U14: "U14",
   U15: "U15",
+  U12: "U12/13",
 };
 
 /** Etichetta piena (testo bianco): la categoria si legge anche da lontano e senza distinguere i colori. */
-export const CATEGORY_SOLID: Record<Category, string> = {
+export const CATEGORY_SOLID: Record<AthleteCategory, string> = {
   U14: "bg-[var(--color-u14-solid)]",
   U15: "bg-[var(--color-u15-solid)]",
+  U12: "bg-[var(--color-training-orange)]",
 };
 
 /** Gli stessi due colori pieni, per i PDF (RGB 0-255). */
-export const CATEGORY_RGB: Record<Category, [number, number, number]> = {
+export const CATEGORY_RGB: Record<AthleteCategory, [number, number, number]> = {
   U14: [15, 118, 110],
   U15: [109, 40, 217],
+  U12: [234, 88, 12],
 };
 
 /** Il filtro «?cat=» delle pagine: U14, U15 oppure tutte (qualunque altro valore). */
@@ -33,9 +38,10 @@ export function parseCategoryFilter(value: string | null | undefined): "all" | C
   return value === "U14" || value === "U15" ? value : "all";
 }
 
-export const CATEGORY_BADGE: Record<Category, string> = {
+export const CATEGORY_BADGE: Record<AthleteCategory, string> = {
   U14: "bg-[var(--color-u14-soft)] text-[var(--color-u14-strong)]",
   U15: "bg-[var(--color-u15-soft)] text-[var(--color-u15-strong)]",
+  U12: "bg-[var(--color-training-orange-soft)] text-[var(--color-training-orange-strong)]",
 };
 
 export const TRAINING_BADGE = "bg-[var(--color-training-soft)] text-[var(--color-training-strong)]";
@@ -96,24 +102,30 @@ export const NO_CATEGORY_DOT = "bg-foreground/25";
  * scelta di design. */
 export const MATCH_NO_CATEGORY_LABEL = "Partita";
 
-export function categoryLabel(category: Category | null): string {
+export function categoryLabel(category: AthleteCategory | null): string {
   return category ? CATEGORY_LABELS[category] : NO_CATEGORY_LABEL;
 }
 
-export function categoryBadgeClass(category: Category | null): string {
+export function categoryBadgeClass(category: AthleteCategory | null): string {
   return category ? CATEGORY_BADGE[category] : NO_CATEGORY_BADGE;
 }
 
-export function categoryDotClass(category: Category | null): string {
+export function categoryDotClass(category: AthleteCategory | null): string {
   return category ? CATEGORY_DOT[category] : NO_CATEGORY_DOT;
+}
+
+/** Nelle partite le Under 12/13 contano come Under 14: la squadra non gioca
+ * partite, le sue atlete si convocano con le Under 14. Le altre restano come sono. */
+export function matchCategoryOf(category: AthleteCategory | null): Category | null {
+  return category === "U12" ? "U14" : category;
 }
 
 /**
  * Chi si può convocare in una partita di quella categoria: in Under 15 giocano anche le Under 14 (più giovani), in Under 14 le
  * Under 15 no. Senza categoria (della partita o dell'atleta) non si esclude nessuna.
  */
-export function canPlayInCategory(athlete: Category | null, match: Category | null): boolean {
-  return !(match === "U14" && athlete === "U15");
+export function canPlayInCategory(athlete: AthleteCategory | null, match: Category | null): boolean {
+  return !(match === "U14" && matchCategoryOf(athlete) === "U15");
 }
 
 /**
@@ -121,15 +133,16 @@ export function canPlayInCategory(athlete: Category | null, match: Category | nu
  * (le Under 14 in una partita Under 15), 2 senza categoria, 3 chi non può giocare (le Under 15 in una partita Under 14).
  * Una partita senza categoria tiene tutte insieme.
  */
-export function callUpGroup(athlete: Category | null, match: Category | null): 0 | 1 | 2 | 3 {
+export function callUpGroup(athlete: AthleteCategory | null, match: Category | null): 0 | 1 | 2 | 3 {
   if (!match) return 0;
   if (!canPlayInCategory(athlete, match)) return 3;
-  if (athlete === match) return 0;
-  return athlete ? 1 : 2;
+  const playing = matchCategoryOf(athlete);
+  if (playing === match) return 0;
+  return playing ? 1 : 2;
 }
 
 /** L'elenco delle convocazioni con prima la categoria della partita (vedi callUpGroup); dentro ogni gruppo l'ordine resta quello di partenza. */
-export function orderForCallUps<T extends { category: Category | null }>(athletes: readonly T[], match: Category | null): T[] {
+export function orderForCallUps<T extends { category: AthleteCategory | null }>(athletes: readonly T[], match: Category | null): T[] {
   return athletes
     .map((athlete, index) => ({ athlete, index, group: callUpGroup(athlete.category, match) }))
     .sort((a, b) => a.group - b.group || a.index - b.index)

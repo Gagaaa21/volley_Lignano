@@ -341,7 +341,8 @@ create table if not exists athletes (
   -- Squadra a cui appartiene. category si applica solo dentro "u14u15": per
   -- il Minivolley resta sempre null.
   team text not null default 'u14u15' check (team in ('u14u15', 'minivolley')),
-  category text check (category in ('U14', 'U15')),
+  -- 'U12' = Under 12/13 (si allena soltanto; nelle partite conta come U14).
+  category text check (category in ('U14', 'U15', 'U12')),
   -- Gruppo di appartenenza dentro il Minivolley (due sedi: Lignano
   -- Sabbiadoro e San Michele al Tagliamento), analogo di category ma un
   -- campo distinto: category ha già un vincolo CHECK limitato a
@@ -948,3 +949,7 @@ create index if not exists site_editor_log_at_idx on public.site_editor_log (at 
 create index if not exists site_editor_log_table_idx on public.site_editor_log (table_name, at desc);
 alter table public.site_editor_log enable row level security;
 revoke all on public.site_editor_log from anon, authenticated;
+
+-- Categoria atlete: aggiunta «U12» (Under 12/13).
+alter table athletes drop constraint if exists athletes_category_check;
+alter table athletes add constraint athletes_category_check check (category in ('U14', 'U15', 'U12'));

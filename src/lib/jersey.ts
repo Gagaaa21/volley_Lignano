@@ -5,7 +5,7 @@
  * condividono e come riconoscere la colonna ancora da creare su Supabase.
  */
 
-import type { Category } from "@/lib/types";
+import type { AthleteCategory, Category } from "@/lib/types";
 
 /** Il numero più alto che si scrive sulla maglia (a referto sono due cifre). */
 export const JERSEY_NUMBER_MAX = 99;
@@ -88,7 +88,7 @@ export interface RegistryNumber {
   /** Il numero come testo, così come si scrive nelle formazioni. */
   number: string;
   name: string;
-  category: Category | null;
+  category: AthleteCategory | null;
 }
 
 /** I numeri da proporre, divisi tra le convocate della partita collegata e le altre. */
