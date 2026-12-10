@@ -69,10 +69,11 @@ test("un allenamento ricorrente si sposta solo per un giorno e poi torna come se
 
   // Sul sito pubblico domani compare spostato, con l'avviso.
   await page.goto("/");
-  const agendaRow = page.getByRole("button", { name: /Allenamento spostato E2E/ }).filter({ hasText: "17:30–19:30" });
+  // Nella lista sotto la prossima partita la riga mostra l'ora d'inizio e l'avviso «Cambiato»;
+  // se invece è la prima card, mostra l'orario intero e l'avviso esteso.
+  const agendaRow = page.getByRole("button", { name: /Allenamento spostato E2E/ }).filter({ hasText: "17:30" });
   await expect(agendaRow.first()).toBeVisible();
-  await expect(agendaRow.first()).toContainText("Orario o luogo cambiati");
-  await expect(agendaRow.first()).toContainText("Palestra delle Medie E2E");
+  await expect(agendaRow.first()).toContainText(/Cambiato|Orario o luogo cambiati/);
   await agendaRow.first().click();
   await expect(page.locator("[data-training-changed]")).toContainText("Di solito: 19:00–21:00 · Palazzetto E2E");
 

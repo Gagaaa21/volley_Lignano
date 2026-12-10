@@ -215,6 +215,11 @@ export function UpcomingPanel({
                   <span className={cn("line-clamp-2 min-w-0 flex-1 text-sm font-semibold leading-snug", match ? "text-sea-950" : "text-foreground group-hover:text-primary")}>
                     {eventLabel(event)}
                   </span>
+                  {event.kind === "training" && event.usual && (
+                    <span className="shrink-0 rounded-full bg-warning-soft px-2 py-px text-[12px] font-semibold text-warning">
+                      Cambiato
+                    </span>
+                  )}
                   <span className={cn("tabular shrink-0 text-sm", match ? "text-sea-900" : "text-muted-foreground")}>
                     {event.kind === "training" ? event.startTime : event.time}
                   </span>
