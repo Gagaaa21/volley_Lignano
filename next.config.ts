@@ -51,6 +51,8 @@ const nextConfig: NextConfig = {
         { source: "/calendario", destination: "/nuovo/calendario" },
         { source: "/classifica", destination: "/nuovo/classifica" },
         { source: "/diretta", destination: "/nuovo/diretta" },
+        { source: "/locandina", destination: "/nuovo/locandina" },
+        { source: "/squadra/:cat", destination: "/nuovo/squadra/:cat" },
         { source: "/minivolley", destination: "/nuovo/minivolley" },
         { source: "/minivolley/calendario", destination: "/nuovo/minivolley/calendario" },
         { source: "/minivolley/presenze", destination: "/nuovo/minivolley/presenze" },

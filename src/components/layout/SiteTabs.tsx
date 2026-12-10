@@ -31,12 +31,24 @@ export function siteTabHref(tab: SiteTab, options: { cat?: string } = {}): strin
   return query ? `/?${query}` : "/";
 }
 
-export function SiteTabs({ active, cat, variant }: { active: SiteTab; cat?: string; variant: "header" | "bar" }) {
+export function SiteTabs({
+  active,
+  cat,
+  variant,
+  hidden = [],
+}: {
+  active: SiteTab;
+  cat?: string;
+  variant: "header" | "bar";
+  /** Schede nascoste dal Developer nell'Editor del sito (Classifica, Bilancio, Diretta): il Calendario c'è sempre. */
+  hidden?: readonly string[];
+}) {
   const label = "Sezioni del sito";
+  const items = ITEMS.filter((item) => item.id === "calendario" || !hidden.includes(item.id));
   if (variant === "header") {
     return (
       <nav aria-label={label} data-site-tabs="header" className="hidden items-center gap-0.5 rounded-full bg-muted/80 p-1 shadow-[inset_0_1px_3px_rgba(15,35,70,0.14)] ring-1 ring-black/[0.04] md:flex">
-        {ITEMS.map((item) => {
+        {items.map((item) => {
           const Icon = item.icon;
           const current = item.id === active;
           return (
@@ -69,8 +81,8 @@ export function SiteTabs({ active, cat, variant }: { active: SiteTab; cat?: stri
         data-site-tabs="bar"
         className="glass fixed inset-x-3 bottom-[calc(0.65rem+env(safe-area-inset-bottom,0px))] z-40 mx-auto max-w-md rounded-[2rem] md:hidden"
       >
-        <ul className="grid grid-cols-4 gap-1 p-1.5">
-          {ITEMS.map((item) => {
+        <ul className="grid gap-1 p-1.5" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
+          {items.map((item) => {
             const Icon = item.icon;
             const current = item.id === active;
             return (

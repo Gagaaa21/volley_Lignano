@@ -7,7 +7,8 @@ import { requireDev } from "@/lib/auth/guard";
 import { notifyAdmins, notifyCalendarChange } from "@/lib/push";
 import { refreshFederation } from "@/lib/federation/refresh";
 import { isAllowedFederationUrl } from "@/lib/federation/url";
-import { NOTIFY_PROMPT_COOLDOWN_MS, NOTIFY_PROMPT_SETTING } from "@/lib/notifyPrompt";
+import { NOTIFY_PROMPT_SETTING } from "@/lib/notifyPrompt";
+import { rule } from "@/lib/rules";
 import { PUBLIC_CALENDAR_TAG } from "@/lib/publicCalendarData";
 import { ADMIN_PAGES, TEAMS, type AdminPage, type TrainingTeam } from "@/lib/types";
 
@@ -212,7 +213,7 @@ export async function requestNotificationPromptAction(): Promise<NotificationPro
     const repo = await getRepo();
     const last = await repo.getAppSetting(NOTIFY_PROMPT_SETTING);
     if (last) {
-      const waitMs = NOTIFY_PROMPT_COOLDOWN_MS - (Date.now() - Date.parse(last));
+      const waitMs = rule("notifyPromptCooldownMinutes") * 60_000 - (Date.now() - Date.parse(last));
       if (waitMs > 0) {
         return {
           error: `Hai già inviato la richiesta da poco: attendi ancora ${Math.ceil(waitMs / 60_000)} minuti, altrimenti chi l'ha appena chiusa se la ritrova subito.`,

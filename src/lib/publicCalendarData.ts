@@ -1,5 +1,6 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
+import { rule } from "@/lib/rules";
 import { getRepo } from "@/lib/db";
 import { isAttendanceSessionCounted } from "@/lib/minivolleyAttendance";
 import type { StandingRow } from "@/lib/federation/types";
@@ -196,7 +197,6 @@ export const getPublicSeasonRecord = unstable_cache(
 );
 
 /** Oltre questo tempo senza una lettura riuscita la classifica si dichiara non aggiornata. */
-const STANDINGS_STALE_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** Classifica del girone di una categoria, letta dalla federazione. */
 export interface PublicStandings {
@@ -249,7 +249,7 @@ export const getPublicStandings = unstable_cache(
         started: girone.standings.some((row) => row.played > 0) || girone.matches.some((match) => match.homeSets !== null),
         firstMatchDate: dates[0] ?? null,
         fetchedAt: snapshot.fetchedAt,
-        stale: snapshot.fetchedAt !== null && Date.now() - Date.parse(snapshot.fetchedAt) > STANDINGS_STALE_AFTER_MS,
+        stale: snapshot.fetchedAt !== null && Date.now() - Date.parse(snapshot.fetchedAt) > rule("standingsStaleDays") * 24 * 60 * 60 * 1000,
         sourceUrl: source.url,
       });
     }

@@ -8,9 +8,6 @@ import {
   Binoculars,
   CalendarX2,
   Car,
-  Clock,
-  Home,
-  Plane,
   CheckCircle2,
   ChevronRight,
   ClipboardCheck,
@@ -21,7 +18,6 @@ import {
   Stethoscope,
   Swords,
   Users,
-  Volleyball,
 } from "lucide-react";
 import { getActiveRepo } from "@/lib/db";
 import { requireStaff, resolveActiveTeam, getVisiblePages } from "@/lib/auth/guard";
@@ -31,7 +27,7 @@ import { eventHasPassed, expandTrainings, matchHasPassed, matchTitle, matchesToE
 import { categoryDotClass, MATCH_NO_CATEGORY_LABEL, trainingDotClass } from "@/lib/category";
 import { cn } from "@/lib/cn";
 import { CategoryTag } from "@/components/ui/CategoryTag";
-import { Countdown } from "@/components/dashboard/Countdown";
+import { Court, ClockCountdown } from "@/app/nuovo/Stage";
 import { StatTile } from "@/components/ui/StatTile";
 import { SectionHeading } from "@/components/ui/PageHeader";
 import { LinkButton } from "@/components/ui/LinkButton";
@@ -187,27 +183,74 @@ export default async function AdminDashboardPage({
         </div>
       )}
 
-      <header className="mb-7 sm:mb-9">
-        <p className="eyebrow">{format(today, "EEEE d MMMM", { locale: it })}</p>
-        <h1 className="display-wide mt-2 text-[2rem] leading-[1.05] text-foreground sm:text-[2.5rem]">
-          Ciao, {session.fullName.split(" ")[0]}
-        </h1>
-        <p className="mt-2 text-[15px] text-muted-foreground">{summary}</p>
-      </header>
+      <section className="lgp-stage vl2-stage" data-page-head data-dashboard-stage>
+        <Court />
+        <div className="lgp-stage-in vl2-stage-in">
+          <p className="lgp-today">{format(today, "EEEE d MMMM", { locale: it })}</p>
+          <h1 className="vl2-greet">Ciao, {session.fullName.split(" ")[0]}</h1>
+          <p className="vl2-summary">{summary}</p>
 
-      {quickActions.length > 0 && (
-        <div className="-mt-2 mb-6 flex flex-wrap gap-2" data-dashboard-quick>
-          {quickActions.map((action) => {
-            const Icon = action.icon;
-            return (
-              <LinkButton key={action.href} href={action.href} variant="outline" size="sm">
-                <Icon className="h-4 w-4" />
-                {action.label}
-              </LinkButton>
-            );
-          })}
+          {nextMatchRow && nextMatchShortcuts && (
+            <div className="vl2-next" data-dashboard-next-match>
+              <div className="lgp-kicker">
+                <span>Prossima partita</span>
+                {nextMatchRow.category && <span data-glass>{nextMatchRow.category === "U14" ? "Under 14" : "Under 15"}</span>}
+                <span data-glass>{nextMatchRow.isHome ? "In casa" : "Trasferta"}</span>
+              </div>
+              <Link prefetch={false} href={`/admin/partite/${nextMatchRow.id}`} className="vl2-vs">
+                {matchTitle(nextMatchRow)}
+              </Link>
+              <ClockCountdown at={nextMatchRow.matchDate.slice(0, 16)} durationMinutes={150} />
+              <p className="lgp-when">
+                <b>
+                  {format(parseISO(nextMatchRow.matchDate.slice(0, 10)), "EEEE d MMMM", { locale: it })} · {nextMatchRow.matchDate.slice(11, 16)}
+                </b>
+                <span>
+                  <MapPin size={15} aria-hidden /> {nextMatchRow.location}
+                </span>
+              </p>
+              <div className="lgp-actions">
+                <LinkButton href={`/admin/partite/${nextMatchRow.id}`} size="sm" variant="onDarkSolid" data-next-match-callups>
+                  <ShieldCheck className="h-4 w-4" />
+                  Convocazioni
+                </LinkButton>
+                {nextMatchShortcuts.absences && (
+                  <LinkButton href={`/admin/assenze/partita/${nextMatchRow.id}`} size="sm" variant="onDark" data-next-match-absences>
+                    <CalendarX2 className="h-4 w-4" />
+                    Assenze{nextMatchAbsent > 0 ? ` (${nextMatchAbsent})` : ""}
+                  </LinkButton>
+                )}
+                {nextMatchShortcuts.trip && (
+                  <LinkButton href={`/admin/trasferte/${nextMatchRow.id}`} size="sm" variant="onDark" data-next-match-trip>
+                    <Car className="h-4 w-4" />
+                    Trasferta
+                  </LinkButton>
+                )}
+                {nextMatchShortcuts.scout && (
+                  <LinkButton href={`/admin/scout/${nextMatchRow.id}`} size="sm" variant="onDark" data-next-match-scout>
+                    <Binoculars className="h-4 w-4" />
+                    Scout
+                  </LinkButton>
+                )}
+              </div>
+            </div>
+          )}
+
+          {quickActions.length > 0 && (
+            <div className="vl2-quick" data-dashboard-quick>
+              {quickActions.map((action) => {
+                const Icon = action.icon;
+                return (
+                  <LinkButton key={action.href} href={action.href} variant="onDark" size="sm">
+                    <Icon className="h-4 w-4" />
+                    {action.label}
+                  </LinkButton>
+                );
+              })}
+            </div>
+          )}
         </div>
-      )}
+      </section>
 
       {portalTodo > 0 && (
         <Link prefetch={false}
@@ -263,99 +306,6 @@ export default async function AdminDashboardPage({
               </LinkButton>
             ) : null,
           )}
-        </section>
-      )}
-
-      {nextMatchRow && nextMatchShortcuts && (
-        <section className="hero-card mb-6 p-5 sm:p-7" data-dashboard-next-match>
-          <Volleyball className="pointer-events-none absolute -bottom-10 -right-8 -z-10 h-56 w-56 text-white/[0.07]" aria-hidden />
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="eyebrow !text-sand-300">Prossima partita</p>
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/14 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] ring-1 ring-white/20">
-              {nextMatchRow.isHome ? <Home className="h-3 w-3" /> : <Plane className="h-3 w-3" />}
-              {nextMatchRow.isHome ? "Casa" : "Trasferta"}
-            </span>
-            {nextMatchRow.category && (
-              <span className="rounded-full bg-sand-300 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.08em] text-sea-900">
-                {nextMatchRow.category === "U14" ? "Under 14" : "Under 15"}
-              </span>
-            )}
-            <Countdown at={nextMatchRow.matchDate} className="ml-auto rounded-full bg-white px-3 py-1 text-xs font-extrabold text-sea-700 shadow-sm" />
-          </div>
-          <div className="mt-4 flex items-stretch gap-4 sm:gap-6">
-            <div className="grid w-[4.75rem] shrink-0 place-items-center rounded-2xl bg-white/12 px-2 py-2 text-center ring-1 ring-white/20 sm:w-24">
-              <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-white/75">
-                {format(parseISO(nextMatchRow.matchDate.slice(0, 10)), "EEE", { locale: it })}
-              </span>
-              <span className="display-wide tabular -my-0.5 text-[2.6rem] leading-none sm:text-[3.2rem]">
-                {format(parseISO(nextMatchRow.matchDate.slice(0, 10)), "d")}
-              </span>
-              <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-sand-300">
-                {format(parseISO(nextMatchRow.matchDate.slice(0, 10)), "MMM", { locale: it })}
-              </span>
-            </div>
-            <div className="min-w-0 flex-1">
-              <Link
-                prefetch={false}
-                href={`/admin/partite/${nextMatchRow.id}`}
-                className="display-wide block text-[1.6rem] leading-[1.08] hover:underline sm:text-[2.1rem]"
-              >
-                {matchTitle(nextMatchRow)}
-              </Link>
-              <p className="mt-2 flex items-center gap-1.5 text-lg font-extrabold text-sand-300 sm:text-xl">
-                <Clock className="h-4 w-4" />
-                <span className="tabular">{nextMatchRow.matchDate.slice(11, 16)}</span>
-              </p>
-              <p className="mt-0.5 flex items-start gap-1.5 text-[13px] text-white/80">
-                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                <span className="min-w-0">{nextMatchRow.location}</span>
-              </p>
-            </div>
-          </div>
-          <div className="mt-5 flex flex-wrap gap-2">
-            <LinkButton
-              href={`/admin/partite/${nextMatchRow.id}`}
-              size="sm"
-              variant="onDarkSolid"
-              data-next-match-callups
-            >
-              <ShieldCheck className="h-4 w-4" />
-              Convocazioni
-            </LinkButton>
-            {nextMatchShortcuts.absences && (
-              <LinkButton
-                href={`/admin/assenze/partita/${nextMatchRow.id}`}
-                size="sm"
-                variant="onDark"
-                data-next-match-absences
-              >
-                <CalendarX2 className="h-4 w-4" />
-                Assenze{nextMatchAbsent > 0 ? ` (${nextMatchAbsent})` : ""}
-              </LinkButton>
-            )}
-            {nextMatchShortcuts.trip && (
-              <LinkButton
-                href={`/admin/trasferte/${nextMatchRow.id}`}
-                size="sm"
-                variant="onDark"
-                data-next-match-trip
-              >
-                <Car className="h-4 w-4" />
-                Trasferta
-              </LinkButton>
-            )}
-            {nextMatchShortcuts.scout && (
-              <LinkButton
-                href={`/admin/scout/${nextMatchRow.id}`}
-                size="sm"
-                variant="onDark"
-                data-next-match-scout
-              >
-                <Binoculars className="h-4 w-4" />
-                Scout
-              </LinkButton>
-            )}
-          </div>
         </section>
       )}
 

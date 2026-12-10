@@ -528,7 +528,7 @@ test("manifesto: ogni pagina riservata, API e azione del codice è censita con u
   expect(pageGaps).toEqual({ unmapped: [], stale: [] });
   expect(apiGaps).toEqual({ unmapped: [], stale: [] });
   expect(actionGaps).toEqual({ unmapped: [], stale: [] });
-  expect([surface.pages.length, surface.apis.length, surface.actions.length]).toEqual([54, 26, 79]);
+  expect([surface.pages.length, surface.apis.length, surface.actions.length]).toEqual([55, 26, 88]);
   expect(new Set(MANIFEST.map((e) => `${e.kind}:${e.id}`)).size).toBe(MANIFEST.length);
 });
 

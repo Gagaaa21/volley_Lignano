@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Saira_Condensed } from "next/font/google";
 import { FlaskConical, LogOut } from "lucide-react";
 import { requireStaff, activeTeam, getOwnStaff, getVisiblePages } from "@/lib/auth/guard";
 import { AdminHeader } from "@/components/layout/AdminHeader";
@@ -8,6 +9,10 @@ import { isDemoMode } from "@/lib/db";
 import { exitTestModeAction } from "@/app/admin/test-mode/actions";
 import { TEAMS } from "@/lib/types";
 import "./admin-2.css";
+import "@/app/nuovo/palazzetto.css";
+import "./admin-palazzetto.css";
+
+const saira = Saira_Condensed({ variable: "--font-saira", subsets: ["latin"], weight: ["600", "700", "800"] });
 
 // Nel progetto del sito 2.0 (anteprime Vercel o VL_NEW_DESIGN=1) l'area riservata prende il nuovo stile; in produzione resta com'è.
 const NEW_DESIGN = process.env.VERCEL_ENV === "preview" || process.env.VL_NEW_DESIGN === "1";
@@ -30,7 +35,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const team = allowedTeams.includes(requestedTeam) ? requestedTeam : (allowedTeams[0] ?? "u14u15");
 
   return (
-    <div data-team={team} className={NEW_DESIGN ? "vl2-admin app-surface flex min-h-screen flex-col" : "app-surface ambient flex min-h-screen flex-col"}>
+    <div data-team={team} className={NEW_DESIGN ? `vl2-admin vl2-pal ${saira.variable} app-surface flex min-h-screen flex-col` : "app-surface ambient flex min-h-screen flex-col"}>
       <AdminHeader session={session} allowedPages={allowedPages} allowedTeams={allowedTeams} activeTeam={team} design2={NEW_DESIGN} />
       <Tour session={session} allowedPages={allowedPages} allowedTeams={allowedTeams} activeTeam={team} />
       {session.testMode && (

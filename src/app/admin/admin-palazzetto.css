@@ -1,0 +1,267 @@
+/*
+ * Area riservata — prova dello stile «Palazzetto» del sito pubblico (palazzetto.css): testata e titoli di pagina sul palco blu notte → viola,
+ * campo da pallavolo disegnato sulla home, conto alla rovescia a caselle, titoli in Saira Condensed, barra in basso di vetro chiaro
+ * con la pillola colorata. Si aggiunge ad admin-2.css (stessa classe `vl2-admin`, in più `vl2-pal`) e non cambia nessuna funzione.
+ */
+
+.vl2-pal {
+  --lg-head: var(--font-saira), "Arial Narrow", system-ui, sans-serif;
+  --font-display: var(--font-saira), "Arial Narrow", system-ui, sans-serif;
+  --p-stage:
+    radial-gradient(120% 70% at 50% 112%, rgb(124 58 237 / 0.55), transparent 62%),
+    linear-gradient(170deg, #0a1240 0%, #17257a 42%, #3d27b8 76%, #5b2fd6 100%);
+  --p-glass: rgb(255 255 255 / 0.12);
+  --p-glass-line: rgb(255 255 255 / 0.22);
+  --pg-bg: #eef1fb;
+  --pg-primary: #3b46dc;
+  --pg-primary-soft: #eceeff;
+  --primary-hover: #2f39c0;
+  --primary-soft-hover: #dfe2ff;
+  --primary-strong: #1a1f7a;
+  --ring: #5b4fe8;
+  --gradient-primary: linear-gradient(135deg, #3b46dc, #6a3be0);
+  overflow-x: clip;
+}
+.vl2-pal :where(h1, h2, h3, .display-wide, .font-display) {
+  font-stretch: 100%;
+}
+.vl2-pal .display-wide {
+  letter-spacing: 0;
+}
+
+/* ——— Testata: il blu notte del palco, senza gli angoli a foglio ——— */
+.vl2-pal .vl2-hd {
+  background: #0a1240;
+  padding-bottom: 8px;
+}
+.vl2-pal .vl2-hd::after {
+  display: none;
+}
+.vl2-pal .vl2-hd [data-tour="team-switcher"] button:disabled {
+  color: #2a2f9e;
+}
+.vl2-pal .vl2-g {
+  background: linear-gradient(135deg, #8b5cf6, #3b46dc);
+  border-color: rgb(255 255 255 / 0.85);
+}
+
+/* ——— Titolo di pagina: una fascia di palco con il campo disegnato in fondo ——— */
+.vl2-pal [data-page-head]:not(.vl2-stage) {
+  --foreground: #ffffff;
+  --muted-foreground: rgb(255 255 255 / 0.78);
+  --primary: #ffffff;
+  --primary-foreground: #232a8f;
+  --border: rgb(255 255 255 / 0.3);
+  --card: rgb(255 255 255 / 0.12);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100vw;
+  margin: -1.5rem 0 22px calc(50% - 50vw);
+  padding: 20px max(1rem, calc(50vw - 50% + 1rem)) 46px;
+  border-radius: 0 0 30px 30px;
+  background: var(--p-stage);
+  color: #fff;
+}
+.vl2-pal [data-page-head]:not(.vl2-stage)::before {
+  content: "";
+  position: absolute;
+  inset: auto -10% 0;
+  z-index: -1;
+  height: 52px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120' preserveAspectRatio='none'><path d='M120 0 L280 0 L400 120 L0 120 Z' fill='white' fill-opacity='0.05'/><path d='M120 0 L0 120 M280 0 L400 120 M60 60 H340' stroke='white' stroke-opacity='0.3' stroke-width='1.4' fill='none' vector-effect='non-scaling-stroke'/></svg>")
+    center bottom / 100% 100% no-repeat;
+}
+.vl2-pal [data-page-head]:not(.vl2-stage) h1 {
+  font-family: var(--lg-head);
+  font-size: 2.35rem;
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.005em;
+}
+.vl2-pal [data-page-head]:not(.vl2-stage) .eyebrow {
+  color: rgb(255 255 255 / 0.78);
+}
+.vl2-pal [data-page-head]:not(.vl2-stage) p {
+  color: rgb(255 255 255 / 0.8);
+}
+.vl2-pal [data-page-head]:not(.vl2-stage) a:not([class*="glass"]),
+.vl2-pal [data-page-head]:not(.vl2-stage) button:not([class*="glass"]) {
+  color: inherit;
+}
+@media (min-width: 640px) {
+  .vl2-pal [data-page-head]:not(.vl2-stage) h1 {
+    font-size: 3rem;
+  }
+}
+
+/* ——— Home: il palco ——— */
+.vl2-pal .vl2-stage {
+  width: 100vw;
+  margin: -1.5rem 0 24px calc(50% - 50vw);
+  padding: 22px max(1rem, calc(50vw - 50% + 1rem)) 34px;
+  border-radius: 0 0 32px 32px;
+}
+.vl2-pal .vl2-stage-in {
+  justify-items: stretch;
+  text-align: left;
+}
+.vl2-pal .vl2-stage .lgp-today {
+  font-size: 0.9rem;
+}
+.vl2-pal .vl2-greet {
+  margin-top: 4px;
+  font-family: var(--lg-head);
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 0.98;
+  text-transform: uppercase;
+}
+.vl2-pal .vl2-summary {
+  margin-top: 8px;
+  max-width: 34ch;
+  font-size: 0.9375rem;
+  color: rgb(255 255 255 / 0.78);
+}
+.vl2-pal .vl2-next {
+  display: grid;
+  justify-items: center;
+  margin-top: 22px;
+  padding: 18px 14px 16px;
+  border-radius: 26px;
+  background: rgb(6 10 40 / 0.4);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 0 1px var(--p-glass-line);
+  text-align: center;
+}
+.vl2-pal .vl2-next .lgp-kicker {
+  margin-top: 0;
+}
+.vl2-pal .vl2-next .lgp-kicker span[data-glass] {
+  background: var(--p-glass);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px var(--p-glass-line);
+}
+.vl2-pal .vl2-vs {
+  margin-top: 14px;
+  font-family: var(--lg-head);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.02;
+  text-transform: uppercase;
+  color: #fff;
+}
+.vl2-pal .vl2-next .lgp-clock {
+  margin-top: 16px;
+}
+.vl2-pal .vl2-next .lgp-cell {
+  background: rgb(6 10 40 / 0.5);
+}
+.vl2-pal .vl2-next .lgp-when {
+  width: 100%;
+  background: rgb(6 10 40 / 0.5);
+}
+.vl2-pal .vl2-next .lgp-actions {
+  margin-top: 14px;
+}
+.vl2-pal .vl2-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.vl2-pal .vl2-quick a {
+  min-height: 44px;
+}
+.vl2-pal .vl2-stage .lgp-net {
+  display: none;
+}
+
+/* ——— Le avvisi e i riquadri sotto il palco: angoli più morbidi, titoli di sezione condensati ——— */
+.vl2-pal [data-tour="dashboard-stats"] > * {
+  border-radius: 26px;
+}
+.vl2-pal [data-tour="dashboard-stats"] .tabular,
+.vl2-pal [data-stat-card] .tabular {
+  font-family: var(--lg-head);
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 0.95;
+}
+.vl2-pal h2.font-display {
+  font-size: 1.55rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.vl2-pal [data-dashboard-today],
+.vl2-pal [data-tour="dashboard-official-results"],
+.vl2-pal [data-dashboard-certificates] {
+  border-radius: 22px;
+}
+
+/* ——— Barra in basso: vetro chiaro con la voce attiva a pillola colorata, il «＋» in viola ——— */
+.vl2-pal .vl2-dock {
+  border: 1px solid rgb(255 255 255 / 0.95);
+  background: rgb(255 255 255 / 0.78);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
+  box-shadow: 0 18px 36px -14px rgb(30 40 120 / 0.5), inset 0 1px 0 #fff;
+}
+.vl2-pal .vl2-dock-item {
+  color: #566086;
+}
+.vl2-pal .vl2-dock-item[aria-current="page"] {
+  color: #fff;
+  background: linear-gradient(135deg, #3b46dc, #7a45e6);
+  box-shadow: 0 8px 16px -8px rgb(91 47 214 / 0.8);
+}
+.vl2-pal .vl2-dock-item[aria-expanded="true"] {
+  color: #3b46dc;
+}
+.vl2-pal .vl2-fab {
+  border-color: #fff;
+  background: linear-gradient(135deg, #3b46dc, #8b4df0);
+  box-shadow: 0 0 0 5px rgb(255 255 255 / 0.92), 0 14px 22px -6px rgb(91 47 214 / 0.65);
+}
+.vl2-pal .vl2-create-ico {
+  background: linear-gradient(135deg, #3b46dc, #7a45e6);
+}
+.vl2-pal .vl2-sheet-title {
+  font-family: var(--lg-head);
+  font-size: 1.6rem;
+  text-transform: uppercase;
+}
+.vl2-pal .vl2-pend[data-pending="true"] {
+  background: rgb(59 70 220 / 0.14);
+}
+
+@media (min-width: 640px) {
+  .vl2-pal [data-page-head]:not(.vl2-stage),
+  .vl2-pal .vl2-stage {
+    margin-top: -2.25rem;
+  }
+  .vl2-pal .vl2-greet {
+    font-size: 4rem;
+  }
+}
+@media (min-width: 1024px) {
+  .vl2-pal .vl2-next {
+    max-width: 520px;
+  }
+}
+@media (max-width: 360px) {
+  .vl2-pal .vl2-greet {
+    font-size: 2.5rem;
+  }
+  .vl2-pal .vl2-vs {
+    font-size: 1.7rem;
+  }
+}
+@media print {
+  .vl2-pal [data-page-head] {
+    background: none;
+    color: #000;
+  }
+}

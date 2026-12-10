@@ -3,24 +3,34 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
-import { CalendarDays, House, Trophy, UserRound, ClipboardList, Bell } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { CalendarDays, House, Trophy, UserRound, ClipboardList, Bell, Shirt } from "lucide-react";
 import { ThemePopover } from "@/components/theme/ThemeSwitcher";
 import crest from "@/assets/lignano-crest.png";
 import crestMini from "@/assets/minivolley-crest.png";
 import { lg } from "./base";
 import { markTabNav, useSwipeTabs } from "@/components/layout/useSwipeTabs";
+import { PageExtras } from "./Extras";
+import { PullToRefresh, haptic } from "./Mobile";
+
+// La scheda attiva della volta prima: la pillola colorata parte da lì e scivola sulla nuova (ogni pagina ha la sua barra).
+let lastTab = -1;
+// Prima della prima pittura nel browser; sul server non serve (e non esiste).
+const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 interface Tab {
   href: string;
   label: string;
   icon: typeof House;
   live?: boolean;
+  /** Scheda attiva per tutti gli indirizzi che iniziano così (es. le due pagine delle squadre). */
+  match?: string;
 }
 
 const TABS: Tab[] = [
   { href: lg(), label: "Oggi", icon: House },
   { href: lg("/calendario"), label: "Calendario", icon: CalendarDays },
+  { href: lg("/squadra/U14"), label: "Squadre", icon: Shirt, match: lg("/squadra/") },
   { href: lg("/classifica"), label: "Classifica", icon: Trophy },
 ];
 const MINI_TABS: Tab[] = [
@@ -32,7 +42,7 @@ const MINI_TABS: Tab[] = [
 /** Barra compatta in alto (vetro) con il titolo che compare quando il titolo grande esce dallo schermo. */
 export function Bar({ brand, mini = false, home, tabs = [], right }: { brand: string; mini?: boolean; home: string; tabs?: Tab[]; right?: ReactNode }) {
   const path = usePathname();
-  const current = (href: string) => (href === lg() || href === lg("/minivolley") ? path === href : path.startsWith(href));
+  const current = (t: Tab) => (t.match ? path.startsWith(t.match) : t.href === lg() || t.href === lg("/minivolley") ? path === t.href : path.startsWith(t.href));
   const hrefs = tabs.map((t) => t.href);
   return (
     <header className="lg-bar">
@@ -47,7 +57,7 @@ export function Bar({ brand, mini = false, home, tabs = [], right }: { brand: st
         {tabs.length > 0 && (
           <nav className="lg-links" aria-label="Principale">
             {tabs.map((t) => (
-              <Link key={t.href} href={t.href} aria-current={current(t.href) ? "page" : undefined} onClick={() => markTabNav(hrefs, path, t.href)}>
+              <Link key={t.href} href={t.href} aria-current={current(t) ? "page" : undefined} onClick={() => markTabNav(hrefs, path, t.href)}>
                 {t.label}
               </Link>
             ))}
@@ -61,14 +71,71 @@ export function Bar({ brand, mini = false, home, tabs = [], right }: { brand: st
 
 export function TabBar({ tabs }: { tabs: Tab[] }) {
   const path = usePathname();
-  const current = (href: string) => (href === lg() || href === lg("/minivolley") ? path === href : path.startsWith(href));
-  const hrefs = tabs.map((t) => t.href);
+  const current = (t: Tab) => (t.match ? path.startsWith(t.match) : t.href === lg() || t.href === lg("/minivolley") ? path === t.href : path.startsWith(t.href));
+  // Sulla pagina di una squadra la scheda «Squadre» è quella pagina (così lo scorrimento di lato parte anche da lì).
+  const hrefs = tabs.map((t) => (t.match && path.startsWith(t.match) ? path : t.href));
+  const index = tabs.findIndex((t) => current(t));
+  // Al tocco la pillola si sposta subito sulla scheda scelta, senza aspettare la pagina nuova.
+  const [picked, setPicked] = useState<number | null>(null);
+  const [from, setFrom] = useState<number | null>(null);
+  const nav = useRef<HTMLElement>(null);
+  const cur = picked ?? index;
   // Scorrere di lato sulla pagina porta alla scheda accanto (Oggi · Calendario · Classifica).
   useSwipeTabs(hrefs, path);
+
+  useBeforePaint(() => {
+    if (lastTab >= 0 && lastTab !== index && index >= 0) setFrom(lastTab);
+    lastTab = index;
+  }, [index]);
+
+  // Scorrendo verso il basso la barra si fa da parte (più spazio per leggere); torna appena si risale, in cima e in fondo.
+  useEffect(() => {
+    const el = nav.current;
+    if (!el) return;
+    let last = window.scrollY;
+    let run = 0;
+    const set = (hide: boolean) => el.toggleAttribute("data-away", hide);
+    const onScroll = () => {
+      const y = window.scrollY;
+      const d = y - last;
+      last = y;
+      const atEnd = window.innerHeight + y >= document.documentElement.scrollHeight - 24;
+      if (y < 60 || atEnd) {
+        run = 0;
+        set(false);
+        return;
+      }
+      run = Math.sign(d) === Math.sign(run) ? run + d : d;
+      if (run > 36) set(true);
+      else if (run < -16) set(false);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
-    <nav className="lg-tabbar" aria-label="Sezioni" style={{ ["--lg-tabs" as string]: tabs.length }}>
-      {tabs.map((t) => (
-        <Link key={t.href} href={t.href} aria-current={current(t.href) ? "page" : undefined} onClick={() => markTabNav(hrefs, path, t.href)}>
+    <nav
+      ref={nav}
+      className="lg-tabbar"
+      aria-label="Sezioni"
+      data-slide={from !== null && picked === null ? "" : undefined}
+      style={{ ["--lg-tabs" as string]: tabs.length, ["--lg-cur" as string]: Math.max(0, cur), ["--lg-from" as string]: from ?? Math.max(0, cur) }}
+    >
+      {cur >= 0 && <i className="lg-tab-pill" aria-hidden />}
+      {tabs.map((t, i) => (
+        <Link
+          key={t.href}
+          href={t.href}
+          aria-current={current(t) ? "page" : undefined}
+          data-picked={picked === i ? "" : undefined}
+          onClick={() => {
+            markTabNav(hrefs, path, t.href);
+            if (i !== index) {
+              haptic();
+              setPicked(i);
+            }
+          }}
+        >
           <span className="lg-tab-ico">
             <t.icon size={22} aria-hidden />
             {t.live && <i className="lg-dot-live" aria-label="In diretta" />}
@@ -81,11 +148,12 @@ export function TabBar({ tabs }: { tabs: Tab[] }) {
 }
 
 /** Sito pubblico: barra in alto + barra in basso. Il Minivolley ha le sue schede, il suo stemma e le sue notifiche. */
-export function PublicChrome({ mini = false }: { mini?: boolean }) {
-  const tabs = mini ? MINI_TABS : TABS;
+export function PublicChrome({ mini = false, hidden = [] }: { mini?: boolean; /** Parti nascoste nell'Editor del sito. */ hidden?: readonly string[] }) {
+  const tabs = mini ? MINI_TABS : TABS.filter((t) => !(hidden.includes("classifica") && t.href === lg("/classifica")));
   return (
     <>
-      <span className={mini ? "lgc lgc--mini" : "lgc"} hidden />
+      {/* Marcatore dello stile: «Mosaico» per il Minivolley, «Tribuna» (forme nuove, stessi colori blu e viola: lgc--tribuna) per U14/U15. */}
+      <span className={mini ? "lgc lgc--mini" : "lgc lgc--tribuna"} hidden />
       <Bar
         brand={mini ? "Minivolley" : "Volley Lignano"}
         mini={mini}
@@ -107,6 +175,8 @@ export function PublicChrome({ mini = false }: { mini?: boolean }) {
         }
       />
       <TabBar tabs={tabs} />
+      <PageExtras />
+      {!mini && <PullToRefresh />}
     </>
   );
 }
