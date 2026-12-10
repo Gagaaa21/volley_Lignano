@@ -5,6 +5,7 @@
  * condividono e come riconoscere la colonna ancora da creare su Supabase.
  */
 
+import { matchCategoryOf } from "@/lib/category";
 import type { AthleteCategory, Category } from "@/lib/types";
 
 /** Il numero più alto che si scrive sulla maglia (a referto sono due cifre). */
@@ -106,7 +107,7 @@ export function orderRegistryNumbers(list: RegistryNumber[], calledUpIds: string
   const called = new Set(calledUpIds);
   const byNumber = (a: RegistryNumber, b: RegistryNumber) => Number(a.number) - Number(b.number) || a.name.localeCompare(b.name, "it");
   const sameCategoryFirst = (a: RegistryNumber, b: RegistryNumber) =>
-    Number(category !== null && b.category === category) - Number(category !== null && a.category === category) || byNumber(a, b);
+    Number(category !== null && matchCategoryOf(b.category) === category) - Number(category !== null && matchCategoryOf(a.category) === category) || byNumber(a, b);
   return {
     calledUp: list.filter((r) => called.has(r.id)).sort(byNumber),
     others: list.filter((r) => !called.has(r.id)).sort(sameCategoryFirst),

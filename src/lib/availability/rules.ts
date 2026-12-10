@@ -1,3 +1,4 @@
+import { matchCategoryOf } from "@/lib/category";
 import type { Athlete, Match } from "@/lib/types";
 import {
   DEFAULT_REPORTING_POLICY,
@@ -85,7 +86,7 @@ export function canUseFamilyLink(athlete: Pick<Athlete, "team" | "isActive">): b
 /** Una partita riguarda l'atleta se è della sua squadra e della sua categoria (o se uno dei due non ha categoria). */
 export function appliesToAthlete(match: Pick<Match, "team" | "category">, athlete: Pick<Athlete, "team" | "category">): boolean {
   if (match.team !== athlete.team) return false;
-  return match.category === null || athlete.category === null || match.category === athlete.category;
+  return match.category === null || athlete.category === null || match.category === matchCategoryOf(athlete.category);
 }
 
 export interface AvailabilityMatch {

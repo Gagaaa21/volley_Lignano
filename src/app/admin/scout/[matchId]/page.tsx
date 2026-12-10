@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { matchTitle } from "@/lib/calendar";
-import { CATEGORY_LABELS } from "@/lib/category";
+import { CATEGORY_LABELS, matchCategoryOf } from "@/lib/category";
 import { formatDateLong } from "@/lib/format";
 import { newScoutData } from "@/lib/scout/actions";
 import { isScoutTableMissing } from "@/lib/scout/missing";
@@ -47,7 +47,7 @@ export default async function ScoutMatchPage({
       id: athlete.id,
       name: athlete.fullName,
       calledUp: calledUp.has(athlete.id),
-      sameCategory: match.category !== null && athlete.category === match.category,
+      sameCategory: match.category !== null && matchCategoryOf(athlete.category) === match.category,
       // Il numero di maglia si scrive una volta nell'anagrafica atlete e da lì arriva qui.
       number: athlete.jerseyNumber === null || athlete.jerseyNumber === undefined ? null : String(athlete.jerseyNumber),
     }))

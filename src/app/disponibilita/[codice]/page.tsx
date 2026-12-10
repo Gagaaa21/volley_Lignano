@@ -4,6 +4,7 @@ import { it } from "date-fns/locale";
 import { CalendarX2, Info, KeyRound, Link2Off, PauseCircle, Wrench } from "lucide-react";
 import { getRepo } from "@/lib/db";
 import { matchTitle } from "@/lib/calendar";
+import { matchCategoryOf } from "@/lib/category";
 import { isAppSettingsMissing, isAvailabilityTableMissing } from "@/lib/availability/missing";
 import { DEFAULT_REPORTING_POLICY, byPhrase, fromLabel, parentClosedNote, type ReportingPolicy } from "@/lib/availability/reporting";
 import { canUseFamilyLink, isAbsence, matchesForAthlete, staffNamesById } from "@/lib/availability/rules";
@@ -240,7 +241,7 @@ export default async function FamilyAvailabilityPage({
       <p className="eyebrow">{certificateTab ? "Assenze e certificato medico" : "Assenze alle partite"}</p>
       <h1 className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-display text-2xl font-extrabold text-foreground sm:text-3xl" data-family-athlete>
         {athlete.fullName}
-        <CategoryTag category={athlete.category} size="md" long />
+        <CategoryTag category={matchCategoryOf(athlete.category)} size="md" long />
       </h1>
 
       <div className="mt-6">
