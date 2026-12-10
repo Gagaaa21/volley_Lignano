@@ -32,7 +32,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
   {
     title: "La diretta video",
     body: [
-      "Il video della diretta arriva da YouTube (in modalità a privacy rafforzata). Quando apri la pagina della diretta durante una partita trasmessa, il tuo dispositivo si collega ai server di YouTube (Google) per riprodurre il video, e Google riceve il tuo indirizzo IP e i dati tecnici di quel collegamento. Se non vuoi che succeda, non aprire la pagina della diretta: il punteggio resta visibile dal calendario.",
+      "Il video della diretta arriva da YouTube (in modalità a privacy rafforzata). Il video parte solo quando premi «Guarda il video»: da quel momento il tuo dispositivo si collega ai server di YouTube (Google), che riceve il tuo indirizzo IP e i dati tecnici del collegamento. Se non lo premi, nessun dato va a Google e il punteggio resta visibile comunque.",
     ],
   },
   {

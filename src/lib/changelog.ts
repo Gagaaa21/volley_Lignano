@@ -14,6 +14,12 @@ export interface ChangelogEntry {
 /** Dalla più recente alla più vecchia. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "diretta-video-su-tocco",
+    date: "2026-12-10",
+    title: "Diretta: il video parte con un tocco",
+    body: "Nella pagina della diretta il video di YouTube ora si carica solo quando premi «Guarda il video»: finché non lo fai, nessun dato del tuo telefono va a Google. Il punteggio resta sempre visibile, anche prima del tocco. Vale per la diretta del sito e per quella del nuovo design.",
+  },
+  {
     id: "allenamento-convocate",
     date: "2026-12-10",
     title: "Allenamenti con poche convocate",

@@ -8,7 +8,8 @@ import { cn } from "@/lib/cn";
 import { clampDelaySeconds } from "@/lib/diretta/delay";
 import { OPTIONS_MESSAGE, READY_MESSAGE } from "@/lib/diretta/overlayEvents";
 import { CatPill } from "../Parts";
-import { DEFAULT_DELAY_SECONDS, embedUrl, watchUrl, type Camera, type NextMatch } from "@/lib/diretta/streams";
+import { PlayerGate } from "@/components/diretta/PlayerGate";
+import { DEFAULT_DELAY_SECONDS, watchUrl, type Camera, type NextMatch } from "@/lib/diretta/streams";
 
 const ENDPOINT = "/api/diretta";
 /** Con la diretta in corso si rilegge l'elenco delle camere ogni minuto, senza: ogni 20 secondi, per vederla partire. */
@@ -153,15 +154,7 @@ function Stage({ camera, delaySeconds, overlay }: { camera: Camera; delaySeconds
         className={cn("relative w-full overflow-hidden bg-black", !full && "aspect-video lg-stage")}
         style={full ? { aspectRatio: "16 / 9", maxWidth: "calc(100vh * 16 / 9)" } : undefined}
       >
-        <iframe
-          key={camera.id}
-          src={embedUrl(camera.id)}
-          title={`Diretta: ${camera.name}`}
-          className="absolute inset-0 h-full w-full border-0"
-          allow="autoplay; encrypted-media; picture-in-picture; web-share"
-          referrerPolicy="strict-origin-when-cross-origin"
-          data-diretta-player={camera.id}
-        />
+        <PlayerGate camera={camera} />
         {overlay && (
           <iframe
             ref={overlayRef}

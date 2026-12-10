@@ -81,6 +81,7 @@ test("lo staff incolla i link, i genitori li trovano e «Svuota» li toglie", as
     graphicInVideo: false,
   });
   await page.goto("/diretta");
+  await page.locator("[data-diretta-play]").click();
   await expect(page.locator("[data-diretta-player]")).toHaveAttribute("data-diretta-player", "AAAAAAAAAAA");
   await expect(page.locator('[data-diretta-camera="Dietro"]')).toBeVisible();
   await expect(page.locator("[data-diretta-delay]")).toHaveText("12 s");
@@ -95,6 +96,7 @@ test("lo staff incolla i link, i genitori li trovano e «Svuota» li toglie", as
   await expect(card.locator("[data-diretta-status]")).toContainText("Streamlabs");
   expect((await api(page)).graphicInVideo).toBe(true);
   await page.goto("/diretta");
+  await page.locator("[data-diretta-play]").click();
   await expect(page.locator("[data-diretta-player]")).toBeVisible();
   await expect(page.locator("[data-diretta-overlay]")).toHaveCount(0);
   await expect(page.locator("[data-diretta-delay-box]")).toHaveCount(0);

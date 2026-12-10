@@ -59,7 +59,7 @@ const overlay = (page: Page) => page.frameLocator("[data-diretta-overlay]");
  */
 async function expectOverlayTransparent(page: Page) {
   await page.evaluate(() => {
-    (document.querySelector("[data-diretta-player]") as HTMLElement).style.display = "none";
+    document.querySelectorAll<HTMLElement>("[data-diretta-player], [data-diretta-gate]").forEach((el) => (el.style.display = "none"));
     (document.querySelector("[data-diretta-stage] > div") as HTMLElement).style.background = "rgb(255, 0, 255)";
   });
   const box = (await page.locator("[data-diretta-stage]").boundingBox())!;
@@ -68,6 +68,11 @@ async function expectOverlayTransparent(page: Page) {
   await page.evaluate(() => ((document.querySelector("[data-diretta-overlay]") as HTMLElement).style.visibility = "hidden"));
   const without = await page.screenshot({ clip });
   expect(withOverlay.equals(without)).toBe(true);
+}
+/** Il video di YouTube parte solo al tocco su «Guarda il video»: se il tasto c'è lo preme (dopo il primo tocco resta ricordato). */
+async function startVideo(page: Page) {
+  const play = page.locator("[data-diretta-play]");
+  if (await play.count()) await play.click();
 }
 const shots = (name: string) => (process.env.GRAFICA_SHOTS ? { path: `${process.env.GRAFICA_SHOTS}/${name}.png` } : undefined);
 
@@ -112,8 +117,18 @@ test("senza link la pagina dice che la diretta non è ancora iniziata, e non car
 
 test("con una camera: il lettore giusto, senza lo schermo intero di YouTube, e il punteggio sopra che non ruba i tocchi", async ({ page }) => {
   await mockSite(page, { cameras: [{ name: "Campo", id: CAMPO }] });
+  const toYoutube: string[] = [];
+  page.on("request", (r) => /youtube/.test(r.url()) && toYoutube.push(r.url()));
   await page.goto("/diretta");
 
+  // Prima del tocco: nessun lettore e nessuna richiesta a YouTube/Google, ma il punteggio c'è già.
+  await expect(page.locator("[data-diretta-gate]")).toBeVisible();
+  await expect(page.locator("[data-diretta-player]")).toHaveCount(0);
+  await expect(overlay(page).locator('[data-grafica-score="home"]')).toHaveText("10");
+  expect(toYoutube).toEqual([]);
+
+  await page.locator("[data-diretta-play]").click();
+  await expect(page.locator("[data-diretta-gate]")).toHaveCount(0);
   const player = page.locator("[data-diretta-player]");
   await expect(player).toHaveAttribute("data-diretta-player", CAMPO);
   const src = new URL((await player.getAttribute("src"))!);
@@ -147,6 +162,7 @@ test("con più camere i genitori scelgono quale guardare, e la scelta resta", as
     ],
   });
   await page.goto("/diretta");
+  await startVideo(page);
   const player = page.locator("[data-diretta-player]");
   await expect(player).toHaveAttribute("data-diretta-player", CAMPO);
   await expect(page.locator('[data-diretta-camera="Campo"]')).toHaveAttribute("aria-pressed", "true");
@@ -159,6 +175,7 @@ test("con più camere i genitori scelgono quale guardare, e la scelta resta", as
   await expect(overlay(page).locator('[data-grafica-score="home"]')).toHaveText("10");
 
   await page.reload();
+  await startVideo(page);
   await expect(page.locator("[data-diretta-player]")).toHaveAttribute("data-diretta-player", DIETRO);
 });
 
