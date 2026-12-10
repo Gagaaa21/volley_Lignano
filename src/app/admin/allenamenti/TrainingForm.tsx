@@ -39,7 +39,10 @@ export function TrainingForm({
   team = "u14u15",
   allowTournament = false,
   defaultIsTournament = false,
+  athletes = [],
 }: {
+  /** Atlete attive della squadra, per scegliere chi è convocato. */
+  athletes?: { id: string; fullName: string }[];
   training?: TrainingRule;
   team?: TrainingTeam;
   allowTournament?: boolean;
@@ -226,6 +229,31 @@ export function TrainingForm({
         )}
         {repeat === "weekly" && <FieldHint>Lascia vuota la data di fine per un allenamento senza scadenza.</FieldHint>}
       </FormSection>
+
+      {athletes.length > 0 && (
+        <FormSection
+          title="Chi è convocato"
+          description="Per un gruppo piccolo: scegli le atlete e nelle presenze compariranno solo loro. Senza nessuna spunta sono convocate tutte."
+        >
+          <div className="grid gap-2 sm:grid-cols-2" data-convoked-picker>
+            {athletes.map((a) => (
+              <label
+                key={a.id}
+                className="flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm transition-colors hover:bg-surface-muted has-[:checked]:border-foreground/40 has-[:checked]:bg-surface-muted"
+              >
+                <input
+                  type="checkbox"
+                  name="convokedAthleteIds"
+                  value={a.id}
+                  defaultChecked={(values?.convokedAthleteIds ?? training?.convokedAthleteIds ?? []).includes(a.id)}
+                  className="h-4 w-4 accent-foreground"
+                />
+                <span className="font-medium">{a.fullName}</span>
+              </label>
+            ))}
+          </div>
+        </FormSection>
+      )}
 
       <FormSection title="Altro">
         <div>

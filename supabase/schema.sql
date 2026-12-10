@@ -659,6 +659,11 @@ alter table training_sessions add column if not exists excluded_dates date[] not
 -- {date, startTime, endTime, location} (vedi TrainingRule.occurrenceOverrides).
 alter table training_sessions add column if not exists occurrence_overrides jsonb not null default '[]'::jsonb;
 
+-- Atlete convocate a un allenamento: vuoto = tutte le atlete della squadra.
+-- Serve ai gruppi piccoli (es. U12/13) che stanno nel calendario U14/U15:
+-- la pagina presenze propone solo le convocate (vedi TrainingRule.convokedAthleteIds).
+alter table training_sessions add column if not exists convoked_athlete_ids uuid[] not null default '{}';
+
 -- Nuova sezione "Trasferte" (tabelle match_trips e athlete_contacts sopra,
 -- da creare una volta sola: basta incollare questi due blocchi nell'SQL
 -- Editor di Supabase e premere Run). Nessun account Admin la vede, né

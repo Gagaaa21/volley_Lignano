@@ -14,6 +14,12 @@ export interface ChangelogEntry {
 /** Dalla più recente alla più vecchia. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "allenamento-convocate",
+    date: "2026-12-10",
+    title: "Allenamenti con poche convocate",
+    body: "Nel modulo dell'allenamento c'è la nuova sezione «Chi è convocato»: scegli le atlete e nelle Presenze di quell'allenamento compaiono solo loro (senza nessuna spunta sono convocate tutte, come prima). Serve per gruppi piccoli come l'U12/13, che stanno nel calendario U14/U15: le percentuali di presenza delle altre atlete non cambiano. L'elenco delle convocate non si vede mai sul sito pubblico.",
+  },
+  {
     id: "privacy-informativa",
     date: "2026-12-10",
     title: "Nuova pagina «Privacy e cookie»",

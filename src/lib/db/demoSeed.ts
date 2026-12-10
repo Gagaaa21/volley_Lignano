@@ -66,6 +66,7 @@ function training(n: number, weekdays: number[], start: string, end: string, col
     isTournament: false,
     color,
     excludedDates: [],
+    convokedAthleteIds: [],
     occurrenceOverrides: [],
     createdBy: null,
     createdAt: new Date().toISOString(),

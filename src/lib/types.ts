@@ -213,6 +213,11 @@ export interface TrainingRule {
    * repeat "once" (un'unica occorrenza si gestisce disattivando la regola
    * stessa). */
   excludedDates: string[];
+  /** Atlete (id) convocate a questo allenamento. Vuoto = tutte le atlete
+   * attive della squadra (il caso normale); con alcuni id, la pagina delle
+   * presenze propone solo loro. Serve ai gruppi piccoli (es. U12/13) che
+   * convivono in anagrafica con la squadra grande. Mai mostrato al pubblico. */
+  convokedAthleteIds: string[];
   /** Date con orario e/o luogo diversi solo quel giorno (vedi
    * TrainingOccurrenceOverride). Non passano dal form principale: si
    * salvano a parte con setTrainingOccurrenceOverrides(), così modificare la

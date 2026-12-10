@@ -31,10 +31,12 @@ export default async function EditTrainingPage({ params }: { params: Promise<{ i
   // Solo sulle squadre di chi guarda (un Admin del solo U14/U15 non apre gli allenamenti del Minivolley).
   await requireTeam(await requireStaff(), training.team);
   // Solo schede della stessa squadra dell'allenamento.
-  const [allPlans, occurrencePlans] = await Promise.all([
+  const [allPlans, occurrencePlans, teamAthletes] = await Promise.all([
     repo.listTrainingPlans({ team: training.team }),
     repo.listTrainingOccurrencePlans(),
+    repo.listAthletes({ team: training.team }),
   ]);
+  const athletes = teamAthletes.filter((a) => a.isActive).map((a) => ({ id: a.id, fullName: a.fullName }));
 
   const today = new Date();
   const todayStr = todayIso(today);
@@ -67,7 +69,7 @@ export default async function EditTrainingPage({ params }: { params: Promise<{ i
 
       <Card>
         <CardBody className="pt-6 sm:pt-7">
-          <TrainingForm training={training} allowTournament={training.team === "minivolley"} />
+          <TrainingForm training={training} allowTournament={training.team === "minivolley"} athletes={athletes} />
         </CardBody>
       </Card>
 

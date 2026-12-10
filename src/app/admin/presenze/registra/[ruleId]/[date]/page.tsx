@@ -33,7 +33,12 @@ export default async function RecordAttendancePage({
   // Orario e luogo di quel giorno: possono essere stati cambiati solo per quella data.
   const schedule = occurrenceSchedule(training, date);
   const athletes = await repo.listAthletes({ team: training.team });
-  const activeAthletes = athletes.filter((a) => a.isActive);
+  // Allenamento con convocate: si propongono solo loro (più chi ha già una presenza registrata, per non farla sparire); senza elenco, tutte.
+  const alreadyRecorded = new Set(Object.keys(existingSession?.records ?? {}));
+  const convoked = new Set(training.convokedAthleteIds);
+  const activeAthletes = athletes.filter(
+    (a) => a.isActive && (convoked.size === 0 || convoked.has(a.id) || alreadyRecorded.has(a.id)),
+  );
 
   return (
     <div className="mx-auto max-w-2xl" data-att-page>

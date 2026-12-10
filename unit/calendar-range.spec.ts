@@ -19,6 +19,7 @@ const rule = (over: Partial<TrainingRule>): TrainingRule =>
     isTournament: false,
     color: "green",
     excludedDates: [],
+    convokedAthleteIds: [],
     occurrenceOverrides: [],
     createdBy: null,
     createdAt: "2026-11-01",

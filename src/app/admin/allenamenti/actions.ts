@@ -35,6 +35,7 @@ function trainingToInput(training: TrainingRule): TrainingRuleInput {
     isTournament: training.isTournament,
     color: training.color,
     excludedDates: training.excludedDates,
+    convokedAthleteIds: training.convokedAthleteIds,
   };
 }
 
@@ -86,6 +87,7 @@ export interface TrainingFormValues {
   isActive: boolean;
   isTournament: boolean;
   color: string;
+  convokedAthleteIds: string[];
   /** Rimesso com'era se si torna al modulo per un errore (non deve riaccendersi da solo). */
   notify: boolean;
 }
@@ -109,6 +111,7 @@ function readRawValues(formData: FormData): TrainingFormValues {
     isActive: formData.get("isActive") === "on",
     isTournament: formData.get("isTournament") === "on",
     color: formData.get("color")?.toString() ?? DEFAULT_TRAINING_COLOR,
+    convokedAthleteIds: formData.getAll("convokedAthleteIds").map(String),
     notify: formData.get("notify") === "on",
   };
 }
@@ -167,6 +170,13 @@ export async function saveTrainingAction(
       return { error: "Non puoi gestire gli allenamenti di questa squadra.", values };
     }
 
+    // Convocate: solo atlete che esistono davvero nella squadra (un id vecchio o inventato si scarta); nessuna spuntata = tutte.
+    const asked = new Set(formData.getAll("convokedAthleteIds").map(String));
+    const convokedAthleteIds =
+      asked.size === 0
+        ? []
+        : (await repo.listAthletes({ team: parsed.data.team })).filter((a) => asked.has(a.id)).map((a) => a.id);
+
     const input: TrainingRuleInput = {
       title: parsed.data.title,
       location: parsed.data.location,
@@ -182,6 +192,7 @@ export async function saveTrainingAction(
       isTournament: parsed.data.isTournament,
       color: parsed.data.color,
       excludedDates: isOnce ? [] : (existing?.excludedDates ?? []),
+      convokedAthleteIds,
     };
 
     const scheduleLabel = isOnce

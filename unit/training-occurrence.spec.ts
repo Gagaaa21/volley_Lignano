@@ -20,6 +20,7 @@ function rule(overrides: Partial<TrainingRule> = {}): TrainingRule {
     isTournament: false,
     color: "amber",
     excludedDates: [],
+    convokedAthleteIds: [],
     occurrenceOverrides: [],
     createdBy: null,
     createdAt: "",

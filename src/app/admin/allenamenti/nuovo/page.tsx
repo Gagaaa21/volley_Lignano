@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getActiveRepo } from "@/lib/db";
 import { requireStaff, resolveActiveTeam } from "@/lib/auth/guard";
 import { Card, CardBody } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -17,6 +18,9 @@ export default async function NewTrainingPage({
   const session = await requireStaff();
   const team = await resolveActiveTeam(session);
   const isTournament = team === "minivolley" && type === "torneo";
+  const athletes = (await (await getActiveRepo()).listAthletes({ team }))
+    .filter((a) => a.isActive)
+    .map((a) => ({ id: a.id, fullName: a.fullName }));
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -32,7 +36,7 @@ export default async function NewTrainingPage({
 
       <Card>
         <CardBody className="pt-6 sm:pt-7">
-          <TrainingForm team={team} allowTournament={team === "minivolley"} defaultIsTournament={isTournament} />
+          <TrainingForm team={team} allowTournament={team === "minivolley"} defaultIsTournament={isTournament} athletes={athletes} />
         </CardBody>
       </Card>
     </div>
