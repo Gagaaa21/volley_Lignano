@@ -37,7 +37,10 @@ export function PublicFooter({
             Notifiche di questo dispositivo
           </Link>
           <p className="text-[13px] text-muted-foreground">
-            {tagline} · © {new Date().getFullYear()}
+            {tagline} · © {new Date().getFullYear()} ·{" "}
+            <Link prefetch={false} href="/privacy" className="hover:underline" data-footer-privacy>
+              Privacy
+            </Link>
           </p>
         </div>
       </div>

@@ -14,6 +14,12 @@ export interface ChangelogEntry {
 /** Dalla più recente alla più vecchia. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "privacy-informativa",
+    date: "2026-12-10",
+    title: "Nuova pagina «Privacy e cookie»",
+    body: "In fondo a ogni pagina pubblica c'è il link «Privacy»: spiega in parole semplici che dati usa il sito (assenze, certificato medico, notifiche, diretta di YouTube) e che non c'è nessuno strumento di tracciamento. I caratteri di scrittura sono già dentro il sito, quindi non serve nessun avviso sui cookie.",
+  },
+  {
     id: "scout-punteggio-sempre",
     date: "2026-12-07",
     title: "Scout: il punteggio resta sempre in vista",
