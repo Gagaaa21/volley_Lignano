@@ -657,7 +657,8 @@ alter table training_sessions add column if not exists excluded_dates date[] not
 
 -- Variazioni di singole date di un allenamento ricorrente: quel giorno orario
 -- e/o luogo diversi, tutte le altre date restano come sono. Elenco di oggetti
--- {date, startTime, endTime, location} (vedi TrainingRule.occurrenceOverrides).
+-- {date, startTime, endTime, location, convokedAthleteIds?} (vedi TrainingRule.occurrenceOverrides);
+-- convokedAthleteIds, se presente, sono le convocate solo di quel giorno (vuoto = tutte).
 alter table training_sessions add column if not exists occurrence_overrides jsonb not null default '[]'::jsonb;
 
 -- Atlete convocate a un allenamento: vuoto = tutte le atlete della squadra.

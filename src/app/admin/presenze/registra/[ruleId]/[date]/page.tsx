@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Clock, MapPin } from "lucide-react";
 import { getActiveRepo } from "@/lib/db";
 import { formatDateLong } from "@/lib/format";
-import { occurrenceSchedule } from "@/lib/calendar";
+import { occurrenceConvokedIds, occurrenceSchedule } from "@/lib/calendar";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { Card, CardBody } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -35,7 +35,7 @@ export default async function RecordAttendancePage({
   const athletes = await repo.listAthletes({ team: training.team });
   // Allenamento con convocate: si propongono solo loro (più chi ha già una presenza registrata, per non farla sparire); senza elenco, tutte.
   const alreadyRecorded = new Set(Object.keys(existingSession?.records ?? {}));
-  const convoked = new Set(training.convokedAthleteIds);
+  const convoked = new Set(occurrenceConvokedIds(training, date));
   const activeAthletes = athletes.filter(
     (a) => a.isActive && (convoked.size === 0 || convoked.has(a.id) || alreadyRecorded.has(a.id)),
   );

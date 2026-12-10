@@ -191,6 +191,8 @@ export interface TrainingOccurrenceOverride {
   startTime: string; // "HH:mm"
   endTime: string; // "HH:mm"
   location: string;
+  /** Convocate solo di questo giorno. Assente = quelle della serie; vuoto = tutte le atlete. */
+  convokedAthleteIds?: string[];
 }
 
 export interface TrainingRule {

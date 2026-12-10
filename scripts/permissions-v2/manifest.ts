@@ -96,6 +96,7 @@ export const MANIFEST: ManifestEntry[] = [
   { id: "admin/allenamenti/actions.ts#removeOccurrencePlanAction", kind: "action", legacy: "allenamenti", rule: "allenamenti:update" },
   { id: "admin/allenamenti/actions.ts#restoreTrainingOccurrenceAction", kind: "action", legacy: "allenamenti", rule: "allenamenti:update+allenamenti:notify" },
   { id: "admin/allenamenti/actions.ts#saveOccurrenceOverrideAction", kind: "action", legacy: "allenamenti", rule: "allenamenti:update+allenamenti:notify" },
+  { id: "admin/allenamenti/actions.ts#saveOccurrenceConvokedAction", kind: "action", legacy: "allenamenti", rule: "allenamenti:update" },
   { id: "admin/allenamenti/actions.ts#saveTrainingAction", kind: "action", legacy: "allenamenti", rule: "allenamenti:create+allenamenti:update+allenamenti:notify" },
   { id: "admin/allenamenti/actions.ts#setOccurrencePlanAction", kind: "action", legacy: "allenamenti", rule: "allenamenti:update" },
   { id: "admin/allenamenti/actions.ts#skipTrainingOccurrenceAction", kind: "action", legacy: "allenamenti", rule: "allenamenti:update+allenamenti:notify" },

@@ -470,7 +470,14 @@ export async function saveOccurrenceOverrideAction(
 
     const existing = training.occurrenceOverrides ?? [];
     const others = existing.filter((o) => o.date !== date);
-    const wasChanged = others.length !== existing.length;
+    const current = existing.find((o) => o.date === date);
+    // Le convocate di quel giorno non c'entrano con orario e luogo: si tengono come sono.
+    const keptConvoked = current?.convokedAthleteIds ? { convokedAthleteIds: current.convokedAthleteIds } : {};
+    const wasChanged =
+      !!current &&
+      (current.startTime !== training.startTime ||
+        current.endTime !== training.endTime ||
+        (current.location.trim() || training.location) !== training.location);
     const sameAsUsual =
       parsed.success &&
       parsed.data.startTime === training.startTime &&
@@ -481,7 +488,21 @@ export async function saveOccurrenceOverrideAction(
     let message: string;
     if (reset || sameAsUsual) {
       if (!wasChanged) return { message: "Orario e luogo sono già quelli di sempre." };
-      await repo.setTrainingOccurrenceOverrides(ruleId, others);
+      await repo.setTrainingOccurrenceOverrides(
+        ruleId,
+        current?.convokedAthleteIds
+          ? [
+              ...others,
+              {
+                date,
+                startTime: training.startTime,
+                endTime: training.endTime,
+                location: training.location,
+                ...keptConvoked,
+              },
+            ].sort((a, b) => a.date.localeCompare(b.date))
+          : others,
+      );
       body = `${training.title} di ${dayLabel(date)}: torna all'orario di sempre, ${training.startTime}–${training.endTime} · ${training.location}.`;
       message = "Tornato all'orario e al luogo di sempre.";
     } else {
@@ -489,7 +510,7 @@ export async function saveOccurrenceOverrideAction(
       const { startTime, endTime, location } = parsed.data;
       await repo.setTrainingOccurrenceOverrides(
         ruleId,
-        [...others, { date, startTime, endTime, location }].sort((a, b) => a.date.localeCompare(b.date)),
+        [...others, { date, startTime, endTime, location, ...keptConvoked }].sort((a, b) => a.date.localeCompare(b.date)),
       );
       body = `${training.title} di ${dayLabel(date)}: ${startTime}–${endTime} · ${location} (solo questa volta).`;
       message = `Salvato: solo ${dayLabel(date)} l'allenamento è ${startTime}–${endTime} · ${location}.`;
@@ -516,6 +537,95 @@ export async function saveOccurrenceOverrideAction(
     return { message };
   } catch (err) {
     console.error("[saveOccurrenceOverrideAction]", err);
+    if (err instanceof Error && err.message.includes("occurrence_overrides")) {
+      return {
+        error:
+          "Il database non è ancora pronto per le modifiche di un solo giorno: va eseguita l'istruzione SQL di aggiornamento (colonna occurrence_overrides).",
+      };
+    }
+    return { error: "Non è stato possibile salvare. Riprova." };
+  }
+}
+
+
+export type OccurrenceConvokedState = { error?: string; message?: string };
+
+/**
+ * Chi è convocato a un solo allenamento di una serie. «Come sempre» (o la stessa scelta della serie) toglie la
+ * variazione; nessuna atleta spuntata = convocate tutte, solo per quel giorno.
+ */
+export async function saveOccurrenceConvokedAction(
+  _prev: OccurrenceConvokedState,
+  formData: FormData,
+): Promise<OccurrenceConvokedState> {
+  const session = await requirePermission("allenamenti", "update");
+  const reset = formData.get("intent") === "reset";
+  const ruleId = formData.get("ruleId")?.toString() ?? "";
+  const date = formData.get("date")?.toString() ?? "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: "Data non valida." };
+
+  try {
+    const repo = await getActiveRepo();
+    const training = await repo.getTraining(ruleId);
+    if (!training) return { error: "Allenamento non trovato." };
+    if (!(await canUseTeam(session, training.team))) return { error: "Non puoi gestire gli allenamenti di questa squadra." };
+    if (training.repeat === "once") {
+      return { error: "È un allenamento singolo: modifica direttamente l'allenamento." };
+    }
+    const day = new Date(`${date}T00:00:00`);
+    if (expandTrainings([{ ...training, occurrenceOverrides: [] }], day, day).length === 0) {
+      return { error: "Questa data non fa parte dell'allenamento." };
+    }
+
+    // Solo atlete che esistono davvero nella squadra; nessuna spuntata = tutte.
+    const asked = new Set(formData.getAll("convokedAthleteIds").map(String));
+    const picked = (await repo.listAthletes({ team: training.team })).filter((a) => asked.has(a.id)).map((a) => a.id);
+    const seriesIds = [...training.convokedAthleteIds].sort();
+    const sameAsSeries = picked.length === seriesIds.length && [...picked].sort().every((id, i) => id === seriesIds[i]);
+
+    const existing = training.occurrenceOverrides ?? [];
+    const current = existing.find((o) => o.date === date);
+    const others = existing.filter((o) => o.date !== date);
+    const moved =
+      !!current &&
+      (current.startTime !== training.startTime ||
+        current.endTime !== training.endTime ||
+        (current.location.trim() || training.location) !== training.location);
+
+    const base = current ?? {
+      date,
+      startTime: training.startTime,
+      endTime: training.endTime,
+      location: training.location,
+    };
+    const { convokedAthleteIds: _drop, ...withoutConvoked } = base;
+    void _drop;
+    const asSeries = reset || sameAsSeries;
+    let next = others;
+    if (asSeries) {
+      if (moved) next = [...others, withoutConvoked];
+    } else {
+      next = [...others, { ...withoutConvoked, convokedAthleteIds: picked }];
+    }
+    next = [...next].sort((a, b) => a.date.localeCompare(b.date));
+    if (asSeries && !current?.convokedAthleteIds) {
+      return { message: "Le convocate di questo giorno sono già quelle di sempre." };
+    }
+    await repo.setTrainingOccurrenceOverrides(ruleId, next);
+
+    revalidatePath(`/admin/allenamenti/${ruleId}`);
+    revalidatePath(`/admin/allenamenti/scheda/${ruleId}/${date}`);
+    revalidatePath(`/admin/presenze/registra/${ruleId}/${date}`);
+    revalidatePath("/admin/allenamenti");
+    return {
+      message: asSeries
+        ? "Tornate le convocate di sempre."
+        : picked.length === 0
+          ? `Salvato: ${dayLabel(date)} sono convocate tutte le atlete.`
+          : `Salvato: ${dayLabel(date)} sono convocate ${picked.length} atlete.`,
+    };
+  } catch (err) {
+    console.error("[saveOccurrenceConvokedAction]", err);
     if (err instanceof Error && err.message.includes("occurrence_overrides")) {
       return {
         error:

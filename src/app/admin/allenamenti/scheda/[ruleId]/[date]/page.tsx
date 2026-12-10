@@ -14,10 +14,11 @@ import { Label, Select, Toggle } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { BlockContent } from "@/components/schede/BlockContent";
 import { PlanCreateForm } from "@/app/admin/schede/PlanCreateForm";
-import { expandTrainings, occurrenceSchedule } from "@/lib/calendar";
+import { expandTrainings, occurrenceConvokedIds, occurrenceSchedule } from "@/lib/calendar";
 import { ConfirmSubmitButton } from "@/components/forms/ConfirmSubmitButton";
 import { removeOccurrencePlanAction, setOccurrencePlanAction, skipTrainingOccurrenceAction } from "../../../actions";
 import { OccurrenceOverrideForm } from "../../../OccurrenceOverrideForm";
+import { OccurrenceConvokedForm } from "../../../OccurrenceConvokedForm";
 
 export const metadata: Metadata = {
   title: "Allenamento del giorno",
@@ -55,6 +56,14 @@ export default async function OccurrencePlanPage({
   const day = new Date(`${date}T00:00:00`);
   const canOverride =
     training.repeat !== "once" && expandTrainings([{ ...training, occurrenceOverrides: [] }], day, day).length > 0;
+  const teamAthletes = canOverride
+    ? (await repo.listAthletes({ team: training.team }))
+        .filter((a) => a.isActive)
+        .map((a) => ({ id: a.id, fullName: a.fullName, category: a.category }))
+    : [];
+  const convokedHere = occurrenceConvokedIds(training, date);
+  const convokedChanged =
+    [...convokedHere].sort().join(",") !== [...training.convokedAthleteIds].sort().join(",");
   const locationSuggestions = [
     ...new Set(
       teamTrainings.flatMap((t) => [t.location, ...(t.occurrenceOverrides ?? []).map((o) => o.location)]),
@@ -106,6 +115,18 @@ export default async function OccurrencePlanPage({
               usual={schedule.usual}
               locationSuggestions={locationSuggestions}
             />
+
+            {teamAthletes.length > 0 && (
+              <div className="mt-6 border-t border-border pt-5">
+                <OccurrenceConvokedForm
+                  ruleId={ruleId}
+                  date={date}
+                  athletes={teamAthletes}
+                  current={convokedHere}
+                  changed={convokedChanged}
+                />
+              </div>
+            )}
 
             <form
               action={skipTrainingOccurrenceAction}

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expandTrainings, occurrenceSchedule } from "@/lib/calendar";
+import { expandTrainings, occurrenceConvokedIds, occurrenceSchedule } from "@/lib/calendar";
 import type { TrainingRule } from "@/lib/types";
 
 // Martedì e venerdì 19:00–21:00 al Palazzetto.
@@ -77,5 +77,37 @@ test.describe("allenamento cambiato per un solo giorno", () => {
   test("un allenamento singolo non usa le variazioni: si modifica direttamente", () => {
     const once = rule({ repeat: "once", weekdays: [], startDate: "2026-10-09", occurrenceOverrides: [MOVED] });
     expect(occurrenceSchedule(once, "2026-10-09").usual).toBeNull();
+  });
+});
+
+test.describe("convocate di un solo giorno", () => {
+  const SAME = { date: "2026-10-09", startTime: "19:00", endTime: "21:00", location: "Palazzetto" };
+
+  test("senza variazione valgono le convocate della serie", () => {
+    const r = rule({ convokedAthleteIds: ["a", "b"] });
+    expect(occurrenceConvokedIds(r, "2026-10-09")).toEqual(["a", "b"]);
+  });
+
+  test("la variazione del giorno vale solo per quel giorno; vuoto = tutte", () => {
+    const r = rule({
+      convokedAthleteIds: ["a", "b"],
+      occurrenceOverrides: [
+        { ...SAME, convokedAthleteIds: ["c"] },
+        { ...SAME, date: "2026-10-13", convokedAthleteIds: [] },
+      ],
+    });
+    expect(occurrenceConvokedIds(r, "2026-10-09")).toEqual(["c"]);
+    expect(occurrenceConvokedIds(r, "2026-10-13")).toEqual([]);
+    expect(occurrenceConvokedIds(r, "2026-10-16")).toEqual(["a", "b"]);
+  });
+
+  test("solo le convocate cambiate non contano come orario spostato", () => {
+    const r = rule({ occurrenceOverrides: [{ ...SAME, convokedAthleteIds: ["c"] }] });
+    expect(occurrenceSchedule(r, "2026-10-09").usual).toBeNull();
+  });
+
+  test("un allenamento singolo ignora le variazioni", () => {
+    const r = rule({ repeat: "once", convokedAthleteIds: ["a"], occurrenceOverrides: [{ ...SAME, convokedAthleteIds: ["c"] }] });
+    expect(occurrenceConvokedIds(r, "2026-10-09")).toEqual(["a"]);
   });
 });

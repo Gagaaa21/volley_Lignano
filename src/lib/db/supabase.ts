@@ -140,7 +140,12 @@ function occurrenceOverridesFromRow(value: unknown): TrainingOccurrenceOverride[
     if (!o || typeof o.date !== "string" || typeof o.startTime !== "string" || typeof o.endTime !== "string") {
       return [];
     }
-    return [{ date: o.date, startTime: o.startTime, endTime: o.endTime, location: String(o.location ?? "") }];
+    const base = { date: o.date, startTime: o.startTime, endTime: o.endTime, location: String(o.location ?? "") };
+    return [
+      Array.isArray(o.convokedAthleteIds)
+        ? { ...base, convokedAthleteIds: o.convokedAthleteIds.map(String) }
+        : base,
+    ];
   });
 }
 

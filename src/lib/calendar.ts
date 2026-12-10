@@ -19,15 +19,27 @@ export interface OccurrenceSchedule {
 export function occurrenceSchedule(rule: TrainingRule, date: string): OccurrenceSchedule {
   const override =
     rule.repeat === "once" ? undefined : (rule.occurrenceOverrides ?? []).find((o) => o.date === date);
-  if (!override) {
-    return { startTime: rule.startTime, endTime: rule.endTime, location: rule.location, usual: null };
-  }
-  return {
+  const usualSchedule = { startTime: rule.startTime, endTime: rule.endTime, location: rule.location };
+  if (!override) return { ...usualSchedule, usual: null };
+  const schedule = {
     startTime: override.startTime,
     endTime: override.endTime,
     location: override.location.trim() || rule.location,
-    usual: { startTime: rule.startTime, endTime: rule.endTime, location: rule.location },
   };
+  // Una data con solo le convocate cambiate ha l'orario di sempre: non è «spostata».
+  const moved =
+    schedule.startTime !== rule.startTime || schedule.endTime !== rule.endTime || schedule.location !== rule.location;
+  return { ...schedule, usual: moved ? usualSchedule : null };
+}
+
+/**
+ * Le atlete convocate a una data: quelle cambiate solo per quel giorno, altrimenti quelle della serie.
+ * Elenco vuoto = convocate tutte.
+ */
+export function occurrenceConvokedIds(rule: TrainingRule, date: string): string[] {
+  const override =
+    rule.repeat === "once" ? undefined : (rule.occurrenceOverrides ?? []).find((o) => o.date === date);
+  return override?.convokedAthleteIds ?? rule.convokedAthleteIds;
 }
 
 export function getMonthGridRange(monthDate: Date): { start: Date; end: Date } {
