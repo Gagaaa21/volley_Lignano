@@ -71,6 +71,7 @@ async function expectOverlayTransparent(page: Page) {
 }
 /** Il video di YouTube parte solo al tocco su «Guarda il video»: se il tasto c'è lo preme (dopo il primo tocco resta ricordato). */
 async function startVideo(page: Page) {
+  await page.locator("[data-diretta-play], [data-diretta-player]").first().waitFor();
   const play = page.locator("[data-diretta-play]");
   if (await play.count()) await play.click();
 }

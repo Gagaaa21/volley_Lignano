@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { loginAsDev, switchTeam } from "./helpers";
 
 /**
@@ -25,6 +25,13 @@ test.beforeEach(async ({ page }) => {
 
 type Api = { cameras: { name: string; id: string }[]; delaySeconds: number; graphicInVideo: boolean; next: unknown };
 const api = async (page: import("@playwright/test").Page) => (await (await page.request.get("/api/diretta")).json()) as Api;
+
+/** Il video parte solo al tocco su «Guarda il video»; se in questa scheda è già stato premuto, il tasto non c'è più. */
+async function startVideo(page: Page) {
+  await page.locator("[data-diretta-play], [data-diretta-player]").first().waitFor();
+  const play = page.locator("[data-diretta-play]");
+  if (await play.count()) await play.click();
+}
 
 test("lo staff incolla i link, i genitori li trovano e «Svuota» li toglie", async ({ page }) => {
   test.setTimeout(120_000);
@@ -81,7 +88,7 @@ test("lo staff incolla i link, i genitori li trovano e «Svuota» li toglie", as
     graphicInVideo: false,
   });
   await page.goto("/diretta");
-  await page.locator("[data-diretta-play]").click();
+  await startVideo(page);
   await expect(page.locator("[data-diretta-player]")).toHaveAttribute("data-diretta-player", "AAAAAAAAAAA");
   await expect(page.locator('[data-diretta-camera="Dietro"]')).toBeVisible();
   await expect(page.locator("[data-diretta-delay]")).toHaveText("12 s");
@@ -96,7 +103,7 @@ test("lo staff incolla i link, i genitori li trovano e «Svuota» li toglie", as
   await expect(card.locator("[data-diretta-status]")).toContainText("Streamlabs");
   expect((await api(page)).graphicInVideo).toBe(true);
   await page.goto("/diretta");
-  await page.locator("[data-diretta-play]").click();
+  await startVideo(page);
   await expect(page.locator("[data-diretta-player]")).toBeVisible();
   await expect(page.locator("[data-diretta-overlay]")).toHaveCount(0);
   await expect(page.locator("[data-diretta-delay-box]")).toHaveCount(0);
