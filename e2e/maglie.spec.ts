@@ -156,6 +156,29 @@ test("Aggiungi in elenco: il numero prima o dopo il nome, l'anteprima, e il nume
   await deleteAthletes(page, [alfa, beta, gamma]);
 });
 
+test("Aggiungi in elenco: chi passa a Under 12/13 cambia categoria e tiene il numero di maglia", async ({ page }) => {
+  test.setTimeout(120_000);
+  await loginAsDev(page);
+  await switchTeam(page, "u14u15");
+
+  const alfa = `Passa Alfa ${tag()}`;
+  await bulkAdd(page, `7 ${alfa}`, "1 atleta aggiunta");
+
+  // Stessa atleta, senza numero, con la nuova categoria: cambia categoria e il 7 resta.
+  await page.goto("/admin/presenze/atlete/elenco");
+  await page.getByLabel("Nominativi").fill(alfa);
+  await page.getByLabel("Categoria (opzionale, per tutte)").selectOption("U12");
+  await page.getByRole("button", { name: "Aggiungi elenco" }).click();
+  await expect(page.getByText(/categoria cambiata per 1 atleta/)).toBeVisible();
+  await expect(page.getByText("0 atlete aggiunte")).toBeVisible();
+
+  await page.goto("/admin/presenze/atlete");
+  await expect(jerseyInput(page, alfa)).toHaveValue("7");
+  await expect(page.locator("li, tr, div").filter({ hasText: alfa }).filter({ hasText: /12\/13/ }).first()).toBeVisible();
+
+  await deleteAthletes(page, [alfa]);
+});
+
 test("lo Scout ripesca i numeri dall'anagrafica: già scritti, «Usa il N» e «Compila i numeri»", async ({ page }) => {
   test.setTimeout(240_000);
   await loginAsDev(page);

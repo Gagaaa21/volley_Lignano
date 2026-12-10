@@ -146,6 +146,8 @@ export function BulkAthleteForm({ team }: { team: TrainingTeam }) {
           <span>
             {state.created} {state.created === 1 ? "atleta aggiunta" : "atlete aggiunte"}
             {!!state.skipped && `, ${state.skipped} già ${state.skipped === 1 ? "esistente" : "esistenti"} (${state.skipped === 1 ? "saltata" : "saltate"})`}
+            {!!state.categoriesUpdated &&
+              `; ${state.categoriesUpdated === 1 ? "categoria cambiata per 1 atleta (numero di maglia mantenuto)" : `categoria cambiata per ${state.categoriesUpdated} atlete (numeri di maglia mantenuti)`}`}
             {!!state.numbersUpdated &&
               `; ${state.numbersUpdated === 1 ? "numero di maglia aggiornato per 1 atleta" : `numeri di maglia aggiornati per ${state.numbersUpdated} atlete`}`}
             .

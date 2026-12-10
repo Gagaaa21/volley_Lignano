@@ -107,6 +107,8 @@ export interface BulkAthleteFormState {
   skipped?: number;
   /** Atlete già in anagrafica a cui l'elenco ha aggiornato il numero di maglia. */
   numbersUpdated?: number;
+  /** Atlete già in anagrafica a cui l'elenco ha cambiato la categoria (il numero di maglia resta). */
+  categoriesUpdated?: number;
   /** Atlete salvate, ma senza il numero di maglia (manca la colonna sul database). */
   numbersLost?: boolean;
 }
@@ -201,26 +203,36 @@ export async function bulkCreateAthletesAction(
     // rapido per assegnarli a tutte.
     const existing = new Map((await repo.listAthletes({ team })).map((a) => [nameKey(a.fullName), a]));
     const toCreate: AthleteInput[] = [];
-    const toRenumber: { athlete: Athlete; jerseyNumber: number }[] = [];
+    // Chi è già in anagrafica e ricompare con una categoria diversa (es. passa
+    // a Under 12/13) la cambia, ma il numero di maglia resta quello che aveva,
+    // salvo che la riga ne porti uno nuovo.
+    const toUpdate: { athlete: Athlete; category: AthleteInput["category"]; jerseyNumber: number | null }[] = [];
     for (const input of inputs) {
       const found = existing.get(nameKey(input.fullName));
-      if (!found) toCreate.push(input);
-      else if (input.jerseyNumber !== null && found.jerseyNumber !== input.jerseyNumber) {
-        toRenumber.push({ athlete: found, jerseyNumber: input.jerseyNumber });
+      if (!found) {
+        toCreate.push(input);
+        continue;
+      }
+      const newNumber = input.jerseyNumber !== null && found.jerseyNumber !== input.jerseyNumber ? input.jerseyNumber : null;
+      const newCategory = input.category !== null && found.category !== input.category ? input.category : found.category;
+      if (newNumber !== null || newCategory !== found.category) {
+        toUpdate.push({ athlete: found, category: newCategory, jerseyNumber: newNumber ?? found.jerseyNumber });
       }
     }
-    const skipped = inputs.length - toCreate.length;
+    const skipped = inputs.length - toCreate.length - toUpdate.length;
 
     const created = toCreate.length > 0 ? await repo.createAthletesBulk(toCreate, session.sub) : [];
-    const renumbered = await Promise.all(
-      toRenumber.map(({ athlete, jerseyNumber }) => repo.updateAthlete(athlete.id, { ...asInput(athlete), jerseyNumber })),
+    const updated = await Promise.all(
+      toUpdate.map(({ athlete, category, jerseyNumber }) => repo.updateAthlete(athlete.id, { ...asInput(athlete), category, jerseyNumber })),
     );
     const numbersLost =
       created.some((a, i) => toCreate[i]?.jerseyNumber !== null && a.jerseyNumber !== toCreate[i]?.jerseyNumber) ||
-      renumbered.some((a, i) => a.jerseyNumber !== toRenumber[i].jerseyNumber);
+      updated.some((a, i) => a.jerseyNumber !== toUpdate[i].jerseyNumber);
+    const numbersUpdated = toUpdate.filter((u) => u.jerseyNumber !== u.athlete.jerseyNumber).length;
+    const categoriesUpdated = toUpdate.filter((u) => u.category !== u.athlete.category).length;
 
     revalidateAthletes();
-    return { created: toCreate.length, skipped, numbersUpdated: toRenumber.length, numbersLost };
+    return { created: toCreate.length, skipped, numbersUpdated, categoriesUpdated, numbersLost };
   } catch (err) {
     console.error("[bulkCreateAthletesAction]", err);
     return { error: "Non è stato possibile salvare l'elenco. Riprova." };
