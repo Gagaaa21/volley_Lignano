@@ -126,6 +126,7 @@ export function BulkAthleteForm({ team }: { team: TrainingTeam }) {
             <option value="">Nessuna categoria</option>
             <option value="U14">{CATEGORY_LABELS.U14}</option>
             <option value="U15">{CATEGORY_LABELS.U15}</option>
+            <option value="U12">{CATEGORY_LABELS.U12}</option>
           </Select>
           <FieldHint>
             Potrai assegnare o correggere la categoria di ciascuna atleta in un secondo momento.

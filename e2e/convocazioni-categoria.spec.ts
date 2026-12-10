@@ -26,7 +26,7 @@ function lettersTag(): string {
     .replace(/\d/g, (digit) => "abcdefghij"[Number(digit)]);
 }
 
-async function addAthletes(page: Page, names: string[], category: "U14" | "U15") {
+async function addAthletes(page: Page, names: string[], category: "U14" | "U15" | "U12") {
   await page.goto("/admin/presenze/atlete/elenco");
   await page.waitForLoadState("networkidle");
   await expect(async () => {
@@ -160,5 +160,34 @@ test("convocazioni per categoria: prima la categoria della partita, in Under 14 
   } finally {
     for (const id of matches) await deleteMatchById(page, id).catch(() => {});
     await deleteAthletes(page, [anna, dora, bea, carla]);
+  }
+});
+
+test("Under 12/13: si assegna dall'elenco e nelle partite Under 14 compaiono come Under 14", async ({ page }) => {
+  test.setTimeout(240_000);
+  await loginAsDev(page);
+  await switchTeam(page, "u14u15");
+
+  const tag = lettersTag();
+  const gina = `Gina Dodici ${tag}`;
+  const anna = `Anna Quattordici ${tag}`;
+  await addAthletes(page, [anna], "U14");
+  await addAthletes(page, [gina], "U12");
+  const matches: string[] = [];
+  try {
+    await page.goto("/admin/presenze/atlete");
+    await expect(page.getByRole("link", { name: `Modifica ${gina}`, exact: true })).toBeVisible();
+
+    const u14 = await createMatch(page, "Under 14", uniqueName("Categoria U12 "));
+    matches.push(u14);
+    const dialog = await openDialog(page, u14);
+    expect((await shownOrder(dialog, tag)).sort()).toEqual([anna, gina].sort());
+    await expect(dialog.locator("[data-call-up-blocked]")).toHaveCount(0);
+    await expect(row(dialog, gina)).toContainText("Under 14");
+    await expect(row(dialog, gina)).not.toContainText("12/13");
+    await expect(toggle(dialog, gina)).toBeVisible();
+  } finally {
+    for (const id of matches) await deleteMatchById(page, id).catch(() => undefined);
+    await deleteAthletes(page, [gina, anna]);
   }
 });
