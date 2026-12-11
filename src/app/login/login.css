@@ -46,6 +46,14 @@
   justify-content: space-between;
   padding: max(20px, env(safe-area-inset-top)) 22px 12px;
 }
+/* Il tasto del tema sta sul blu pieno: bianco, non il grigio del sito (che lì si legge male). */
+.lgb-top [data-theme-popover] {
+  color: rgba(255, 255, 255, 0.92);
+}
+.lgb-top [data-theme-popover]:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+}
 .lgb-brand {
   display: flex;
   align-items: center;
