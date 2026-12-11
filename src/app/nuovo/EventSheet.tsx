@@ -67,6 +67,11 @@ export function EventSheet({ event, data, closeHref, logos }: { event: CalendarE
             </div>
           )}
         </div>
+        {event.kind === "training" && event.usual && (
+          <p className="lg-note" style={{ marginTop: 12 }} data-training-changed>
+            Orario e luogo cambiati solo per questo giorno. Di solito: {event.usual.startTime}–{event.usual.endTime} · {event.usual.location}
+          </p>
+        )}
         {/* Arrivare e far sapere: le mappe per il luogo, il foglio di condivisione del telefono per l'appuntamento. */}
         <div className="lgx-sheet-actions">
           {event.location && (
