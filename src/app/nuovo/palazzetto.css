@@ -1726,3 +1726,40 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
     font-size: 1.15rem;
   }
 }
+
+/* =====================================================================================================================
+ * Tablet e computer (da 600px in su): il telefono resta com'è.
+ * Il foglio dei contenuti arriva fino in fondo allo schermo e la colonna usa meglio la larghezza.
+ * ===================================================================================================================== */
+@media (min-width: 600px) {
+  .lgp-home {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 53px);
+    min-height: calc(100svh - 53px);
+    padding-bottom: 0;
+  }
+  .lgp-sheet {
+    flex: 1 0 auto;
+    padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (min-width: 900px) {
+  .lgp-sheet {
+    padding-bottom: 56px;
+  }
+}
+@media (min-width: 1280px) {
+  .lg-col {
+    max-width: 1200px;
+    padding-inline: 40px;
+  }
+  .lgp-flow {
+    --lgp-gut: 40px;
+  }
+}
+@media (min-width: 1600px) {
+  .lg-col {
+    max-width: 1320px;
+  }
+}
