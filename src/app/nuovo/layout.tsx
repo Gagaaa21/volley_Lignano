@@ -5,9 +5,10 @@ import "./lg.css";
 import "./tribuna.css";
 import "./palazzetto.css";
 
-// Anteprima del nuovo design (Volley Lignano 2.0): non esiste in produzione e non si indicizza.
+// Il nuovo design non si indicizza. Il titolo è solo «Volley Lignano»: è il nome che telefono e browser propongono quando si
+// installa l'app web o si aggiunge il sito alla schermata Home (prima diceva «Volley Lignano 2.0 — anteprima»).
 export const metadata: Metadata = {
-  title: "Volley Lignano 2.0 — anteprima",
+  title: { absolute: "Volley Lignano" },
   robots: { index: false, follow: false },
 };
 
