@@ -24,7 +24,7 @@ export default async function EditPhysicalTestPage({ params }: { params: Promise
   const testNameSuggestions = [...new Set(tests.map((t) => t.testName))].sort((a, b) => a.localeCompare(b));
 
   return (
-    <div className="mx-auto max-w-xl">
+    <div className="mx-auto max-w-xl lg:max-w-3xl xl:max-w-4xl">
       <PageHeader
         back={{ href: `/admin/test-fisici/atleta/${test.athleteId}`, label: athlete?.fullName ?? "Atleta" }}
         eyebrow={test.testName}

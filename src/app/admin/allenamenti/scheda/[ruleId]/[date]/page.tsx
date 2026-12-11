@@ -82,7 +82,7 @@ export default async function OccurrencePlanPage({
   const totalMinutes = currentPlanBlocks.reduce((sum, b) => sum + b.durationMinutes, 0);
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto max-w-2xl lg:max-w-4xl xl:max-w-5xl">
       <PageHeader
         back={{ href: "/admin/allenamenti", label: "Calendario" }}
         eyebrow={training.title}

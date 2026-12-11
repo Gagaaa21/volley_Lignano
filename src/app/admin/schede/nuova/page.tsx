@@ -13,7 +13,7 @@ export const maxDuration = 60;
 
 export default async function NewTrainingPlanPage() {
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto max-w-2xl lg:max-w-4xl xl:max-w-5xl">
       <PageHeader
         back={{ href: "/admin/schede", label: "Schede" }}
         title="Nuova scheda"

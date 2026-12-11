@@ -14,7 +14,7 @@ export default async function NewAthletePage() {
   const team = await resolveActiveTeam(await requireStaff());
   const taken = takenJerseys(await (await getActiveRepo()).listAthletes({ team }));
   return (
-    <div className="mx-auto max-w-xl">
+    <div className="mx-auto max-w-xl lg:max-w-2xl">
       <PageHeader
         back={{ href: "/admin/presenze/atlete", label: "Atlete" }}
         title="Nuova atleta"

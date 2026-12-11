@@ -50,7 +50,7 @@ function SegmentButton({
       aria-pressed={active}
       aria-label={label}
       className={cn(
-        "inline-flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-[13px] font-semibold transition-colors",
+        "inline-flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-[13px] font-semibold transition-colors",
         active ? activeClass : "text-muted-foreground hover:text-foreground",
       )}
     >
@@ -115,7 +115,7 @@ export function AttendanceForm({
               key={athlete.id}
               data-att-row={isPresent ? "present" : status}
               className={cn(
-                "rounded-xl border px-3 py-2.5 transition-colors sm:px-4",
+                "@container min-w-0 rounded-xl border px-3 py-2.5 transition-colors sm:px-4",
                 isPresent ? "border-border bg-card" : "border-destructive/25 bg-destructive/[0.035]",
               )}
             >
@@ -153,16 +153,16 @@ export function AttendanceForm({
                     onClick={() => setStatus(athlete.id, "excused")}
                   >
                     {/* Sul telefono basta «Giustificata»: si è già scelto «Assente», e le due scritte intere non ci stanno. */}
-                    <span className="sm:hidden">Giustificata</span>
-                    <span className="hidden sm:inline">Assenza giustificata</span>
+                    <span className="sm:@md:hidden">Giustificata</span>
+                    <span className="hidden sm:@md:inline">Assenza giustificata</span>
                   </SegmentButton>
                   <SegmentButton
                     active={status === "unexcused"}
                     tone="danger"
                     onClick={() => setStatus(athlete.id, "unexcused")}
                   >
-                    <span className="sm:hidden">Non giustificata</span>
-                    <span className="hidden sm:inline">Assenza non giustificata</span>
+                    <span className="sm:@md:hidden">Non giustificata</span>
+                    <span className="hidden sm:@md:inline">Assenza non giustificata</span>
                   </SegmentButton>
                 </div>
               )}

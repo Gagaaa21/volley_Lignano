@@ -13,7 +13,7 @@ export default async function NewMatchPage() {
   const team = await resolveActiveTeam(session);
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-3xl lg:max-w-4xl">
       <PageHeader
         back={{ href: "/admin/partite", label: "Partite" }}
         title="Nuova partita"

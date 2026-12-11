@@ -22,7 +22,7 @@ export default async function EditStaffPage({ params }: { params: Promise<{ id: 
   if (member.role === "dev") redirect("/admin/staff");
 
   return (
-    <div className="mx-auto max-w-xl">
+    <div className="mx-auto max-w-xl lg:max-w-3xl xl:max-w-4xl">
       <PageHeader
         back={{ href: "/admin/staff", label: "Staff" }}
         eyebrow="Modifica admin"

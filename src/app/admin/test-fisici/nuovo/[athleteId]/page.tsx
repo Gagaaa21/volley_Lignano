@@ -45,7 +45,7 @@ export default async function NewPhysicalTestForAthletePage({
   }
 
   return (
-    <div className="mx-auto max-w-xl">
+    <div className="mx-auto max-w-xl lg:max-w-2xl">
       <PageHeader
         back={{ href: "/admin/test-fisici/nuovo", label: "Cambia atleta" }}
         eyebrow="Nuovo test"

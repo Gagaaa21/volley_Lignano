@@ -75,7 +75,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
   const showResult = played || match.resultSetsWon !== null || (match.tournamentGames?.some((game) => game.setScores.length > 0) ?? false);
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-3xl lg:max-w-5xl xl:max-w-6xl">
       <PageHeader
         back={{ href: "/admin/partite", label: "Partite" }}
         eyebrow={match.category ? <CategoryTag category={match.category} size="md" long /> : MATCH_NO_CATEGORY_LABEL}

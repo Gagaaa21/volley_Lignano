@@ -433,20 +433,51 @@
   min-height: 44px;
   min-width: 44px;
 }
-@media (min-width: 40rem) {
+@media (min-width: 40rem) and (max-width: 47.99rem) {
   .vl2-admin [data-att-list] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-@media (min-width: 64rem) {
+/* tablet e computer: righe larghe su due colonne (avatar a sinistra, scelta a destra), non tessere strette */
+@media (min-width: 48rem) {
   .vl2-admin [data-att-list] {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .vl2-admin [data-att-row] [data-att-main] {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .vl2-admin [data-att-row] [data-att-who] {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+  }
+  .vl2-admin [data-att-row] [data-att-who] > div {
+    width: auto;
+    min-width: 0;
+    flex: 1 1 0;
+  }
+  .vl2-admin [data-att-row] [data-att-choice] {
+    flex: none;
   }
 }
-/* le assenze con motivo occupano tutta la riga della tessera, non due colonne */
-.vl2-admin [data-att-row="excused"],
-.vl2-admin [data-att-row="unexcused"] {
-  grid-column: span 2;
+@media (min-width: 64rem) {
+  .vl2-admin [data-att-list] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* le assenze con motivo occupano tutta la riga della tessera, non due colonne (solo telefono) */
+@media (max-width: 47.99rem) {
+  .vl2-admin [data-att-row="excused"],
+  .vl2-admin [data-att-row="unexcused"] {
+    grid-column: span 2;
+  }
 }
 .vl2-admin [data-att-bar] {
   border-radius: 24px;

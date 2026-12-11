@@ -56,7 +56,7 @@ export default async function EditTrainingPage({ params }: { params: Promise<{ i
   const planById = new Map(allPlans.map((p) => [p.id, p] as const));
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-3xl lg:max-w-5xl xl:max-w-6xl">
       <PageHeader
         back={{ href: "/admin/allenamenti/elenco", label: "Elenco regole" }}
         eyebrow={training.isTournament ? "Torneo" : "Allenamento"}

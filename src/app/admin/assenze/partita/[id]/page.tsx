@@ -49,7 +49,7 @@ export default async function AssenzePartitaPage({ params }: { params: Promise<{
   const view = upcoming ? reportingView(match, rules, settings.get(id) ?? null, nowLocalIso()) : null;
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-3xl lg:max-w-5xl xl:max-w-6xl">
       <PageHeader
         back={{ href: "/admin/assenze", label: "Assenze" }}
         eyebrow={match.category ? <CategoryTag category={match.category} size="md" long /> : MATCH_NO_CATEGORY_LABEL}

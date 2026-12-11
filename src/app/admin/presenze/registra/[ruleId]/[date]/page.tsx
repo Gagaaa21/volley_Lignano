@@ -46,7 +46,7 @@ export default async function RecordAttendancePage({
 
 
   return (
-    <div className="mx-auto max-w-2xl" data-att-page>
+    <div className="mx-auto max-w-2xl lg:max-w-4xl xl:max-w-5xl" data-att-page>
       <PageHeader
         back={{ href: "/admin/presenze", label: "Presenze" }}
         eyebrow={formatDateLong(date)}

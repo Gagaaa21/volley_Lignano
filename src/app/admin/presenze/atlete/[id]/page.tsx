@@ -23,7 +23,7 @@ export default async function EditAthletePage({ params }: { params: Promise<{ id
   const taken = takenJerseys(await repo.listAthletes({ team: athlete.team }), athlete.id);
 
   return (
-    <div className="mx-auto max-w-xl">
+    <div className="mx-auto max-w-xl lg:max-w-3xl xl:max-w-4xl">
       <PageHeader
         back={{ href: "/admin/presenze/atlete", label: "Atlete" }}
         eyebrow="Modifica atleta"

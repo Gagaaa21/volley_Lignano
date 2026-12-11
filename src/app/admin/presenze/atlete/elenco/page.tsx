@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default async function BulkAthletesPage() {
   const team = await resolveActiveTeam(await requireStaff());
   return (
-    <div className="mx-auto max-w-xl">
+    <div className="mx-auto max-w-xl lg:max-w-3xl xl:max-w-4xl">
       <PageHeader
         back={{ href: "/admin/presenze/atlete", label: "Atlete" }}
         title="Aggiungi atlete in elenco"

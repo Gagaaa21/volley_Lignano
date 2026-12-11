@@ -154,7 +154,7 @@ export default async function CentroControlloPage() {
     }));
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-3xl lg:max-w-5xl xl:max-w-6xl">
       <PageHeader
         eyebrow={
           <>

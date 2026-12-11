@@ -36,7 +36,7 @@ export default async function PredictionPage({ params }: { params: Promise<{ mat
   const myPrediction = predictions.find((p) => p.staffId === session.sub) ?? null;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
+    <div className="mx-auto max-w-2xl lg:max-w-4xl xl:max-w-5xl space-y-5">
       <PageHeader
         back={{ href: "/admin/pronostici", label: "Pronostici" }}
         eyebrow={

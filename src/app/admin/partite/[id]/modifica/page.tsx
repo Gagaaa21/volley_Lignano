@@ -29,7 +29,7 @@ export default async function EditMatchPage({ params }: { params: Promise<{ id: 
   if (!match) notFound();
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-3xl lg:max-w-4xl">
       <PageHeader
         back={{ href: `/admin/partite/${match.id}`, label: "Torna alla partita" }}
         eyebrow={match.category ? <CategoryTag category={match.category} size="md" long /> : MATCH_NO_CATEGORY_LABEL}

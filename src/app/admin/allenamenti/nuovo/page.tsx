@@ -24,7 +24,7 @@ export default async function NewTrainingPage({
     .map((a) => ({ id: a.id, fullName: a.fullName, category: a.category, u1213: isU1213(a) }));
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-3xl lg:max-w-4xl">
       <PageHeader
         back={{ href: "/admin/allenamenti", label: "Allenamenti" }}
         title={isTournament ? "Nuovo torneo" : "Nuovo allenamento"}

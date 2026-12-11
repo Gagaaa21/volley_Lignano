@@ -108,7 +108,7 @@ export default async function ScoutTabellinoPage({
 
   if (!scout || !view || !stats || summary.state === "none") {
     return (
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto max-w-4xl lg:max-w-6xl">
         {header}
         <EmptyState
           icon={Binoculars}

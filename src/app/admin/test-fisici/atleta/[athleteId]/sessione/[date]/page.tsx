@@ -37,7 +37,7 @@ export default async function EditTestSessionPage({
   ].sort((a, b) => a.localeCompare(b));
 
   return (
-    <div className="mx-auto max-w-xl">
+    <div className="mx-auto max-w-xl lg:max-w-3xl xl:max-w-4xl">
       <PageHeader
         back={{ href: `/admin/test-fisici/atleta/${athlete.id}`, label: athlete.fullName }}
         eyebrow="Modifica sessione"

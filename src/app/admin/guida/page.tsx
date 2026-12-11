@@ -434,7 +434,7 @@ export default async function GuidaPage() {
   });
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-3xl lg:max-w-5xl xl:max-w-6xl">
       <PageHeader
         title="Guida al sito"
         description="Come funzionano le sezioni dell'area tecnici: apri quella che ti serve, oppure cerca una parola. Questa pagina resta sempre consultabile dal menu."

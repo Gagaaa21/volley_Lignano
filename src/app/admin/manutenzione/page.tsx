@@ -48,7 +48,7 @@ export default async function ManutenzionePage() {
   const tablesBySize = overview ? [...overview.tables].sort((a, b) => (b.sizeBytes ?? 0) - (a.sizeBytes ?? 0)) : [];
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-3xl lg:max-w-5xl xl:max-w-6xl">
       <PageHeader
         eyebrow={
           <>

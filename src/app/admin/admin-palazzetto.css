@@ -274,3 +274,73 @@
     padding-inline: max(1rem, calc(50vw - 50%));
   }
 }
+
+/* Da 1100px in su la testata della Dashboard ha due colonne (saluto a sinistra, prossima partita a destra).
+   Le regole della home pubblica (.lgp-*, stessa pagina di stile) qui vanno riportate ai valori del telefono. */
+@media (min-width: 1100px) {
+  .vl2-pal .vl2-stage-in {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    justify-items: stretch;
+    column-gap: 48px;
+    text-align: left;
+  }
+  .vl2-pal .vl2-stage-in:has(> .vl2-next) {
+    grid-template-columns: minmax(0, 1fr) minmax(380px, 520px);
+  }
+  .vl2-pal .vl2-stage-in > .lgp-today,
+  .vl2-pal .vl2-stage-in > .vl2-greet,
+  .vl2-pal .vl2-stage-in > .vl2-summary,
+  .vl2-pal .vl2-stage-in > .vl2-quick {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
+  }
+  .vl2-pal .vl2-stage-in > .vl2-next {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    margin-top: 0;
+    max-width: none;
+    align-self: start;
+  }
+  .vl2-pal .vl2-greet {
+    font-size: 5rem;
+  }
+  .vl2-pal .vl2-summary {
+    max-width: 44ch;
+  }
+  .vl2-pal .vl2-next .lgp-kicker {
+    grid-column: auto;
+    grid-row: auto;
+    justify-self: center;
+    margin-top: 0;
+  }
+  .vl2-pal .vl2-next .lgp-clock {
+    grid-column: auto;
+    grid-row: auto;
+    justify-self: center;
+    width: min(100%, 360px);
+    max-width: none;
+    margin-top: 16px;
+    align-self: auto;
+  }
+  .vl2-pal .vl2-next .lgp-when {
+    grid-column: auto;
+    grid-row: auto;
+    justify-self: center;
+    width: 100%;
+    margin-top: 10px;
+    text-align: center;
+  }
+  .vl2-pal .vl2-next .lgp-when span {
+    justify-content: center;
+  }
+  .vl2-pal .vl2-next .lgp-actions {
+    grid-column: auto;
+    grid-row: auto;
+    justify-content: center;
+    margin-top: 14px;
+    align-self: auto;
+  }
+}

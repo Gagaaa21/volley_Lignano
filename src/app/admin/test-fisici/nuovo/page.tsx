@@ -16,7 +16,7 @@ export default async function NewPhysicalTestPage() {
   const athletes = await repo.listAthletes({ team });
 
   return (
-    <div className="mx-auto max-w-xl">
+    <div className="mx-auto max-w-xl lg:max-w-2xl">
       <PageHeader
         back={{ href: "/admin/test-fisici", label: "Test fisici" }}
         title="Nuovo test"
