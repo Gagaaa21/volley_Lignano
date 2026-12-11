@@ -58,6 +58,8 @@ export function Bar({ brand, mini = false, home, tabs = [], right }: { brand: st
           <nav className="lg-links" aria-label="Principale">
             {tabs.map((t) => (
               <Link key={t.href} href={t.href} aria-current={current(t) ? "page" : undefined} onClick={() => markTabNav(hrefs, path, t.href)}>
+                {/* L'icona si vede solo nella barra laterale del computer (palazzetto.css); su telefono resta nascosta. */}
+                <t.icon className="lg-link-ico" size={20} aria-hidden />
                 {t.label}
               </Link>
             ))}

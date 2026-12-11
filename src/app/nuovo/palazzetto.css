@@ -1973,3 +1973,152 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
     grid-column: 1 / -1;
   }
 }
+
+/* ---------- Icone nelle voci del menu: nascoste ovunque, si vedono solo nella barra laterale del computer ---------- */
+.lg-link-ico {
+  display: none;
+}
+
+/* =====================================================================================================================
+ * Modello per computer e tablet in orizzontale (da 1100 px): il menu non sta più in alto ma in una barra laterale fissa
+ * a sinistra, con stemma, voci con icona, tema e «Area tecnici» in fondo; le pagine si dispongono accanto, a colonne.
+ * Sotto 1100 px (telefono e tablet in verticale) non cambia niente. Vale solo per U14/U15 (.lgc--tribuna).
+ * ===================================================================================================================== */
+@media (min-width: 1100px) {
+  .lg:has(.lgc--tribuna) {
+    padding-left: 256px;
+  }
+  .lg:has(.lgc--tribuna) .lg-bar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 256px;
+    height: 100dvh;
+    padding-top: 0;
+    background: var(--lg-card) !important;
+    border-bottom: 0 !important;
+    border-right: 1px solid var(--t-line) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+  .lg:has(.lgc--tribuna) .lg-bar > .lg-col {
+    max-width: none;
+    height: 100%;
+    margin: 0;
+    padding: 24px 14px 18px;
+  }
+  .lg:has(.lgc--tribuna) .lg-bar-in {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    align-items: stretch;
+    gap: 6px;
+    height: 100%;
+    min-height: 0;
+  }
+  .lg:has(.lgc--tribuna) .lg-bar-title {
+    display: none;
+  }
+  .lg:has(.lgc--tribuna) .lg-brand {
+    grid-column: 1 / -1;
+    padding: 2px 8px 18px;
+    gap: 12px;
+    color: var(--lg-ink) !important;
+  }
+  .lg:has(.lgc--tribuna) .lg-brand-mark {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+  }
+  .lg:has(.lgc--tribuna) .lg-brand-mark img {
+    width: 30px;
+    height: 30px;
+  }
+  html[data-lg-compact] .lg:has(.lgc--tribuna) .lg-brand-name,
+  .lg:has(.lgc--tribuna) .lg-brand-name {
+    display: block;
+    font-size: 1.3rem;
+    line-height: 1.05;
+  }
+  .lg:has(.lgc--tribuna) .lg-bar-in > .lg-links {
+    display: flex;
+    flex-direction: column;
+    grid-column: 1 / -1;
+    align-self: start;
+    margin: 0;
+    gap: 4px;
+  }
+  .lg:has(.lgc--tribuna) .lg-links a {
+    gap: 14px;
+    min-height: 50px;
+    padding: 0 16px;
+    border-radius: 16px;
+    font-size: 1.02rem;
+    color: var(--lg-ink-2) !important;
+  }
+  .lg:has(.lgc--tribuna) .lg-links a:hover:not([aria-current="page"]) {
+    background: var(--lg-fill);
+  }
+  .lg:has(.lgc--tribuna) .lg-links a[aria-current="page"] {
+    color: #fff !important;
+    box-shadow: 0 10px 22px -12px rgb(91 63 224 / 0.9);
+  }
+  .lg:has(.lgc--tribuna) .lg-link-ico {
+    display: block;
+    flex: none;
+  }
+  /* In fondo: tema e Area tecnici */
+  .lg:has(.lgc--tribuna) .lg-bar .lg-theme {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .lg:has(.lgc--tribuna) .lg-bar .lg-theme > button,
+  .lg:has(.lgc--tribuna) .lg-bar .lg-iconbtn {
+    background: var(--lg-fill) !important;
+    color: var(--lg-tint) !important;
+    box-shadow: none !important;
+  }
+  .lg:has(.lgc--tribuna) .lg-bar .lg-theme [role="menu"] {
+    top: auto;
+    bottom: calc(100% + 0.5rem);
+    left: 0;
+    right: auto;
+  }
+  .lg:has(.lgc--tribuna) .lg-bar .lg-iconbtn {
+    grid-column: 2;
+    grid-row: 3;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    width: auto;
+    padding: 0 16px;
+    border-radius: 16px;
+    font-size: 0.92rem;
+    font-weight: 700;
+  }
+  .lg:has(.lgc--tribuna) .lg-bar .lg-iconbtn::after {
+    content: "Area tecnici";
+  }
+
+  /* Il palco parte dall'alto della pagina: non c'è più la barra da scavalcare */
+  .lgp-stage {
+    margin-top: 0;
+    padding-top: 44px;
+  }
+  /* Il foglio chiaro arriva sempre fino in fondo allo schermo (niente striscia di altro colore) */
+  .lg:has(.lgc--tribuna) .lgp-home {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-bottom: 0;
+  }
+  .lg:has(.lgc--tribuna) .lgp-home > .lgp-sheet {
+    flex: 1 0 auto;
+  }
+  /* Le altre pagine non hanno più la barra in alto nel flusso: un po' d'aria sopra */
+  .lg:has(.lgc--tribuna) .lg-page:not(.lgp-home) {
+    padding-top: 40px !important; /* !important: alcune pagine hanno un padding-top scritto nel tag */
+  }
+}
