@@ -69,20 +69,12 @@ test("un allenamento ricorrente si sposta solo per un giorno e poi torna come se
 
   // Sul sito pubblico domani compare spostato, con l'avviso.
   await page.goto("/");
-  // Nella lista sotto la prossima partita la riga mostra l'ora d'inizio e l'avviso «Cambiato»;
-  // se invece è la prima card, mostra l'orario intero e l'avviso esteso.
-  const agendaRow = page.getByRole("button", { name: /Allenamento spostato E2E/ }).filter({ hasText: "17:30" });
+  // Domani è il prossimo impegno: la card in evidenza porta l'avviso «Cambiato».
   const heroCard = page.getByRole("region", { name: /prossimo impegno, Allenamento spostato E2E/ });
-  // Domani è il prossimo impegno? Allora è la card in alto (con «Dettagli»); altrimenti una riga della lista.
-  await expect(agendaRow.or(heroCard).first()).toBeVisible();
-  if (await heroCard.isVisible()) {
-    // La card in alto mostra il nuovo orario; l'avviso «cambiato» sta nel dettaglio (controllato sotto).
-    await expect(heroCard).toContainText("17:30");
-    await heroCard.getByRole("link", { name: "Dettagli" }).click();
-  } else {
-    await expect(agendaRow.first()).toContainText(/Cambiato|Orario o luogo cambiati/);
-    await agendaRow.first().click();
-  }
+  await expect(heroCard).toBeVisible();
+  await expect(heroCard).toContainText("17:30");
+  await expect(heroCard).toContainText("Cambiato");
+  await heroCard.getByRole("link", { name: "Dettagli" }).click();
   await expect(page.locator("[data-training-changed]")).toContainText("Di solito: 19:00–21:00 · Palazzetto E2E");
 
   // Si torna all'orario di sempre.

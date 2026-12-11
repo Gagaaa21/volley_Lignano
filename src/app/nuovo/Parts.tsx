@@ -93,6 +93,7 @@ export function EventRow({ e, href, logos }: { e: CalendarEvent; href?: string; 
         <b>{eventTitle(e)}</b>
         <span>
           {[!eventTitle(e).toLowerCase().includes(eventKind(e).toLowerCase()) ? eventKind(e) : null, cat ? CATEGORY_LABELS[cat] : null, e.location].filter(Boolean).join(" · ")}
+          {e.kind === "training" && e.usual && <span className="lg-cap lg-cap--warn" style={{ marginLeft: 6 }}>Cambiato</span>}
         </span>
       </span>
       <span className="lg-trail">

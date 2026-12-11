@@ -91,6 +91,7 @@ export default async function Oggi() {
                   <span>{hero.kind === "match" ? (hero.isTournament ? "Prossimo torneo" : "Prossima partita") : "Prossimo allenamento"}</span>
                   {hero.kind === "match" && hero.category && <span>{CATEGORY_LABELS[hero.category]}</span>}
                   {hero.kind === "match" && !hero.isTournament && <span>{hero.isHome ? "In casa" : "In trasferta"}</span>}
+                  {hero.kind === "training" && hero.usual && <span className="lg-cap lg-cap--warn">Cambiato</span>}
                 </p>
                 {hero.kind === "match" && !hero.isTournament ? (
                   <div className="lgp-versus" aria-hidden>
@@ -207,6 +208,7 @@ export default async function Oggi() {
                               {relativeDay(e.date) === "Oggi" || relativeDay(e.date) === "Domani"
                                 ? `${relativeDay(e.date)} · ${eventKind(e)}`
                                 : eventKind(e)}
+                              {e.kind === "training" && e.usual && <span className="lg-cap lg-cap--warn" style={{ marginLeft: 6 }}>Cambiato</span>}
                             </span>
                             {match && !e.isTournament ? (
                               <span className="lgp-card-teams">
