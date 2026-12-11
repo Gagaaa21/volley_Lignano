@@ -536,7 +536,9 @@
   }
 }
 .vl2-admin main > * {
-  animation: vl2-enter 0.22s ease-out both;
+  /* "backwards" e non "both": a fine animazione non resta nessuna trasformazione sul contenuto, altrimenti le finestre a
+     schermo (position: fixed: ricezione, cambi, conferme) si misurano sulla pagina intera e non sullo schermo. */
+  animation: vl2-enter 0.22s ease-out backwards;
 }
 @media (prefers-reduced-motion: reduce) {
   .vl2-admin main > *,
