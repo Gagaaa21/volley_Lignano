@@ -1763,3 +1763,213 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
     max-width: 1320px;
   }
 }
+
+/* =====================================================================================================================
+ * Computer (da 1100px in su): impaginazione nuova. Sotto questa larghezza (telefono e tablet) non cambia niente.
+ * ===================================================================================================================== */
+@media (min-width: 1100px) {
+  /* ---- Oggi: la scena diventa una griglia a due metà ---- */
+  .lgp-stage-in {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 24px;
+    justify-items: start;
+    text-align: left;
+  }
+  .lgp-today {
+    grid-column: 1 / 7;
+    grid-row: 1;
+  }
+  .lgp-kicker {
+    grid-column: 7 / 13;
+    grid-row: 1;
+    justify-self: end;
+    margin-top: 0;
+  }
+  .lgp-versus {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    margin-top: 32px;
+  }
+  .lgp-side .lgt {
+    width: 168px;
+    height: 168px;
+    font-size: 2.4rem;
+  }
+  .lgp-side b {
+    font-size: 3.4rem;
+  }
+  .lgp-solo,
+  .lgp-empty {
+    grid-column: 1 / -1;
+    justify-self: center;
+    text-align: center;
+  }
+  .lgp-solo {
+    font-size: 4rem;
+    max-width: 22ch;
+  }
+  .lgp-clock {
+    grid-column: 1 / 7;
+    grid-row: 3 / span 2;
+    justify-self: start;
+    width: 100%;
+    max-width: 520px;
+    margin-top: 56px;
+    align-self: start;
+  }
+  .lgp-when {
+    grid-column: 7 / 13;
+    grid-row: 3;
+    justify-self: stretch;
+    width: auto;
+    margin-top: 56px;
+    text-align: left;
+  }
+  .lgp-when span {
+    justify-content: flex-start;
+  }
+  .lgp-actions {
+    grid-column: 7 / 13;
+    grid-row: 4;
+    justify-content: flex-start;
+    margin-top: 20px;
+    align-self: start;
+  }
+
+  /* ---- Oggi: il foglio diventa due colonne, con le squadre fisse a destra ---- */
+  .lgp-flow {
+    grid-template-columns: minmax(0, 1fr) 400px;
+    column-gap: 56px;
+    row-gap: 44px;
+    grid-auto-flow: dense;
+    align-items: start;
+  }
+  .lgp-flow > [data-site-part="upcoming"],
+  .lgp-flow > [data-site-part="recentResults"] {
+    grid-column: 1;
+  }
+  .lgp-flow > [data-site-part="teams"] {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: 76px;
+  }
+  .lgp-teams {
+    grid-template-columns: 1fr;
+  }
+  .lgp-flow > .lgp-quick,
+  .lgp-flow > p.lgp-block {
+    grid-column: 1 / -1;
+  }
+  .lgp-quick {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+  .lgp-q:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+  .lgp-head h2 {
+    font-size: 2.1rem;
+  }
+  .lgp-rail {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+  .lgp-rail > li {
+    width: auto;
+    scroll-snap-align: none;
+  }
+  .lgp-rail .lgp-card,
+  .lgp-rail .lgp-card--more {
+    width: 100%;
+  }
+  .lgp-scores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* ---- Calendario: titolo e filtri a sinistra, mese grande a destra; agenda su due colonne ---- */
+  .lgk-stage-in {
+    grid-template-columns: 400px minmax(0, 1fr);
+    column-gap: 56px;
+    row-gap: 14px;
+    align-content: start;
+  }
+  .lgk-stage-in > .lgk-title,
+  .lgk-stage-in > .lg-seg,
+  .lgk-stage-in > .lg-monthbar,
+  .lgk-stage-in > .lgk-hint,
+  .lgk-stage-in > .lg-legend {
+    grid-column: 1;
+  }
+  .lgk-stage-in > .lg-month {
+    grid-column: 2;
+    grid-row: 1 / span 6;
+  }
+  .lgk-stage-in .lg-day {
+    min-height: 76px;
+  }
+  .lgk-agenda {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px;
+    align-items: start;
+  }
+  .lgk-agenda > .lg-sec-head,
+  .lgk-agenda > .lg-empty {
+    grid-column: 1 / -1;
+  }
+
+  /* ---- Classifica: le due categorie una accanto all'altra ---- */
+  main.lg-stack:has(.lgq-table) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px;
+    align-items: start;
+  }
+  main.lg-stack:has(.lgq-table) > :not(.lg-sec) {
+    grid-column: 1 / -1;
+  }
+  main.lg-stack:has(.lgq-table) > .lg-sec:only-of-type {
+    grid-column: 1 / -1;
+  }
+
+  /* ---- Squadra: nome enorme a sinistra, numeri a destra ---- */
+  .lgq-stage-in {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    column-gap: 56px;
+    align-items: end;
+  }
+  .lgq-switch {
+    grid-column: 1 / -1;
+    justify-self: start;
+    width: 300px;
+  }
+  .lgq-name {
+    grid-column: 1;
+    font-size: 9rem;
+    margin-top: 28px;
+  }
+  .lgq-club {
+    grid-column: 1;
+  }
+  .lgq-big {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    margin-top: 0;
+  }
+  .lgq-stats dd {
+    font-size: 2.2rem;
+  }
+  .lgq-form {
+    grid-column: 1 / -1;
+  }
+  .lgq .lgp-flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 48px;
+  }
+  .lgq .lgp-flow > .lgq-other {
+    grid-column: 1 / -1;
+  }
+}
