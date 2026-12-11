@@ -2133,3 +2133,27 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
     white-space: nowrap;
   }
 }
+
+/* Classifica e Bilancio: su telefono le categorie restano una sotto l'altra (il contenitore «sparisce»);
+   da 1280 px, con due categorie, stanno affiancate. */
+.lgp-cols { display: contents; }
+@media (min-width: 1280px) {
+  .lg:has(.lgc--tribuna) .lgp-cols:has(> :nth-child(2)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: start;
+  }
+}
+
+/* Diretta in corso, da computer: il video grande a sinistra, a destra camere, regolazione del ritardo e note. */
+@media (min-width: 1280px) {
+  .lg:has(.lgc--tribuna) .lgp-dirlive {
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    column-gap: 24px;
+    align-items: start;
+  }
+  .lg:has(.lgc--tribuna) .lgp-dirlive > * { grid-column: 2; }
+  .lg:has(.lgc--tribuna) .lgp-dirlive > :first-child { grid-column: 1 / -1; }
+  .lg:has(.lgc--tribuna) .lgp-dirlive > :nth-child(2) { grid-column: 1; grid-row: 2 / span 6; }
+}

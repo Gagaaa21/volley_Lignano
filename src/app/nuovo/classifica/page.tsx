@@ -58,7 +58,8 @@ export default async function Classifica({ searchParams }: { searchParams: Promi
               <p className="lg-empty">La classifica non è ancora disponibile.</p>
             </div>
           ) : (
-            shown.map((s) => {
+            <div className="lgp-cols">
+            {shown.map((s) => {
               const aliases = new Set(s.teamAliases.map(norm));
               const mine = s.rows.find((row) => aliases.has(norm(row.team)));
               return (
@@ -87,7 +88,8 @@ export default async function Classifica({ searchParams }: { searchParams: Promi
                   </p>
                 </Section>
               );
-            })
+            })}
+            </div>
           )
         ) : shownRecords.length === 0 ? (
           <div className="lg-list">
@@ -114,6 +116,7 @@ export default async function Classifica({ searchParams }: { searchParams: Promi
                 </div>
               </Section>
             )}
+            <div className="lgp-cols">
             {shownRecords.map((r) => (
               <Section key={r.category} title={CATEGORY_LABELS[r.category as Category]}>
                 <div className="lg-stats">
@@ -146,6 +149,7 @@ export default async function Classifica({ searchParams }: { searchParams: Promi
                 </div>
               </Section>
             ))}
+            </div>
             <p style={{ padding: "0 4px", fontSize: "0.8125rem", color: "var(--lg-ink-2)" }}>
               Solo partite di campionato con risultato; amichevoli e tornei non contano. Dato informale, non ufficiale.
             </p>

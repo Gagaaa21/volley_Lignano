@@ -104,6 +104,16 @@ function isActive(pathname: string, href: string, exact: boolean) {
   return exact ? pathname === href : pathname.startsWith(href);
 }
 
+/** Le pagine che si aprono da un'altra sezione e non hanno una voce nel menu: nel menu laterale resta accesa la sezione «madre». */
+const CHILD_PAGES: { prefix: string; parent: string; label: string }[] = [
+  { prefix: "/admin/editor", parent: "/admin/centro-controllo", label: "Editor del sito" },
+  { prefix: "/admin/accessi", parent: "/admin/staff", label: "Gestione accessi" },
+  { prefix: "/admin/cambia-password", parent: "/admin", label: "Cambia password" },
+];
+function isActiveIn(pathname: string, href: string, exact: boolean) {
+  return isActive(pathname, href, exact) || CHILD_PAGES.some((c) => c.parent === href && pathname.startsWith(c.prefix));
+}
+
 /** Sceglie la squadra attiva per tutta la sessione: Allenamenti, Partite,
  * Schede e Presenze mostrano da qui in poi i dati della squadra scelta.
  * Riporta sulla stessa pagina da cui è stato aperto, per non perdere il
@@ -739,13 +749,14 @@ function UserMenu({ session, activeTeam, design2 }: { session: SessionPayload; a
 
 /** Da iPad in su, a sinistra nella barra blu: dove si è (icona e nome della sezione). Sul telefono non c'è. */
 function SectionTitle({ items, pathname }: { items: { href: string; label: string; icon: NavItem["icon"]; exact?: boolean }[]; pathname: string }) {
-  const current = [...items].sort((a, b) => b.href.length - a.href.length).find((item) => isActive(pathname, item.href, item.exact ?? false));
+  const current = [...items].sort((a, b) => b.href.length - a.href.length).find((item) => isActiveIn(pathname, item.href, item.exact ?? false));
   if (!current) return null;
   const Icon = current.icon;
+  const child = CHILD_PAGES.find((c) => c.parent === current.href && pathname.startsWith(c.prefix));
   return (
     <p className="vl2-section-title" aria-hidden>
       <Icon className="h-5 w-5" />
-      {current.label}
+      {child ? child.label : current.label}
     </p>
   );
 }
@@ -770,6 +781,19 @@ function AdminSidebar({
   const create = CREATE_ACTIONS.filter((action) => items.some((item) => item.href === action.needs));
   const dev = isDev ? devNavItemsFor(activeTeam) : [];
   const publicHref = activeTeam === "minivolley" ? "/minivolley" : "/";
+  const scrollRef = useRef<HTMLDivElement>(null);
+  // La lista scorre: la voce della pagina aperta deve restare in vista (altrimenti, a schermo basso, finisce sotto il fondo).
+  useEffect(() => {
+    const box = scrollRef.current;
+    const current = box?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!box || !current) return;
+    const b = box.getBoundingClientRect();
+    const c = current.getBoundingClientRect();
+    // 28 px in fondo: la dissolvenza della lista copre l'ultimo tratto.
+    if (c.top < b.top || c.bottom > b.bottom - 28) {
+      box.scrollTop += c.top - b.top - b.height / 2 + c.height / 2;
+    }
+  }, [pathname]);
   return (
     <aside className="vl2-side" aria-label="Menu laterale">
       <Link prefetch={false} href="/admin" className="vl2-side-brand" title="Volley Lignano — Area tecnici">
@@ -782,7 +806,7 @@ function AdminSidebar({
         </span>
       </Link>
 
-      <div className="vl2-side-scroll no-scrollbar">
+      <div ref={scrollRef} className="vl2-side-scroll no-scrollbar">
         {create.length > 0 && (
           <div className="vl2-side-group">
             <p className="vl2-side-title">Crea</p>
@@ -832,7 +856,7 @@ function AdminSidebar({
             <p className="vl2-side-title">Developer</p>
             {dev.map((item) => {
               const Icon = item.icon;
-              const active = isActive(pathname, item.href, false);
+              const active = isActiveIn(pathname, item.href, false);
               return (
                 <Link
                   prefetch={false}
@@ -877,8 +901,9 @@ export function AdminHeader({
 }) {
   const pathname = usePathname();
   const showBar = isTabBarPage(pathname);
-  // Menu laterale (da iPad in su) sulle pagine con la barra: lo Scout della partita e la Diretta restano a tutto schermo.
-  const showSide = design2 && showBar;
+  // Menu laterale (da 768 px in su, sotto è nascosto dal CSS) su TUTTE le pagine, anche lo Scout della partita e la Diretta:
+  // la barra in basso invece manca lì (sul telefono), dove l'intestazione tiene il suo menu come prima.
+  const showSide = design2;
   const navRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const visibleNavItems = NAV_ITEMS.filter((item) => {
@@ -938,7 +963,7 @@ export function AdminHeader({
         </div>
       </div>
 
-      <div className={cn("mx-auto max-w-6xl items-stretch px-2 sm:px-4 xl:max-w-7xl 2xl:max-w-[88rem]", showSide ? "hidden" : showBar ? "hidden lg:flex" : "flex")}>
+      <div className={cn("mx-auto max-w-6xl items-stretch px-2 sm:px-4 xl:max-w-7xl 2xl:max-w-[88rem]", showSide ? (showBar ? "hidden" : "flex md:hidden") : showBar ? "hidden lg:flex" : "flex")}>
         {!showBar && <SectionsMenu items={visibleNavItems} pathname={pathname} />}
         <nav
           ref={navRef}

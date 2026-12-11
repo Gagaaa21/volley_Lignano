@@ -310,7 +310,7 @@ export function NuovaDiretta() {
 
   const overlay = config.graphicInVideo !== true;
   return (
-    <div className="lg-stack" style={{ gap: 16 }}>
+    <div className="lg-stack lgp-dirlive" style={{ gap: 16 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
         <span className="lg-live-pill"><i /> In diretta</span>
         <span className="lg-cap">{selected.name}</span>

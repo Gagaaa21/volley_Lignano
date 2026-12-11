@@ -659,7 +659,10 @@
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    padding: 0.25rem 0.625rem 1rem;
+    padding: 0.25rem 0.625rem 1.75rem;
+    /* sfumatura in fondo: si capisce che la lista continua */
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5rem), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5rem), transparent);
   }
   .vl2-side-group {
     padding: 0.5rem 0;
@@ -768,7 +771,7 @@
     padding: 0 1.125rem;
   }
   .vl2-side-scroll {
-    padding: 0.25rem 0.875rem 1rem;
+    padding: 0.25rem 0.875rem 1.75rem;
   }
   .vl2-side-title {
     display: block;
@@ -829,8 +832,16 @@
   .vl2-admin [data-dash-cols]:has(> .space-y-8:empty) [data-dash-list] > *:nth-child(odd) {
     border-right-width: 1px;
   }
+  /* Un impegno solo (o l'ultimo dispari) occupa tutta la riga, senza metà vuota. */
+  .vl2-admin [data-dash-cols]:has(> .space-y-8:empty) [data-dash-list] > *:nth-child(odd):last-child {
+    grid-column: 1 / -1;
+    border-right-width: 0;
+  }
+}
 
-  /* Centro di controllo: le schede scorrono su due colonne, nell'ordine di sempre. */
+/* Centro di controllo su tablet e computer: due colonne dai 1024 px, e l'elenco delle novità
+   scorre al suo interno così le colonne restano bilanciate (sul telefono nulla cambia). */
+@media (min-width: 1024px) {
   .vl2-admin [data-cc-grid] {
     column-count: 2;
     column-gap: 1.5rem;
@@ -839,5 +850,13 @@
     break-inside: avoid;
     margin-top: 0;
     margin-bottom: 1.25rem;
+  }
+}
+@media (min-width: 768px) {
+  .vl2-admin [data-changelog] {
+    max-height: 34rem;
+    overflow-y: auto;
+    padding-right: 0.25rem;
+    overscroll-behavior: contain;
   }
 }
