@@ -1765,9 +1765,9 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
 }
 
 /* =====================================================================================================================
- * Computer (da 1100px in su): impaginazione nuova. Sotto questa larghezza (telefono e tablet) non cambia niente.
+ * Computer (da 1024px in su): impaginazione nuova. Sotto questa larghezza (telefono e tablet in verticale) non cambia niente.
  * ===================================================================================================================== */
-@media (min-width: 1100px) {
+@media (min-width: 1024px) {
   /* ---- Oggi: la scena diventa una griglia a due metà ---- */
   .lgp-stage-in {
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -1980,11 +1980,11 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
 }
 
 /* =====================================================================================================================
- * Modello per computer e tablet in orizzontale (da 1100 px): il menu non sta più in alto ma in una barra laterale fissa
+ * Modello per computer e tablet in orizzontale (da 1024 px): il menu non sta più in alto ma in una barra laterale fissa
  * a sinistra, con stemma, voci con icona, tema e «Area tecnici» in fondo; le pagine si dispongono accanto, a colonne.
- * Sotto 1100 px (telefono e tablet in verticale) non cambia niente. Vale solo per U14/U15 (.lgc--tribuna).
+ * Sotto 1024 px (telefono e tablet in verticale) non cambia niente. Vale solo per U14/U15 (.lgc--tribuna).
  * ===================================================================================================================== */
-@media (min-width: 1100px) {
+@media (min-width: 1024px) {
   .lg:has(.lgc--tribuna) {
     padding-left: 256px;
   }
@@ -2120,5 +2120,16 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
   /* Le altre pagine non hanno più la barra in alto nel flusso: un po' d'aria sopra */
   .lg:has(.lgc--tribuna) .lg-page:not(.lgp-home) {
     padding-top: 40px !important; /* !important: alcune pagine hanno un padding-top scritto nel tag */
+  }
+}
+
+/* Tablet in orizzontale (1024–1279 px): intestazione squadra più compatta, niente testo a capo */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .lgq-name {
+    font-size: 5.4rem;
+  }
+  .lgq-stats dd {
+    font-size: 1.8rem;
+    white-space: nowrap;
   }
 }
