@@ -788,7 +788,7 @@ export function AdminHeader({
   return (
     <>
     <header ref={headerRef} className={cn("page-header", design2 && "vl2-hd")}>
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6 xl:max-w-7xl 2xl:max-w-[88rem]">
         <Link prefetch={false} href="/admin" className="flex min-w-0 items-center gap-3">
           <span className="brand-chip h-10 w-10 shrink-0 transition-transform duration-200 hover:-rotate-3">
             <Image src={crest} alt="Stemma Volley Lignano" className="h-full w-full object-contain p-0.5" loading="eager" />
@@ -810,7 +810,7 @@ export function AdminHeader({
         </div>
       </div>
 
-      <div className={cn("mx-auto max-w-6xl items-stretch px-2 sm:px-4", showBar ? "hidden lg:flex" : "flex")}>
+      <div className={cn("mx-auto max-w-6xl items-stretch px-2 sm:px-4 xl:max-w-7xl 2xl:max-w-[88rem]", showBar ? "hidden lg:flex" : "flex")}>
         {!showBar && <SectionsMenu items={visibleNavItems} pathname={pathname} />}
         <nav
           ref={navRef}
@@ -827,7 +827,7 @@ export function AdminHeader({
                 data-tour={item.tourId}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "group relative flex shrink-0 items-center gap-2 px-3 pb-3 pt-1.5 text-sm font-semibold transition-colors",
+                  "group relative flex shrink-0 items-center gap-2 px-3 pb-3 pt-1.5 text-sm font-semibold transition-colors lg:gap-1.5 lg:px-2 lg:text-[13px] xl:px-1 2xl:px-1.5",
                   active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >

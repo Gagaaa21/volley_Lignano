@@ -265,3 +265,12 @@
     color: #000;
   }
 }
+
+/* Da tablet in su (640px+) il titolo e i pulsanti della testata blu si allineano ai bordi del contenuto:
+   sotto i 640px resta tutto com'era. */
+@media (min-width: 640px) {
+  .vl2-pal [data-page-head]:not(.vl2-stage),
+  .vl2-pal .vl2-stage {
+    padding-inline: max(1rem, calc(50vw - 50%));
+  }
+}
