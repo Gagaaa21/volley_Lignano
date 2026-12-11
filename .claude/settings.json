@@ -1,7 +1,10 @@
 {
   "permissions": {
     "allow": [
-      "Bash(supabase db query *)"
+      "Bash(supabase db query *)",
+      "mcp__Supabase__apply_migration",
+      "mcp__Supabase__execute_sql",
+      "mcp__Supabase__list_migrations"
     ]
   }
 }
