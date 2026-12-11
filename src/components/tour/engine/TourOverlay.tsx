@@ -1,6 +1,7 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useSyncExternalStore, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import { ArrowLeft, ArrowRight, Lightbulb, Sparkles, TriangleAlert, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/Button";
@@ -45,9 +46,16 @@ export function TourOverlay({
   goBack,
   skip,
 }: TourOverlayProps) {
-  if (!active || !step || totalSteps === 0) return null;
+  // Montata sul body: dentro la pagina, un antenato con un transform (anche «identità», lasciato da
+  // un'animazione di ingresso) diventa il riferimento degli elementi fixed e la scheda scivola via.
+  const mounted = useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false,
+  );
+  if (!active || !step || totalSteps === 0 || !mounted) return null;
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[60]">
       {isCentered && <div className="fixed inset-0 bg-[rgba(12,29,54,0.45)] backdrop-blur-[2px]" />}
       {!isCentered && rect && (
@@ -76,9 +84,12 @@ export function TourOverlay({
         onNext={goNext}
         onSkip={skip}
       />
-    </div>
+    </div>,
+    document.body,
   );
 }
+
+const subscribeNoop = () => () => {};
 
 function TourCard({
   step,

@@ -54,7 +54,7 @@ test.describe("Presenze U14/U15", () => {
     const absent = row.getByRole("button", { name: "Assente" });
     await toCenter(absent);
     await absent.click({ force: true });
-    const unjustified = page.getByRole("button", { name: /assenza non giustificata/i });
+    const unjustified = page.getByRole("button", { name: /(assenza )?non giustificata/i });
     await toCenter(unjustified);
     await unjustified.click({ force: true });
     // Nel design nuovo la scelta del motivo si chiude da sola e può già salvare: allora siamo già nello storico.
