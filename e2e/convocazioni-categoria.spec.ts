@@ -323,7 +323,8 @@ test("Allenamento: «Tutta la categoria» spunta in blocco le Under 12/13 e si p
     await group.getByRole("button", { name: "Tutta la categoria" }).click();
     await expect(box(gina)).toBeChecked();
     await expect(box(lia)).toBeChecked();
-    await expect(box(anna)).not.toBeChecked();
+    // Le U14/15 non si convocano agli allenamenti: nell'elenco non ci sono proprio.
+    await expect(box(anna)).toHaveCount(0);
 
     await group
       .getByRole("button", { name: "Togli tutta la categoria" })
