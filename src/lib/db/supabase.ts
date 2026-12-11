@@ -508,6 +508,7 @@ type AthleteRow = {
   team: Athlete["team"];
   category: Athlete["category"];
   athlete_group: Athlete["group"];
+  u12_13?: boolean | null;
   /** Assente finché la colonna non è stata creata su Supabase. */
   jersey_number?: number | null;
   is_active: boolean;
@@ -537,6 +538,7 @@ function athleteFromRow(row: AthleteRow): Athlete {
     team: row.team,
     category: row.category,
     group: row.athlete_group,
+    u1213: row.u12_13 ?? false,
     jerseyNumber: row.jersey_number ?? null,
     isActive: row.is_active,
     notes: row.notes,
@@ -553,6 +555,7 @@ function athleteToRow(input: AthleteInput, withJersey = true) {
     team: input.team,
     category: input.category,
     athlete_group: input.group,
+    u12_13: input.team === "minivolley" ? input.u1213 : false,
     ...(withJersey ? { jersey_number: input.jerseyNumber } : {}),
     is_active: input.isActive,
     notes: input.notes,

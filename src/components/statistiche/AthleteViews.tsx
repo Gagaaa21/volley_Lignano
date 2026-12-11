@@ -5,7 +5,6 @@ import { it } from "date-fns/locale";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { CATEGORY_LABELS } from "@/lib/category";
-import type { AthleteCategory } from "@/lib/types";
 import { GradeBar, GradeLegend } from "@/components/scout/GradeChart";
 import { TOUCH_SKILLS } from "@/lib/scout/touches";
 import { athleteRates, type AthleteMatchPoint, type AthleteProfile } from "@/lib/scout/athleteStats";
@@ -154,7 +153,7 @@ export function AthleteTile({
   id: string;
   number: string | null;
   name: string;
-  category: AthleteCategory | null;
+  category: "U14" | "U15" | null;
   points: number | null;
   matches: number;
   attendancePct?: number | null;

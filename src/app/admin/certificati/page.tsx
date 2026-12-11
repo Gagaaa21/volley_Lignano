@@ -57,7 +57,7 @@ export const metadata: Metadata = {
 
 const firstName = (fullName: string) => fullName.trim().split(/\s+/)[0] ?? fullName;
 
-const AVATAR_TONE: Record<string, AvatarTone> = { U14: "u14", U15: "u15", U12: "u14" };
+const AVATAR_TONE: Record<string, AvatarTone> = { U14: "u14", U15: "u15" };
 
 interface Entry {
   athlete: Athlete;

@@ -341,8 +341,7 @@ create table if not exists athletes (
   -- Squadra a cui appartiene. category si applica solo dentro "u14u15": per
   -- il Minivolley resta sempre null.
   team text not null default 'u14u15' check (team in ('u14u15', 'minivolley')),
-  -- 'U12' = Under 12/13 (si allena soltanto; nelle partite conta come U14).
-  category text check (category in ('U14', 'U15', 'U12')),
+  category text check (category in ('U14', 'U15')),
   -- Gruppo di appartenenza dentro il Minivolley (due sedi: Lignano
   -- Sabbiadoro e San Michele al Tagliamento), analogo di category ma un
   -- campo distinto: category ha già un vincolo CHECK limitato a
@@ -662,7 +661,7 @@ alter table training_sessions add column if not exists excluded_dates date[] not
 alter table training_sessions add column if not exists occurrence_overrides jsonb not null default '[]'::jsonb;
 
 -- Atlete convocate a un allenamento: vuoto = tutte le atlete della squadra.
--- Serve ai gruppi piccoli (es. U12/13) che stanno nel calendario U14/U15:
+-- Serve ai gruppi piccoli (es. U12/13, atlete del Minivolley con u12_13) che stanno nel calendario U14/U15:
 -- la pagina presenze propone solo le convocate (vedi TrainingRule.convokedAthleteIds).
 alter table training_sessions add column if not exists convoked_athlete_ids uuid[] not null default '{}';
 
@@ -951,6 +950,8 @@ create index if not exists site_editor_log_table_idx on public.site_editor_log (
 alter table public.site_editor_log enable row level security;
 revoke all on public.site_editor_log from anon, authenticated;
 
--- Categoria atlete: aggiunta «U12» (Under 12/13).
+-- «Under 12/13»: segno sulle atlete del Minivolley (restano Minivolley). Compaiono
+-- solo nell'allenamento con convocate e nelle sue presenze, mai nelle partite.
+alter table athletes add column if not exists u12_13 boolean not null default false;
 alter table athletes drop constraint if exists athletes_category_check;
-alter table athletes add constraint athletes_category_check check (category in ('U14', 'U15', 'U12'));
+alter table athletes add constraint athletes_category_check check (category in ('U14', 'U15'));

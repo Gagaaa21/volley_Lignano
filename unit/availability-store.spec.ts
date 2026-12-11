@@ -33,6 +33,7 @@ const athleteInput = (fullName: string): AthleteInput => ({
   team: "u14u15",
   category: "U14",
   group: null,
+  u1213: false,
   jerseyNumber: null,
   isActive: true,
   notes: null,

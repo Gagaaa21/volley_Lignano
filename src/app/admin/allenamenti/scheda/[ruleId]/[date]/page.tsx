@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { listTrainingAthletes, isU1213 } from "@/lib/trainingAthletes";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { format, parseISO } from "date-fns";
@@ -57,9 +58,9 @@ export default async function OccurrencePlanPage({
   const canOverride =
     training.repeat !== "once" && expandTrainings([{ ...training, occurrenceOverrides: [] }], day, day).length > 0;
   const teamAthletes = canOverride
-    ? (await repo.listAthletes({ team: training.team }))
+    ? (await listTrainingAthletes(repo, training.team))
         .filter((a) => a.isActive)
-        .map((a) => ({ id: a.id, fullName: a.fullName, category: a.category }))
+        .map((a) => ({ id: a.id, fullName: a.fullName, category: a.category, u1213: isU1213(a) }))
     : [];
   const convokedHere = occurrenceConvokedIds(training, date);
   const convokedChanged =

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { listTrainingAthletes } from "@/lib/trainingAthletes";
 import { notFound } from "next/navigation";
 import { MapPin, Trash2 } from "lucide-react";
 import { getActiveRepo } from "@/lib/db";
@@ -25,7 +26,7 @@ export default async function AttendanceSessionDetailPage({
   const session = await repo.getAttendanceSession(id);
   if (!session) notFound();
   const isMini = session.team === "minivolley";
-  const athletes = await repo.listAthletes({ team: session.team });
+  const athletes = await listTrainingAthletes(repo, session.team);
   const athleteMap = new Map(athletes.map((a) => [a.id, a]));
   const recordedIds = Object.keys(session.records);
 
@@ -38,6 +39,7 @@ export default async function AttendanceSessionDetailPage({
         team: session.team,
         category: null,
         group: null,
+        u1213: false,
         jerseyNumber: null,
         isActive: false,
         notes: null,

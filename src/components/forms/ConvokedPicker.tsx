@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import { CATEGORY_LABELS, NO_CATEGORY_LABEL } from "@/lib/category";
-import type { AthleteCategory } from "@/lib/types";
+import type { Category } from "@/lib/types";
 
 export interface ConvokedPickerAthlete {
   id: string;
   fullName: string;
-  category?: AthleteCategory | null;
+  category?: Category | null;
+  /** Atleta del Minivolley segnata «U12/13»: ha un gruppo tutto suo. */
+  u1213?: boolean;
 }
 
 /**
@@ -36,8 +38,8 @@ export function ConvokedPicker({
   const groups = (["U14", "U15", "U12", null] as const)
     .map((c) => ({
       key: c ?? "none",
-      label: c ? CATEGORY_LABELS[c] : NO_CATEGORY_LABEL,
-      athletes: athletes.filter((a) => (a.category ?? null) === c),
+      label: c === "U12" ? "Under 12/13" : c ? CATEGORY_LABELS[c] : NO_CATEGORY_LABEL,
+      athletes: athletes.filter((a) => (a.u1213 ? "U12" : (a.category ?? null)) === c),
     }))
     .filter((g) => g.athletes.length > 0);
 

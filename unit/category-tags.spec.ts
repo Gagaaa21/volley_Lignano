@@ -36,11 +36,11 @@ function match(overrides: Partial<Match> = {}): Match {
 
 test.describe("categorie: sigle, colori e filtro", () => {
   test("ogni categoria ha sigla, colore pieno per le pagine e colore per i PDF", () => {
-    expect(CATEGORY_SHORT).toEqual({ U14: "U14", U15: "U15", U12: "U12/13" });
-    expect(Object.keys(CATEGORY_SOLID).sort()).toEqual(["U12", "U14", "U15"]);
+    expect(CATEGORY_SHORT).toEqual({ U14: "U14", U15: "U15" });
+    expect(Object.keys(CATEGORY_SOLID).sort()).toEqual(["U14", "U15"]);
     expect(CATEGORY_SOLID.U14).not.toBe(CATEGORY_SOLID.U15);
     expect(CATEGORY_RGB.U14).not.toEqual(CATEGORY_RGB.U15);
-    expect(CATEGORY_LABELS).toEqual({ U14: "Under 14", U15: "Under 15", U12: "Under 12/13" });
+    expect(CATEGORY_LABELS).toEqual({ U14: "Under 14", U15: "Under 15" });
   });
 
   test("il filtro ?cat= accetta solo U14 e U15, il resto è «tutte»", () => {

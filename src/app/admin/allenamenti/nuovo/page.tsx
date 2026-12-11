@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { listTrainingAthletes, isU1213 } from "@/lib/trainingAthletes";
 import { getActiveRepo } from "@/lib/db";
 import { requireStaff, resolveActiveTeam } from "@/lib/auth/guard";
 import { Card, CardBody } from "@/components/ui/Card";
@@ -18,9 +19,9 @@ export default async function NewTrainingPage({
   const session = await requireStaff();
   const team = await resolveActiveTeam(session);
   const isTournament = team === "minivolley" && type === "torneo";
-  const athletes = (await (await getActiveRepo()).listAthletes({ team }))
+  const athletes = (await listTrainingAthletes(await getActiveRepo(), team))
     .filter((a) => a.isActive)
-    .map((a) => ({ id: a.id, fullName: a.fullName, category: a.category }));
+    .map((a) => ({ id: a.id, fullName: a.fullName, category: a.category, u1213: isU1213(a) }));
 
   return (
     <div className="mx-auto max-w-3xl">

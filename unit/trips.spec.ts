@@ -373,6 +373,7 @@ const athlete = (id: string, fullName: string): Athlete => ({
   team: "u14u15",
   category: "U15",
   group: null,
+  u1213: false,
   jerseyNumber: null,
   isActive: true,
   notes: null,

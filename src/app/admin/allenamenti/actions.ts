@@ -1,5 +1,6 @@
 "use server";
 
+import { listTrainingAthletes } from "@/lib/trainingAthletes";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { updateTag } from "next/cache";
@@ -175,7 +176,7 @@ export async function saveTrainingAction(
     const convokedAthleteIds =
       asked.size === 0
         ? []
-        : (await repo.listAthletes({ team: parsed.data.team })).filter((a) => asked.has(a.id)).map((a) => a.id);
+        : (await listTrainingAthletes(repo, parsed.data.team)).filter((a) => asked.has(a.id)).map((a) => a.id);
 
     const input: TrainingRuleInput = {
       title: parsed.data.title,
@@ -579,7 +580,7 @@ export async function saveOccurrenceConvokedAction(
 
     // Solo atlete che esistono davvero nella squadra; nessuna spuntata = tutte.
     const asked = new Set(formData.getAll("convokedAthleteIds").map(String));
-    const picked = (await repo.listAthletes({ team: training.team })).filter((a) => asked.has(a.id)).map((a) => a.id);
+    const picked = (await listTrainingAthletes(repo, training.team)).filter((a) => asked.has(a.id)).map((a) => a.id);
     const seriesIds = [...training.convokedAthleteIds].sort();
     const sameAsSeries = picked.length === seriesIds.length && [...picked].sort().every((id, i) => id === seriesIds[i]);
 

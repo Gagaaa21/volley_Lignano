@@ -126,7 +126,6 @@ export function BulkAthleteForm({ team }: { team: TrainingTeam }) {
             <option value="">Nessuna categoria</option>
             <option value="U14">{CATEGORY_LABELS.U14}</option>
             <option value="U15">{CATEGORY_LABELS.U15}</option>
-            <option value="U12">{CATEGORY_LABELS.U12}</option>
           </Select>
           <FieldHint>
             Potrai assegnare o correggere la categoria di ciascuna atleta in un secondo momento.
@@ -146,8 +145,6 @@ export function BulkAthleteForm({ team }: { team: TrainingTeam }) {
           <span>
             {state.created} {state.created === 1 ? "atleta aggiunta" : "atlete aggiunte"}
             {!!state.skipped && `, ${state.skipped} già ${state.skipped === 1 ? "esistente" : "esistenti"} (${state.skipped === 1 ? "saltata" : "saltate"})`}
-            {!!state.categoriesUpdated &&
-              `; ${state.categoriesUpdated === 1 ? "categoria cambiata per 1 atleta (numero di maglia mantenuto)" : `categoria cambiata per ${state.categoriesUpdated} atlete (numeri di maglia mantenuti)`}`}
             {!!state.numbersUpdated &&
               `; ${state.numbersUpdated === 1 ? "numero di maglia aggiornato per 1 atleta" : `numeri di maglia aggiornati per ${state.numbersUpdated} atlete`}`}
             .

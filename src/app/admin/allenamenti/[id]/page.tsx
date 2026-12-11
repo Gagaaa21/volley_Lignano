@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { listTrainingAthletes, isU1213 } from "@/lib/trainingAthletes";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { addDays, format } from "date-fns";
@@ -34,9 +35,9 @@ export default async function EditTrainingPage({ params }: { params: Promise<{ i
   const [allPlans, occurrencePlans, teamAthletes] = await Promise.all([
     repo.listTrainingPlans({ team: training.team }),
     repo.listTrainingOccurrencePlans(),
-    repo.listAthletes({ team: training.team }),
+    listTrainingAthletes(repo, training.team),
   ]);
-  const athletes = teamAthletes.filter((a) => a.isActive).map((a) => ({ id: a.id, fullName: a.fullName, category: a.category }));
+  const athletes = teamAthletes.filter((a) => a.isActive).map((a) => ({ id: a.id, fullName: a.fullName, category: a.category, u1213: isU1213(a) }));
 
   const today = new Date();
   const todayStr = todayIso(today);

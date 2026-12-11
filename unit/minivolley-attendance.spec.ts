@@ -14,6 +14,7 @@ const athlete = (id: string, createdAt: string): Athlete => ({
   team: "minivolley",
   category: null,
   group: "lignano",
+  u1213: false,
   jerseyNumber: null,
   isActive: true,
   notes: null,

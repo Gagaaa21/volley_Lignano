@@ -11,7 +11,7 @@ import { cn } from "@/lib/cn";
 import { trainingDotClass, TRAINING_COLOR_LABELS } from "@/lib/category";
 import { ConvokedPicker } from "@/components/forms/ConvokedPicker";
 import { saveTrainingAction, type TrainingFormState } from "./actions";
-import { DEFAULT_TRAINING_COLOR, TRAINING_COLORS, type AthleteCategory, type TrainingColor, type TrainingRepeat, type TrainingRule, type TrainingTeam } from "@/lib/types";
+import { DEFAULT_TRAINING_COLOR, TRAINING_COLORS, type Category, type TrainingColor, type TrainingRepeat, type TrainingRule, type TrainingTeam } from "@/lib/types";
 import { clockTimePlusMinutes, minutesBetween, quickDates } from "@/lib/quickDates";
 import { todayIso } from "@/lib/today";
 
@@ -43,7 +43,7 @@ export function TrainingForm({
   athletes = [],
 }: {
   /** Atlete attive della squadra, per scegliere chi è convocato. */
-  athletes?: { id: string; fullName: string; category?: AthleteCategory | null }[];
+  athletes?: { id: string; fullName: string; category?: Category | null; u1213?: boolean }[];
   training?: TrainingRule;
   team?: TrainingTeam;
   allowTournament?: boolean;

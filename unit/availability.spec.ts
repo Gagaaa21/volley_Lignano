@@ -185,10 +185,6 @@ test.describe("le partite che vede il genitore", () => {
     expect(appliesToAthlete(match({ category: "U14" }), athlete)).toBe(true);
     expect(appliesToAthlete(match({ category: "U15" }), athlete)).toBe(false);
     expect(appliesToAthlete(match({ category: null }), athlete)).toBe(true);
-    // Under 12/13: nelle partite conta come Under 14
-    const u12 = { team: "u14u15", category: "U12" } as const;
-    expect(appliesToAthlete(match({ category: "U14" }), u12)).toBe(true);
-    expect(appliesToAthlete(match({ category: "U15" }), u12)).toBe(false);
     expect(appliesToAthlete(match({ category: "U15" }), { team: "u14u15", category: null })).toBe(true);
     expect(appliesToAthlete(match({ team: "minivolley", category: null }), athlete)).toBe(false);
   });

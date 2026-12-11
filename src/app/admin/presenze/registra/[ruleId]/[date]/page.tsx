@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { listTrainingAthletes, isU1213 } from "@/lib/trainingAthletes";
 import { notFound } from "next/navigation";
 import { Clock, MapPin } from "lucide-react";
 import { getActiveRepo } from "@/lib/db";
@@ -32,13 +33,17 @@ export default async function RecordAttendancePage({
   const isMini = training.team === "minivolley";
   // Orario e luogo di quel giorno: possono essere stati cambiati solo per quella data.
   const schedule = occurrenceSchedule(training, date);
-  const athletes = await repo.listAthletes({ team: training.team });
+  const athletes = await listTrainingAthletes(repo, training.team);
   // Allenamento con convocate: si propongono solo loro (più chi ha già una presenza registrata, per non farla sparire); senza elenco, tutte.
   const alreadyRecorded = new Set(Object.keys(existingSession?.records ?? {}));
   const convoked = new Set(occurrenceConvokedIds(training, date));
-  const activeAthletes = athletes.filter(
-    (a) => a.isActive && (convoked.size === 0 || convoked.has(a.id) || alreadyRecorded.has(a.id)),
-  );
+  // Le «U12/13» (atlete del Minivolley) compaiono solo se convocate (o già registrate).
+  const activeAthletes = athletes.filter((a) => {
+    if (alreadyRecorded.has(a.id)) return true;
+    if (!a.isActive) return false;
+    return convoked.size === 0 ? !isU1213(a) : convoked.has(a.id);
+  });
+
 
   return (
     <div className="mx-auto max-w-2xl" data-att-page>

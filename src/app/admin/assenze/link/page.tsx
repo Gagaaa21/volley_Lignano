@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { FlaskConical, Info, Link2, MessageCircle, RefreshCw } from "lucide-react";
 import { getActiveRepo } from "@/lib/db";
 import { canSeeFunction, requireStaffPage } from "@/lib/auth/guard";
-import { categoryDotClass, categoryLabel, matchCategoryOf } from "@/lib/category";
+import { categoryDotClass, categoryLabel } from "@/lib/category";
 import { cn } from "@/lib/cn";
 import { missingAvailabilityTables } from "@/lib/availability/health";
 import { isAppSettingsMissing, isAvailabilityTableMissing } from "@/lib/availability/missing";
@@ -216,7 +216,7 @@ export default async function FamilyLinksPage() {
       ) : (
         <div className="space-y-8">
           {GROUPS.map(({ category, tone }) => {
-            const group = active.filter((athlete) => matchCategoryOf(athlete.category) === category);
+            const group = active.filter((athlete) => athlete.category === category);
             if (group.length === 0) return null;
             return (
               <section key={category ?? "senza"}>

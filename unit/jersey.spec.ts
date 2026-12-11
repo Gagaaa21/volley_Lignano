@@ -145,6 +145,7 @@ test.describe("numero di maglia: archivio in memoria", () => {
     team: "u14u15",
     category: "U15",
     group: null,
+    u1213: false,
     jerseyNumber,
     isActive: true,
     notes: null,

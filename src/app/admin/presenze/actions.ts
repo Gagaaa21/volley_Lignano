@@ -1,5 +1,6 @@
 "use server";
 
+import { listTrainingAthletes } from "@/lib/trainingAthletes";
 import { redirect } from "next/navigation";
 import { revalidatePath, updateTag } from "next/cache";
 import { getActiveRepo } from "@/lib/db";
@@ -74,7 +75,7 @@ async function saveAttendance(
     if (!(await canDo(session, "presenze", sessionId || existing ? "update" : "create", { team }))) {
       return { error: "Non hai il permesso di registrare o modificare le presenze di questa squadra." };
     }
-    const ofTeam = new Set((await repo.listAthletes({ team })).map((athlete) => athlete.id));
+    const ofTeam = new Set((await listTrainingAthletes(repo, team)).map((athlete) => athlete.id));
     const records = readRecords(athleteIds.filter((id) => ofTeam.has(id)));
 
     const input: AttendanceSessionInput = { trainingRuleId, team, sessionDate, title, location, records };

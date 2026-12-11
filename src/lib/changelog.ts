@@ -15,9 +15,9 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     id: "categoria-u12-13",
-    date: "2026-12-10",
-    title: "Nuova categoria Under 12/13",
-    body: "Nell'anagrafica delle atlete, tra le categorie c'è ora «Under 12/13». Sceglierla sostituisce la categoria che l'atleta aveva prima. Nelle partite, nelle convocazioni, le Under 12/13 compaiono come Under 14.",
+    date: "2026-12-11",
+    title: "Under 12/13 dall'elenco del Minivolley",
+    body: "Le atlete dell'Under 12/13 restano nel Minivolley: nella loro scheda (Atlete, Minivolley) c'è l'interruttore «Under 12/13». Compaiono solo nelle convocate dell'allenamento U12/13 e nelle sue presenze, mai nelle convocazioni delle partite né altrove. Le liste U14/U15 sono tornate com'erano.",
   },
   {
     id: "diretta-video-su-tocco",
@@ -29,7 +29,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     id: "allenamento-convocate",
     date: "2026-12-10",
     title: "Allenamenti con poche convocate",
-    body: "Nel modulo dell'allenamento c'è la nuova sezione «Chi è convocato»: scegli le atlete e nelle Presenze di quell'allenamento compaiono solo loro (senza nessuna spunta sono convocate tutte, come prima). Serve per gruppi piccoli come l'U12/13, che stanno nel calendario U14/U15: le percentuali di presenza delle altre atlete non cambiano. Le atlete sono raggruppate per categoria e con «Tutta la categoria» le scegli in blocco con un tocco. Le convocate si possono cambiare anche per un solo allenamento della serie (scheda del giorno, «Chi è convocato solo questo giorno»), senza toccare le altre date. L'elenco delle convocate non si vede mai sul sito pubblico.",
+    body: "Nel modulo dell'allenamento c'è la nuova sezione «Chi è convocato»: scegli le atlete e nelle Presenze di quell'allenamento compaiono solo loro (senza nessuna spunta sono convocate tutte, come prima). Serve per gruppi piccoli come l'U12/13 (atlete del Minivolley con l'interruttore «Under 12/13»), che stanno nel calendario U14/U15: le percentuali di presenza delle altre atlete non cambiano. Le atlete sono raggruppate per categoria e con «Tutta la categoria» le scegli in blocco con un tocco. Le convocate si possono cambiare anche per un solo allenamento della serie (scheda del giorno, «Chi è convocato solo questo giorno»), senza toccare le altre date. L'elenco delle convocate non si vede mai sul sito pubblico.",
   },
   {
     id: "privacy-informativa",

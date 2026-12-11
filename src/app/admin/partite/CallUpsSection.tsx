@@ -2,7 +2,7 @@
 
 import { Ban, CalendarX2, Check, X } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { callUpGroup, categoryBadgeClass, categoryLabel, matchCategoryOf } from "@/lib/category";
+import { callUpGroup, categoryBadgeClass, categoryLabel } from "@/lib/category";
 import type { Athlete, Category } from "@/lib/types";
 
 /** Il titolo di un gruppo dell'elenco (vedi callUpGroup), dalla categoria della prima atleta del gruppo. */
@@ -70,7 +70,7 @@ export function CallUpsSection({
             const group = groups[index];
             const blocked = group === 3;
             const heading =
-              grouped && matchCategory && group !== groups[index - 1] ? groupHeading(group, matchCategoryOf(athlete.category), matchCategory) : null;
+              grouped && matchCategory && group !== groups[index - 1] ? groupHeading(group, athlete.category, matchCategory) : null;
             return (
               <div key={athlete.id} className={cn(heading && index > 0 && "pt-3")}>
                 {heading && (
@@ -92,10 +92,10 @@ export function CallUpsSection({
                       <span
                         className={cn(
                           "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide",
-                          categoryBadgeClass(matchCategoryOf(athlete.category)),
+                          categoryBadgeClass(athlete.category),
                         )}
                       >
-                        {categoryLabel(matchCategoryOf(athlete.category))}
+                        {categoryLabel(athlete.category)}
                       </span>
                     </div>
                     {/* Un solo pulsante per una scelta sì/no: acceso è «Convocata», spento è «Non convocata». */}
@@ -129,7 +129,7 @@ export function CallUpsSection({
                     <p className="mt-2 flex items-start gap-1.5 text-[13px] font-semibold text-destructive" data-call-up-blocked-warning>
                       <Ban className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
                       <span>
-                        {categoryLabel(matchCategoryOf(athlete.category))}: non gioca in {categoryLabel(matchCategory)}, toglila dalle convocate
+                        {categoryLabel(athlete.category)}: non gioca in {categoryLabel(matchCategory)}, toglila dalle convocate
                       </span>
                     </p>
                   )}
