@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { format, parseISO } from "date-fns";
 import { it } from "date-fns/locale";
-import { CalendarOff, ChevronDown, ClipboardList, Clock, ExternalLink, Globe, Lock } from "lucide-react";
+import { CalendarOff, ChevronDown, ClipboardList, Clock, ExternalLink, Globe, Lock, Users } from "lucide-react";
 import { getActiveRepo } from "@/lib/db";
 import { requireStaff, requireTeam } from "@/lib/auth/guard";
 import { formatDateLong } from "@/lib/format";
@@ -57,12 +57,14 @@ export default async function OccurrencePlanPage({
   const day = new Date(`${date}T00:00:00`);
   const canOverride =
     training.repeat !== "once" && expandTrainings([{ ...training, occurrenceOverrides: [] }], day, day).length > 0;
-  const teamAthletes = canOverride
-    ? (await listTrainingAthletes(repo, training.team))
-        .filter((a) => a.isActive)
-        .map((a) => ({ id: a.id, fullName: a.fullName, category: a.category, u1213: isU1213(a) }))
-    : [];
+  const activeAthletes = (await listTrainingAthletes(repo, training.team))
+    .filter((a) => a.isActive)
+    .map((a) => ({ id: a.id, fullName: a.fullName, category: a.category, u1213: isU1213(a) }));
+  const teamAthletes = canOverride ? activeAthletes : [];
   const convokedHere = occurrenceConvokedIds(training, date);
+  // Chi è convocato a questa data (elenco vuoto = tutte le atlete attive), per mostrarlo anche negli allenamenti singoli.
+  const convokedAthletes =
+    convokedHere.length === 0 ? activeAthletes : activeAthletes.filter((a) => convokedHere.includes(a.id));
   const convokedChanged =
     [...convokedHere].sort().join(",") !== [...training.convokedAthleteIds].sort().join(",");
   const locationSuggestions = [
@@ -105,6 +107,43 @@ export default async function OccurrencePlanPage({
           )
         }
       />
+
+      {activeAthletes.length > 0 && (
+        <Card className="mb-6" data-convoked-list>
+          <CardBody className="pt-5 sm:pt-6">
+            <div className="flex items-start gap-3">
+              <span className="icon-chip">
+                <Users className="h-5 w-5" />
+              </span>
+              <div className="min-w-0">
+                <p className="font-display text-[15px] font-bold leading-tight text-foreground">
+                  Convocate · <span className="tabular">{convokedAthletes.length}</span>
+                </p>
+                <p className="mt-0.5 text-sm text-muted-foreground">
+                  {convokedHere.length === 0 ? "Sono convocate tutte le atlete." : "Solo le atlete elencate."}
+                </p>
+              </div>
+            </div>
+            {convokedAthletes.length > 0 && (
+              <ul className="mt-4 flex flex-wrap gap-1.5">
+                {convokedAthletes.map((a) => (
+                  <li
+                    key={a.id}
+                    className="rounded-full bg-surface-muted px-2.5 py-1 text-[13px] font-medium text-foreground/80 ring-1 ring-border"
+                  >
+                    {a.fullName}
+                    {a.u1213 ? (
+                      <span className="ml-1 text-[11px] font-semibold text-muted-foreground">U12/13</span>
+                    ) : a.category ? (
+                      <span className="ml-1 text-[11px] font-semibold text-muted-foreground">{a.category}</span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardBody>
+        </Card>
+      )}
 
       {canOverride && (
         <Card className="mb-9">

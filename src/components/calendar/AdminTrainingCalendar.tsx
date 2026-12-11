@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { eachDayOfInterval, format, isSameMonth, isToday, parseISO } from "date-fns";
 import { it } from "date-fns/locale";
-import { CalendarX2, ChevronRight, ClipboardList } from "lucide-react";
+import { CalendarX2, ChevronRight, ClipboardList, Users } from "lucide-react";
 import { getMonthGridRange } from "@/lib/calendar";
 import { trainingBadgeClass, trainingDotClass } from "@/lib/category";
 import { cn } from "@/lib/cn";
@@ -20,7 +20,7 @@ function occurrenceHref(event: TrainingEvent) {
  * se ne ha una collegata, altrimenti una riga leggera (ora + titolo
  * dell'allenamento) con un cerchio vuoto — si vede cosa manca senza
  * riempire il calendario di riquadri tratteggiati. */
-function Occ({ event, planTitle }: { event: TrainingEvent; planTitle: string | null }) {
+function Occ({ event, planTitle, convoked }: { event: TrainingEvent; planTitle: string | null; convoked?: number }) {
   const hasPlan = Boolean(planTitle);
   return (
     <Link prefetch={false}
@@ -33,7 +33,7 @@ function Occ({ event, planTitle }: { event: TrainingEvent; planTitle: string | n
       )}
       title={`${event.startTime} · ${event.title} · ${planTitle ?? "Nessuna scheda"}${
         event.usual ? ` · solo questo giorno: ${event.location}` : ""
-      }`}
+      }${convoked !== undefined ? ` · convocate: ${convoked}` : ""}`}
     >
       {hasPlan ? (
         <span className={cn("h-2 w-2 shrink-0 rounded-full", trainingDotClass(event.color))} aria-hidden />
@@ -42,6 +42,12 @@ function Occ({ event, planTitle }: { event: TrainingEvent; planTitle: string | n
       )}
       <span className="tabular shrink-0 font-semibold">{event.startTime}</span>
       <span className="truncate">{planTitle ?? event.title}</span>
+      {convoked !== undefined && (
+        <span className="tabular ml-auto flex shrink-0 items-center gap-0.5 font-semibold" data-convoked-count>
+          <Users className="h-3 w-3" aria-hidden />
+          {convoked}
+        </span>
+      )}
     </Link>
   );
 }
@@ -50,10 +56,13 @@ export function AdminTrainingCalendar({
   monthDate,
   eventsByDate,
   planById,
+  convokedCounts,
 }: {
   monthDate: Date;
   eventsByDate: Map<string, CalendarEvent[]>;
   planById: Map<string, TrainingPlan>;
+  /** Numero di convocate per allenamento (chiave = id dell'evento). */
+  convokedCounts?: Map<string, number>;
 }) {
   const { start, end } = getMonthGridRange(monthDate);
   const days = eachDayOfInterval({ start, end });
@@ -107,7 +116,7 @@ export function AdminTrainingCalendar({
                 </div>
                 <div className={cn("flex flex-col gap-0.5", (isPast || !inMonth) && "opacity-60")}>
                   {events.slice(0, MAX_VISIBLE_PER_DAY).map((event) => (
-                    <Occ key={event.id} event={event} planTitle={planTitleOf(event)} />
+                    <Occ key={event.id} event={event} planTitle={planTitleOf(event)} convoked={convokedCounts?.get(event.id)} />
                   ))}
                   {events.length > MAX_VISIBLE_PER_DAY && (
                     <span className="px-1.5 text-[11px] font-semibold text-muted-foreground">
@@ -185,6 +194,15 @@ export function AdminTrainingCalendar({
                                 {planTitle ?? "Nessuna scheda"}
                               </span>
                             </span>
+                            {convokedCounts?.has(event.id) && (
+                              <span
+                                className="mt-0.5 flex items-center gap-1 text-[12.5px] text-muted-foreground"
+                                data-convoked-count
+                              >
+                                <Users className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                                Convocate: <span className="tabular font-semibold text-foreground/80">{convokedCounts.get(event.id)}</span>
+                              </span>
+                            )}
                           </span>
                           <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
                         </Link>
