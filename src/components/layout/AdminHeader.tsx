@@ -737,6 +737,130 @@ function UserMenu({ session, activeTeam, design2 }: { session: SessionPayload; a
   );
 }
 
+/** Da iPad in su, a sinistra nella barra blu: dove si è (icona e nome della sezione). Sul telefono non c'è. */
+function SectionTitle({ items, pathname }: { items: { href: string; label: string; icon: NavItem["icon"]; exact?: boolean }[]; pathname: string }) {
+  const current = [...items].sort((a, b) => b.href.length - a.href.length).find((item) => isActive(pathname, item.href, item.exact ?? false));
+  if (!current) return null;
+  const Icon = current.icon;
+  return (
+    <p className="vl2-section-title" aria-hidden>
+      <Icon className="h-5 w-5" />
+      {current.label}
+    </p>
+  );
+}
+
+/**
+ * Sito 2.0, da iPad in su: il menu laterale fisso — il modello pensato apposta per lo schermo grande. Dal telefono non si vede
+ * (lo nasconde il CSS sotto i 768 px: lì restano la barra in basso e il «＋»). Da 768 a 1279 px è una colonna stretta di sole icone,
+ * da 1280 px in su mostra anche i nomi. Le sezioni, i permessi e i data-tour sono gli stessi della barra in alto; i link del
+ * Developer qui non hanno data-tour (li trova la guida guidata nel menu dell'account).
+ */
+function AdminSidebar({
+  items,
+  pathname,
+  isDev,
+  activeTeam,
+}: {
+  items: NavItem[];
+  pathname: string;
+  isDev: boolean;
+  activeTeam: TrainingTeam;
+}) {
+  const create = CREATE_ACTIONS.filter((action) => items.some((item) => item.href === action.needs));
+  const dev = isDev ? devNavItemsFor(activeTeam) : [];
+  const publicHref = activeTeam === "minivolley" ? "/minivolley" : "/";
+  return (
+    <aside className="vl2-side" aria-label="Menu laterale">
+      <Link prefetch={false} href="/admin" className="vl2-side-brand" title="Volley Lignano — Area tecnici">
+        <span className="brand-chip h-10 w-10 shrink-0">
+          <Image src={crest} alt="" className="h-full w-full object-contain p-0.5" loading="eager" />
+        </span>
+        <span className="vl2-side-label min-w-0 leading-tight">
+          <span className="block truncate font-display text-[15px] font-extrabold tracking-[-0.01em]">Volley Lignano</span>
+          <span className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#9db4e8]">Area tecnici</span>
+        </span>
+      </Link>
+
+      <div className="vl2-side-scroll no-scrollbar">
+        {create.length > 0 && (
+          <div className="vl2-side-group">
+            <p className="vl2-side-title">Crea</p>
+            {create.map((action) => {
+              const Icon = action.icon;
+              return (
+                <Link prefetch={false} key={action.href} href={action.href} className="vl2-side-link vl2-side-create" title={action.label}>
+                  <span className="vl2-side-ico">
+                    <Plus className="h-3 w-3" aria-hidden />
+                  </span>
+                  <Icon className="vl2-side-ic" aria-hidden />
+                  <span className="vl2-side-label">{action.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+
+        <nav aria-label="Sezioni area tecnici">
+          {groupedItems(items).map((group) => (
+            <div key={group.title} className="vl2-side-group">
+              <p className="vl2-side-title">{group.title}</p>
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const active = isActive(pathname, item.href, item.exact);
+                return (
+                  <Link
+                    prefetch={false}
+                    key={item.href}
+                    href={item.href}
+                    data-tour={item.tourId}
+                    aria-current={active ? "page" : undefined}
+                    title={item.label}
+                    className="vl2-side-link"
+                  >
+                    <Icon className="vl2-side-ic" aria-hidden />
+                    <span className="vl2-side-label">{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+
+        {dev.length > 0 && (
+          <div className="vl2-side-group">
+            <p className="vl2-side-title">Developer</p>
+            {dev.map((item) => {
+              const Icon = item.icon;
+              const active = isActive(pathname, item.href, false);
+              return (
+                <Link
+                  prefetch={false}
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  title={item.label}
+                  className="vl2-side-link"
+                >
+                  <Icon className="vl2-side-ic" aria-hidden />
+                  <span className="vl2-side-label">{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      <div className="vl2-side-foot">
+        <Link prefetch={false} href={publicHref} className="vl2-side-link" title="Sito pubblico">
+          <Globe className="vl2-side-ic" aria-hidden />
+          <span className="vl2-side-label">Sito pubblico</span>
+        </Link>
+      </div>
+    </aside>
+  );
+}
+
 export function AdminHeader({
   session,
   allowedPages,
@@ -753,6 +877,8 @@ export function AdminHeader({
 }) {
   const pathname = usePathname();
   const showBar = isTabBarPage(pathname);
+  // Menu laterale (da iPad in su) sulle pagine con la barra: lo Scout della partita e la Diretta restano a tutto schermo.
+  const showSide = design2 && showBar;
   const navRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const visibleNavItems = NAV_ITEMS.filter((item) => {
@@ -787,9 +913,11 @@ export function AdminHeader({
 
   return (
     <>
+    {showSide && <AdminSidebar items={visibleNavItems} pathname={pathname} isDev={session.role === "dev"} activeTeam={activeTeam} />}
     <header ref={headerRef} className={cn("page-header", design2 && "vl2-hd")}>
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6 xl:max-w-7xl 2xl:max-w-[88rem]">
-        <Link prefetch={false} href="/admin" className="flex min-w-0 items-center gap-3">
+      <div className={cn("mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6 xl:max-w-7xl 2xl:max-w-[88rem]", showSide && "vl2-hd-row")}>
+        {showSide && <SectionTitle items={[...visibleNavItems, ...(session.role === "dev" ? devNavItemsFor(activeTeam) : [])]} pathname={pathname} />}
+        <Link prefetch={false} href="/admin" className={cn("flex min-w-0 items-center gap-3", showSide && "md:hidden")}>
           <span className="brand-chip h-10 w-10 shrink-0 transition-transform duration-200 hover:-rotate-3">
             <Image src={crest} alt="Stemma Volley Lignano" className="h-full w-full object-contain p-0.5" loading="eager" />
           </span>
@@ -810,7 +938,7 @@ export function AdminHeader({
         </div>
       </div>
 
-      <div className={cn("mx-auto max-w-6xl items-stretch px-2 sm:px-4 xl:max-w-7xl 2xl:max-w-[88rem]", showBar ? "hidden lg:flex" : "flex")}>
+      <div className={cn("mx-auto max-w-6xl items-stretch px-2 sm:px-4 xl:max-w-7xl 2xl:max-w-[88rem]", showSide ? "hidden" : showBar ? "hidden lg:flex" : "flex")}>
         {!showBar && <SectionsMenu items={visibleNavItems} pathname={pathname} />}
         <nav
           ref={navRef}
@@ -846,7 +974,7 @@ export function AdminHeader({
         </nav>
       </div>
     </header>
-    {showBar && (design2 ? <AdminDock items={visibleNavItems} pathname={pathname} /> : <AdminTabBar items={visibleNavItems} pathname={pathname} />)}
+    {showBar && (design2 ? <div className="vl2-dockwrap"><AdminDock items={visibleNavItems} pathname={pathname} /></div> : <AdminTabBar items={visibleNavItems} pathname={pathname} />)}
     </>
   );
 }

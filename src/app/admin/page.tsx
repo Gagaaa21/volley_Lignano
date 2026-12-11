@@ -352,7 +352,7 @@ export default async function AdminDashboardPage({
         )}
       </div>
 
-      <div className="mt-9 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-10">
+      <div data-dash-cols className="mt-9 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-10">
         <section data-tour="dashboard-upcoming">
           <SectionHeading
             title="Prossimi impegni"
@@ -369,7 +369,7 @@ export default async function AdminDashboardPage({
                 : "Nessun allenamento in programma nei prossimi giorni."}
             </div>
           ) : (
-            <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card shadow-card">
+            <div data-dash-list className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card shadow-card">
               {upcomingEvents.map((event) => {
                 const isTraining = event.kind === "training";
                 const date = parseISO(event.date);

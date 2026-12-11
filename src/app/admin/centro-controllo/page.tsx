@@ -205,6 +205,8 @@ export default async function CentroControlloPage() {
 
       <SystemStatus matches={matches} athletes={athletes} staffCount={staff.length} subscriptions={pushSubscriptions.length} />
 
+      {/* Su computer le schede si dispongono su due colonne (solo CSS: sul telefono resta una colonna). */}
+      <div data-cc-grid>
       {/* Novità: lette da src/lib/changelog.ts, la stessa fonte della Guida. */}
       <Card id="novita" className="mt-5 scroll-mt-24" data-tour="section-cc-news">
         <CardHeader className="flex flex-row items-start gap-3.5">
@@ -424,6 +426,8 @@ export default async function CentroControlloPage() {
           )}
         </CardBody>
       </Card>
+
+      </div>
 
       <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
         <Clock className="h-3 w-3" />
