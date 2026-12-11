@@ -34,15 +34,18 @@ export default async function RecordAttendancePage({
   // Orario e luogo di quel giorno: possono essere stati cambiati solo per quella data.
   const schedule = occurrenceSchedule(training, date);
   const athletes = await listTrainingAthletes(repo, training.team);
-  // Allenamento con convocate: si propongono solo loro (più chi ha già una presenza registrata, per non farla sparire); senza elenco, tutte.
+  // U12/13: si propongono solo le convocate (più chi ha già una presenza registrata, per non farla sparire).
+  // U14/15 (e Minivolley): tutte le atlete attive della squadra, senza le «U12/13».
+  const isSmallGroup = training.ageGroup === "u1213";
   const alreadyRecorded = new Set(Object.keys(existingSession?.records ?? {}));
   const convoked = new Set(occurrenceConvokedIds(training, date));
-  // Le «U12/13» (atlete del Minivolley) compaiono solo se convocate (o già registrate).
   const activeAthletes = athletes.filter((a) => {
     if (alreadyRecorded.has(a.id)) return true;
     if (!a.isActive) return false;
-    return convoked.size === 0 ? !isU1213(a) : convoked.has(a.id);
+    return isSmallGroup ? convoked.has(a.id) : !isU1213(a);
   });
+  const convokeHref =
+    training.repeat === "once" ? `/admin/allenamenti/${ruleId}` : `/admin/allenamenti/scheda/${ruleId}/${date}`;
 
 
   return (
@@ -72,11 +75,17 @@ export default async function RecordAttendancePage({
         <CardBody className="pb-0 pt-5 sm:pb-0 sm:pt-6">
           {activeAthletes.length === 0 ? (
             <div className="mb-5 rounded-xl border border-dashed border-border-strong px-4 py-8 text-center text-sm text-muted-foreground">
-              Nessuna atleta attiva in anagrafica.
+              {isSmallGroup ? "Nessuna atleta convocata a questo allenamento." : "Nessuna atleta attiva in anagrafica."}
               <div className="mt-3">
-                <LinkButton href="/admin/presenze/atlete/nuova" variant="soft" size="sm">
-                  Aggiungine una
-                </LinkButton>
+                {isSmallGroup ? (
+                  <LinkButton href={convokeHref} variant="soft" size="sm">
+                    Scegli le convocate
+                  </LinkButton>
+                ) : (
+                  <LinkButton href="/admin/presenze/atlete/nuova" variant="soft" size="sm">
+                    Aggiungine una
+                  </LinkButton>
+                )}
               </div>
             </div>
           ) : isMini ? (

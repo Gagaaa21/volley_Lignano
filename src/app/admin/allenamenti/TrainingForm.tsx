@@ -11,7 +11,7 @@ import { cn } from "@/lib/cn";
 import { trainingDotClass, TRAINING_COLOR_LABELS } from "@/lib/category";
 import { ConvokedPicker } from "@/components/forms/ConvokedPicker";
 import { saveTrainingAction, type TrainingFormState } from "./actions";
-import { DEFAULT_TRAINING_COLOR, TRAINING_COLORS, type Category, type TrainingColor, type TrainingRepeat, type TrainingRule, type TrainingTeam } from "@/lib/types";
+import { DEFAULT_TRAINING_COLOR, TRAINING_COLORS, type Category, type TrainingAgeGroup, type TrainingColor, type TrainingRepeat, type TrainingRule, type TrainingTeam } from "@/lib/types";
 import { clockTimePlusMinutes, minutesBetween, quickDates } from "@/lib/quickDates";
 import { todayIso } from "@/lib/today";
 
@@ -56,6 +56,16 @@ export function TrainingForm({
       training?.repeat ??
       (defaultIsTournament ? "once" : "weekly"),
   );
+  const teamOfRule = training?.team ?? team;
+  // La categoria si sceglie solo nel calendario U14/U15 (U14/15 = squadra grande, U12/13 = gruppo piccolo con convocate).
+  const [ageGroup, setAgeGroup] = useState<TrainingAgeGroup>(
+    teamOfRule === "minivolley"
+      ? "u14u15"
+      : values?.ageGroup === "u1213" || (!values && training?.ageGroup === "u1213")
+        ? "u1213"
+        : "u14u15",
+  );
+  const convocable = athletes.filter((a) => a.u1213);
   const [color, setColor] = useState<TrainingColor>(
     (values?.color as TrainingColor | undefined) ?? training?.color ?? DEFAULT_TRAINING_COLOR,
   );
@@ -76,7 +86,27 @@ export function TrainingForm({
   return (
     <form action={formAction} noValidate>
       {training && <input type="hidden" name="id" value={training.id} />}
-      <input type="hidden" name="team" value={training?.team ?? team} />
+      <input type="hidden" name="team" value={teamOfRule} />
+      {teamOfRule === "minivolley" && <input type="hidden" name="ageGroup" value="u14u15" />}
+
+      {teamOfRule === "u14u15" && (
+        <FormSection title="Categoria" description="Per chi è questo allenamento.">
+          <RadioSegment
+            name="ageGroup"
+            value={ageGroup}
+            onChange={setAgeGroup}
+            options={[
+              { value: "u14u15", label: "U14/15" },
+              { value: "u1213", label: "U12/13" },
+            ]}
+          />
+          <FieldHint>
+            {ageGroup === "u1213"
+              ? "Gruppo piccolo: scegli sotto chi è convocata, nelle presenze compariranno solo loro."
+              : "Tutta la squadra U14/U15: non serve convocare nessuno."}
+          </FieldHint>
+        </FormSection>
+      )}
 
       <FormSection title="Informazioni" description="Come compare nel calendario pubblico.">
         <div>
@@ -231,15 +261,21 @@ export function TrainingForm({
         {repeat === "weekly" && <FieldHint>Lascia vuota la data di fine per un allenamento senza scadenza.</FieldHint>}
       </FormSection>
 
-      {athletes.length > 0 && (
+      {teamOfRule === "u14u15" && ageGroup === "u1213" && (
         <FormSection
           title="Chi è convocato"
-          description="Per un gruppo piccolo: scegli le atlete (o un'intera categoria con un tocco) e nelle presenze compariranno solo loro. Senza nessuna spunta sono convocate tutte."
+          description="Scegli le atlete (o un'intera categoria con un tocco): nelle presenze compariranno solo loro. Senza nessuna spunta non è convocata nessuna."
         >
-          <ConvokedPicker
-            athletes={athletes}
-            initial={values?.convokedAthleteIds ?? training?.convokedAthleteIds ?? []}
-          />
+          {convocable.length > 0 ? (
+            <ConvokedPicker
+              athletes={convocable}
+              initial={values?.convokedAthleteIds ?? training?.convokedAthleteIds ?? []}
+            />
+          ) : (
+            <FieldHint>
+              Nessuna atleta segnata U12/13: si segna dalla scheda dell&apos;atleta del Minivolley (opzione «U12/13»).
+            </FieldHint>
+          )}
         </FormSection>
       )}
 

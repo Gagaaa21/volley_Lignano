@@ -44,17 +44,15 @@ export default async function TrainingsCalendarPage({
   const eventsByDate = groupEventsByDate(events);
   const planById = new Map(plans.map((p) => [p.id, p] as const));
 
-  // Quante atlete sono convocate a ogni allenamento (elenco vuoto = tutte quelle attive). Solo numeri: i nomi restano nella pagina del giorno.
+  // Quante atlete sono convocate a ogni allenamento U12/13 (elenco vuoto = nessuna). Solo numeri: i nomi restano nella pagina del giorno.
   const activeIds = new Set(trainingAthletes.filter((a) => a.isActive).map((a) => a.id));
   const trainingById = new Map(trainings.map((t) => [t.id, t] as const));
   const convokedCounts = new Map<string, number>();
   for (const e of events) {
     if (e.kind !== "training") continue;
     const rule = trainingById.get(e.ruleId);
-    if (!rule) continue;
-    const ids = occurrenceConvokedIds(rule, e.date).filter((id) => activeIds.has(id));
-    const all = occurrenceConvokedIds(rule, e.date).length === 0;
-    convokedCounts.set(e.id, all ? activeIds.size : ids.length);
+    if (!rule || rule.ageGroup !== "u1213") continue;
+    convokedCounts.set(e.id, occurrenceConvokedIds(rule, e.date).filter((id) => activeIds.has(id)).length);
   }
 
   const todayStr = todayIso();

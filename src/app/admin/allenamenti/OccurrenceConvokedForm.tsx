@@ -19,7 +19,7 @@ export function OccurrenceConvokedForm({
   ruleId: string;
   date: string;
   athletes: ConvokedPickerAthlete[];
-  /** Convocate di questo giorno (vuoto = tutte). */
+  /** Convocate di questo giorno (vuoto = nessuna). */
   current: string[];
   /** Questo giorno ha convocate diverse da quelle della serie. */
   changed: boolean;
@@ -43,7 +43,7 @@ export function OccurrenceConvokedForm({
           </p>
           <p className="mt-0.5 text-sm text-muted-foreground">
             Scegli le atlete (o un&apos;intera categoria): le altre date della serie restano come sono. Senza nessuna
-            spunta sono convocate tutte.
+            spunta non è convocata nessuna.
           </p>
         </div>
       </div>

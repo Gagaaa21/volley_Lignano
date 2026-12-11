@@ -34,7 +34,7 @@ export function occurrenceSchedule(rule: TrainingRule, date: string): Occurrence
 
 /**
  * Le atlete convocate a una data: quelle cambiate solo per quel giorno, altrimenti quelle della serie.
- * Elenco vuoto = convocate tutte.
+ * Elenco vuoto = nessuna convocata (le convocazioni esistono solo per gli allenamenti U12/13).
  */
 export function occurrenceConvokedIds(rule: TrainingRule, date: string): string[] {
   const override =

@@ -66,6 +66,7 @@ function training(n: number, weekdays: number[], start: string, end: string, col
     isTournament: false,
     color,
     excludedDates: [],
+    ageGroup: "u14u15",
     convokedAthleteIds: [],
     occurrenceOverrides: [],
     createdBy: null,

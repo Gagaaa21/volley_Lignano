@@ -307,6 +307,9 @@ test("Allenamento: «Tutta la categoria» spunta in blocco le Under 12/13 e si p
   await switchTeam(page, "u14u15");
   try {
     await page.goto("/admin/allenamenti/nuovo");
+    // Le convocate esistono solo per gli allenamenti U12/13: prima la categoria.
+    await expect(page.locator("[data-convoked-picker]")).toHaveCount(0);
+    await page.getByRole("radio", { name: "U12/13" }).check({ force: true });
     const group = page.locator('[data-convoked-group="U12"]');
     const box = (name: string) =>
       page

@@ -1,6 +1,6 @@
 "use server";
 
-import { listTrainingAthletes } from "@/lib/trainingAthletes";
+import { isU1213, listTrainingAthletes } from "@/lib/trainingAthletes";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { updateTag } from "next/cache";
@@ -36,6 +36,7 @@ function trainingToInput(training: TrainingRule): TrainingRuleInput {
     isTournament: training.isTournament,
     color: training.color,
     excludedDates: training.excludedDates,
+    ageGroup: training.ageGroup,
     convokedAthleteIds: training.convokedAthleteIds,
   };
 }
@@ -55,6 +56,7 @@ const schema = z
     notes: z.string().optional(),
     isActive: z.boolean(),
     team: z.enum(["u14u15", "minivolley"]),
+    ageGroup: z.enum(["u14u15", "u1213"]),
     isTournament: z.boolean(),
     color: z.enum(TRAINING_COLORS),
   })
@@ -88,6 +90,7 @@ export interface TrainingFormValues {
   isActive: boolean;
   isTournament: boolean;
   color: string;
+  ageGroup: string;
   convokedAthleteIds: string[];
   /** Rimesso com'era se si torna al modulo per un errore (non deve riaccendersi da solo). */
   notify: boolean;
@@ -112,6 +115,7 @@ function readRawValues(formData: FormData): TrainingFormValues {
     isActive: formData.get("isActive") === "on",
     isTournament: formData.get("isTournament") === "on",
     color: formData.get("color")?.toString() ?? DEFAULT_TRAINING_COLOR,
+    ageGroup: formData.get("ageGroup")?.toString() === "u1213" ? "u1213" : "u14u15",
     convokedAthleteIds: formData.getAll("convokedAthleteIds").map(String),
     notify: formData.get("notify") === "on",
   };
@@ -130,6 +134,11 @@ function parseTrainingForm(formData: FormData) {
     notes: formData.get("notes")?.toString().trim() || undefined,
     isActive: formData.get("isActive") === "on",
     team: formData.get("team")?.toString() === "minivolley" ? "minivolley" : "u14u15",
+    // La categoria U12/13 esiste solo nel calendario U14/U15; il Minivolley resta com'è.
+    ageGroup:
+      formData.get("team")?.toString() !== "minivolley" && formData.get("ageGroup")?.toString() === "u1213"
+        ? "u1213"
+        : "u14u15",
     isTournament: formData.get("isTournament") === "on",
     color: formData.get("color")?.toString() ?? DEFAULT_TRAINING_COLOR,
   });
@@ -171,12 +180,15 @@ export async function saveTrainingAction(
       return { error: "Non puoi gestire gli allenamenti di questa squadra.", values };
     }
 
-    // Convocate: solo atlete che esistono davvero nella squadra (un id vecchio o inventato si scarta); nessuna spuntata = tutte.
+    // Convocate: solo per gli allenamenti U12/13, e solo atlete U12/13 che esistono davvero (un id vecchio o inventato si scarta). U14/U15: nessuna convocazione, contano tutte le atlete della squadra.
+    const ageGroup = parsed.data.ageGroup;
     const asked = new Set(formData.getAll("convokedAthleteIds").map(String));
     const convokedAthleteIds =
-      asked.size === 0
+      ageGroup !== "u1213" || asked.size === 0
         ? []
-        : (await listTrainingAthletes(repo, parsed.data.team)).filter((a) => asked.has(a.id)).map((a) => a.id);
+        : (await listTrainingAthletes(repo, parsed.data.team))
+            .filter((a) => isU1213(a) && asked.has(a.id))
+            .map((a) => a.id);
 
     const input: TrainingRuleInput = {
       title: parsed.data.title,
@@ -193,6 +205,7 @@ export async function saveTrainingAction(
       isTournament: parsed.data.isTournament,
       color: parsed.data.color,
       excludedDates: isOnce ? [] : (existing?.excludedDates ?? []),
+      ageGroup,
       convokedAthleteIds,
     };
 
@@ -202,6 +215,16 @@ export async function saveTrainingAction(
 
     if (id) {
       await repo.updateTraining(id, input);
+      // Passando a U14/U15 le convocate di un singolo giorno non servono più: restano solo orari e luogo.
+      if (ageGroup !== "u1213" && existing?.occurrenceOverrides?.some((o) => o.convokedAthleteIds)) {
+        await repo.setTrainingOccurrenceOverrides(
+          id,
+          existing.occurrenceOverrides.map(({ convokedAthleteIds: _drop, ...rest }) => {
+            void _drop;
+            return rest;
+          }),
+        );
+      }
       if (notify) {
         await notifyCalendarChange(
           {
@@ -570,6 +593,7 @@ export async function saveOccurrenceConvokedAction(
     const training = await repo.getTraining(ruleId);
     if (!training) return { error: "Allenamento non trovato." };
     if (!(await canUseTeam(session, training.team))) return { error: "Non puoi gestire gli allenamenti di questa squadra." };
+    if (training.ageGroup !== "u1213") return { error: "Si convoca solo agli allenamenti U12/13." };
     if (training.repeat === "once") {
       return { error: "È un allenamento singolo: modifica direttamente l'allenamento." };
     }
@@ -578,9 +602,11 @@ export async function saveOccurrenceConvokedAction(
       return { error: "Questa data non fa parte dell'allenamento." };
     }
 
-    // Solo atlete che esistono davvero nella squadra; nessuna spuntata = tutte.
+    // Solo atlete U12/13 che esistono davvero; nessuna spuntata = nessuna convocata.
     const asked = new Set(formData.getAll("convokedAthleteIds").map(String));
-    const picked = (await listTrainingAthletes(repo, training.team)).filter((a) => asked.has(a.id)).map((a) => a.id);
+    const picked = (await listTrainingAthletes(repo, training.team))
+      .filter((a) => isU1213(a) && asked.has(a.id))
+      .map((a) => a.id);
     const seriesIds = [...training.convokedAthleteIds].sort();
     const sameAsSeries = picked.length === seriesIds.length && [...picked].sort().every((id, i) => id === seriesIds[i]);
 
@@ -622,7 +648,7 @@ export async function saveOccurrenceConvokedAction(
       message: asSeries
         ? "Tornate le convocate di sempre."
         : picked.length === 0
-          ? `Salvato: ${dayLabel(date)} sono convocate tutte le atlete.`
+          ? `Salvato: ${dayLabel(date)} non è convocata nessuna atleta.`
           : `Salvato: ${dayLabel(date)} sono convocate ${picked.length} atlete.`,
     };
   } catch (err) {

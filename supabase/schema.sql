@@ -665,6 +665,15 @@ alter table training_sessions add column if not exists occurrence_overrides json
 -- la pagina presenze propone solo le convocate (vedi TrainingRule.convokedAthleteIds).
 alter table training_sessions add column if not exists convoked_athlete_ids uuid[] not null default '{}';
 
+-- Categoria dell'allenamento nel calendario U14/U15: 'u14u15' (squadra grande, nessuna convocazione)
+-- oppure 'u1213' (gruppo piccolo, solo le convocate compaiono nelle presenze).
+alter table training_sessions add column if not exists age_group text not null default 'u14u15';
+do $$ begin
+  alter table training_sessions add constraint training_sessions_age_group_check
+    check (age_group in ('u14u15', 'u1213'));
+exception when duplicate_object then null;
+end $$;
+
 -- Nuova sezione "Trasferte" (tabelle match_trips e athlete_contacts sopra,
 -- da creare una volta sola: basta incollare questi due blocchi nell'SQL
 -- Editor di Supabase e premere Run). Nessun account Admin la vede, né

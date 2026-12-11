@@ -87,6 +87,7 @@ type TrainingRow = {
   excluded_dates: string[] | null;
   /** Assente finché non si esegue la migrazione (vedi schema.sql). */
   convoked_athlete_ids?: string[] | null;
+  age_group?: string | null;
   /** Assente finché non si esegue la migrazione (vedi schema.sql). */
   occurrence_overrides?: unknown;
   created_by: string | null;
@@ -166,6 +167,7 @@ function trainingFromRow(row: TrainingRow): TrainingRule {
     isTournament: row.is_tournament,
     color: row.color,
     excludedDates: row.excluded_dates ?? [],
+    ageGroup: row.age_group === "u1213" ? "u1213" : "u14u15",
     convokedAthleteIds: row.convoked_athlete_ids ?? [],
     occurrenceOverrides: occurrenceOverridesFromRow(row.occurrence_overrides),
     createdBy: row.created_by,
@@ -190,6 +192,7 @@ function trainingToRow(input: TrainingRuleInput) {
     is_tournament: input.isTournament,
     color: input.color,
     excluded_dates: input.excludedDates,
+    age_group: input.ageGroup,
     convoked_athlete_ids: input.convokedAthleteIds,
   };
 }

@@ -184,9 +184,11 @@ export interface TrainingOccurrenceOverride {
   startTime: string; // "HH:mm"
   endTime: string; // "HH:mm"
   location: string;
-  /** Convocate solo di questo giorno. Assente = quelle della serie; vuoto = tutte le atlete. */
+  /** Convocate solo di questo giorno. Assente = quelle della serie; vuoto = nessuna. */
   convokedAthleteIds?: string[];
 }
+
+export type TrainingAgeGroup = "u14u15" | "u1213";
 
 export interface TrainingRule {
   id: string;
@@ -215,10 +217,14 @@ export interface TrainingRule {
    * repeat "once" (un'unica occorrenza si gestisce disattivando la regola
    * stessa). */
   excludedDates: string[];
-  /** Atlete (id) convocate a questo allenamento. Vuoto = tutte le atlete
-   * attive della squadra (il caso normale); con alcuni id, la pagina delle
-   * presenze propone solo loro. Serve ai gruppi piccoli (es. U12/13) che
-   * convivono in anagrafica con la squadra grande. Mai mostrato al pubblico. */
+  /** Categoria dell'allenamento: "u14u15" (la squadra grande, nessuna
+   * convocazione: contano tutte le sue atlete) oppure "u1213" (il gruppo
+   * piccolo, che si allena a parte con poche convocate). Solo per
+   * team "u14u15"; per il Minivolley resta "u14u15" e non conta. */
+  ageGroup: TrainingAgeGroup;
+  /** Atlete (id) convocate a un allenamento "u1213": le presenze propongono
+   * solo loro (vuoto = nessuna convocata ancora). Per "u14u15" resta sempre
+   * vuoto: non si convoca. Mai mostrato al pubblico. */
   convokedAthleteIds: string[];
   /** Date con orario e/o luogo diversi solo quel giorno (vedi
    * TrainingOccurrenceOverride). Non passano dal form principale: si

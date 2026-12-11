@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { loginAsDev, switchTeam, uniqueName } from "./helpers";
+import { loginAsDev, switchTeam } from "./helpers";
+import { addU1213Athlete, chooseU1213, deleteU1213Athletes, lettersName } from "./u1213";
 
 function dayAfter(n: number): { iso: string; weekday: number } {
   const d = new Date();
@@ -13,19 +14,17 @@ test("le convocate cambiano solo per un allenamento della serie e poi tornano co
   await loginAsDev(page);
   await switchTeam(page, "u14u15");
 
-  const serie = uniqueName("Serie ") + " Test";
-  const solo = uniqueName("Solo ") + " Test";
-  for (const name of [serie, solo]) {
-    await page.goto("/admin/presenze/atlete/nuova");
-    await page.getByLabel("Nome e cognome").fill(name);
-    await page.getByRole("button", { name: /salva atleta/i }).click();
-    await page.waitForURL(/\/admin\/presenze\/atlete$/, { timeout: 20_000 });
-  }
+  const serie = lettersName("Serie Dodici");
+  const solo = lettersName("Solo Dodici");
+  await addU1213Athlete(page, serie);
+  await addU1213Athlete(page, solo);
+  try {
 
   // Serie settimanale, da domani, con una sola convocata.
   const day1 = dayAfter(1);
   const day2 = dayAfter(8);
   await page.goto("/admin/allenamenti/nuovo");
+  await chooseU1213(page);
   await page.getByLabel("Titolo").fill("Convocate singolo giorno E2E");
   await page.getByLabel("Luogo").fill("Palestra E2E");
   await page.locator(`input[name="weekdays"][value="${day1.weekday}"]`).check({ force: true });
@@ -65,4 +64,7 @@ test("le convocate cambiano solo per un allenamento della serie e poi tornano co
   await page.goto(`/admin/presenze/registra/${ruleId}/${day1.iso}`);
   await expect(page.locator("[data-att-page]")).toContainText(serie);
   await expect(page.locator("[data-att-page]")).not.toContainText(solo);
+  } finally {
+    await deleteU1213Athletes(page, [serie, solo]);
+  }
 });

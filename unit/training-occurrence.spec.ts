@@ -20,6 +20,7 @@ function rule(overrides: Partial<TrainingRule> = {}): TrainingRule {
     isTournament: false,
     color: "amber",
     excludedDates: [],
+    ageGroup: "u14u15",
     convokedAthleteIds: [],
     occurrenceOverrides: [],
     createdBy: null,
@@ -88,7 +89,7 @@ test.describe("convocate di un solo giorno", () => {
     expect(occurrenceConvokedIds(r, "2026-10-09")).toEqual(["a", "b"]);
   });
 
-  test("la variazione del giorno vale solo per quel giorno; vuoto = tutte", () => {
+  test("la variazione del giorno vale solo per quel giorno; vuoto = nessuna", () => {
     const r = rule({
       convokedAthleteIds: ["a", "b"],
       occurrenceOverrides: [

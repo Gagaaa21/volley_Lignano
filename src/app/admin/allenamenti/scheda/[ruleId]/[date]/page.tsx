@@ -57,14 +57,15 @@ export default async function OccurrencePlanPage({
   const day = new Date(`${date}T00:00:00`);
   const canOverride =
     training.repeat !== "once" && expandTrainings([{ ...training, occurrenceOverrides: [] }], day, day).length > 0;
+  // Si convoca solo agli allenamenti U12/13: per loro candidate sono le sole atlete U12/13, per gli altri nessuna convocazione.
+  const isSmallGroup = training.ageGroup === "u1213";
   const activeAthletes = (await listTrainingAthletes(repo, training.team))
-    .filter((a) => a.isActive)
+    .filter((a) => a.isActive && isSmallGroup && isU1213(a))
     .map((a) => ({ id: a.id, fullName: a.fullName, category: a.category, u1213: isU1213(a) }));
   const teamAthletes = canOverride ? activeAthletes : [];
   const convokedHere = occurrenceConvokedIds(training, date);
-  // Chi è convocato a questa data (elenco vuoto = tutte le atlete attive), per mostrarlo anche negli allenamenti singoli.
-  const convokedAthletes =
-    convokedHere.length === 0 ? activeAthletes : activeAthletes.filter((a) => convokedHere.includes(a.id));
+  // Chi è convocato a questa data (elenco vuoto = nessuna convocata ancora), per mostrarlo anche negli allenamenti singoli.
+  const convokedAthletes = activeAthletes.filter((a) => convokedHere.includes(a.id));
   const convokedChanged =
     [...convokedHere].sort().join(",") !== [...training.convokedAthleteIds].sort().join(",");
   const locationSuggestions = [
@@ -108,7 +109,7 @@ export default async function OccurrencePlanPage({
         }
       />
 
-      {activeAthletes.length > 0 && (
+      {isSmallGroup && (
         <Card className="mb-6" data-convoked-list>
           <CardBody className="pt-5 sm:pt-6">
             <div className="flex items-start gap-3">
@@ -120,7 +121,9 @@ export default async function OccurrencePlanPage({
                   Convocate · <span className="tabular">{convokedAthletes.length}</span>
                 </p>
                 <p className="mt-0.5 text-sm text-muted-foreground">
-                  {convokedHere.length === 0 ? "Sono convocate tutte le atlete." : "Solo le atlete elencate."}
+                  {convokedAthletes.length === 0
+                    ? "Nessuna convocata ancora: sceglile qui sotto."
+                    : "Solo le atlete elencate."}
                 </p>
               </div>
             </div>
