@@ -298,7 +298,7 @@ export default async function CentroControlloPage() {
             <h2 className="font-display text-base font-bold text-foreground">Iscrizioni alle notifiche, una per una</h2>
             <p className="text-sm text-muted-foreground">
               Una riga per ogni iscrizione. Un dispositivo può averne una per squadra; due della stessa squadra sullo stesso
-              dispositivo sono doppie. Per sistemare un dispositivo apri «Notifiche di questo dispositivo» in fondo al sito
+              dispositivo sono doppie. Per sistemare un dispositivo apri «Notifiche» in fondo a «Oggi» sul sito
               pubblico (dall&apos;app interessata): la fine dell&apos;indirizzo è la stessa che vedi lì, in «Dettagli tecnici».
             </p>
           </div>

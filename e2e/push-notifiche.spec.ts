@@ -186,7 +186,7 @@ test("dal fondo del sito pubblico si arriva alla pagina; dall'app di Minivolley 
   await dismissTourIfShown(page);
   await page.locator("[data-footer-notifiche]").click();
   await page.waitForURL(/\/notifiche$/);
-  await expect(page.getByRole("heading", { name: "Notifiche di questo dispositivo" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Notifiche", level: 1 })).toBeVisible();
   await expect(page.locator("[data-notify-team]").first()).toHaveAttribute("data-notify-team", "u14u15");
 
   await page.goto("/minivolley/notifiche");
