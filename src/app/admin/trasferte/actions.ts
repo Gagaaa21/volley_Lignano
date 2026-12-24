@@ -247,7 +247,8 @@ export type TripNotesState = { error?: string; saved?: string };
 export async function saveTripNotesAction(_previous: TripNotesState, formData: FormData): Promise<TripNotesState> {
   const session = await requirePermission("trasferte", "update");
   const matchId = idOf(formData, "matchId");
-  const notes = (formData.get("notes")?.toString() ?? "").trim();
+  // I moduli mandano gli a capo come \r\n: si salvano come nel riquadro (\n), così il testo salvato è uguale a quello scritto.
+  const notes = (formData.get("notes")?.toString() ?? "").replace(/\r\n?/g, "\n").trim();
   if (notes.length > 2000) return { error: "Le note sono troppo lunghe (massimo 2000 caratteri)." };
   const outcome = await mutateTrip(matchId, session, (data) => ({ ok: true, data: { ...data, notes: notes || null } }));
   return outcome.ok ? { saved: notes } : { error: outcome.error };

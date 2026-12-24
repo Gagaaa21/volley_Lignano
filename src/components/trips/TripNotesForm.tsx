@@ -11,7 +11,7 @@ const initialState: TripNotesState = {};
 /** Le note riservate della trasferta. Dice se ha salvato (o perché no); se il salvataggio non riesce, il testo scritto resta. */
 export function TripNotesForm({ matchId, notes }: { matchId: string; notes: string }) {
   const [state, formAction, pending] = useActionState(saveTripNotesAction, initialState);
-  const [text, setText] = useState(notes);
+  const [text, setText] = useState(() => notes.replace(/\r\n?/g, "\n"));
   const saved = !pending && state.saved !== undefined && state.saved === text.trim();
 
   return (
