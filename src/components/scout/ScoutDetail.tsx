@@ -28,14 +28,13 @@ export function ReceptionTiles({ analysis }: { analysis: SideAnalysis }) {
   const received = SCOUT_GRADES.reduce((n, g) => n + analysis.sideOutByGrade[g].total, 0);
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-scout-reception-tiles>
-      <StatTile label="Ricezione positiva" value={`${percent(good, total) ?? 0}%`} hint={`${ratio(good, total)} ricezioni (# e +)`} tone="success" />
+      <StatTile label="Ricezione positiva" value={`${percent(good, total) ?? 0}%`} hint={`${ratio(good, total)} ricezioni (# e +)`} />
       <StatTile label="Ricezione perfetta" value={`${percent(analysis.reception["#"], total) ?? 0}%`} hint={`${ratio(analysis.reception["#"], total)} ricezioni`} />
-      <StatTile label="Errori in ricezione" value={analysis.reception["="]} hint={`${percent(analysis.reception["="], total) ?? 0}% delle ricezioni`} tone="warning" />
+      <StatTile label="Errori in ricezione" value={analysis.reception["="]} hint={`${percent(analysis.reception["="], total) ?? 0}% delle ricezioni`} />
       <StatTile
         label="Cambio palla dopo la ricezione"
         value={`${percent(sideOuts, received) ?? 0}%`}
         hint={`${ratio(sideOuts, received)} scambi vinti`}
-        tone="gold"
       />
     </div>
   );

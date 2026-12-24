@@ -29,6 +29,15 @@
   --color-sand-800: #78441e;
   --color-sand-900: #63391c;
 
+  /* Marca: un solo blu. «Palco» (testate e carta in evidenza) e riempimento di pulsanti, scheda attiva e «＋»: li leggono il sito
+     pubblico (palazzetto.css) e l'area tecnici (admin-palazzetto.css). Verde acqua e viola restano SOLO per dire U14 e U15,
+     ambra/rosso/verde SOLO per avvisi ed esiti. */
+  --brand-stage:
+    radial-gradient(120% 70% at 50% 112%, rgb(74 142 255 / 0.38), transparent 62%),
+    linear-gradient(170deg, #071433 0%, #0c2766 46%, #1a50bf 100%);
+  --brand-fill: linear-gradient(135deg, #2465e0, #174aad);
+  --brand-accent: #a9caff;
+
   /* Categoria / tipo evento */
   --color-u14: #0d9488;
   --color-u14-soft: #d5f5ef;

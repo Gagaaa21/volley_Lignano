@@ -105,7 +105,7 @@ export function AdminTrainingCalendar({
                       isCurrentDay
                         ? "bg-primary text-primary-foreground"
                         : !inMonth
-                          ? "text-muted-foreground/45"
+                          ? "text-muted-foreground"
                           : isPast
                             ? "text-muted-foreground"
                             : "text-foreground",
@@ -114,7 +114,7 @@ export function AdminTrainingCalendar({
                     {format(day, "d")}
                   </span>
                 </div>
-                <div className={cn("flex flex-col gap-0.5", (isPast || !inMonth) && "opacity-60")}>
+                <div className="flex flex-col gap-0.5">
                   {events.slice(0, MAX_VISIBLE_PER_DAY).map((event) => (
                     <Occ key={event.id} event={event} planTitle={planTitleOf(event)} convoked={convokedCounts?.get(event.id)} />
                   ))}
@@ -155,7 +155,6 @@ export function AdminTrainingCalendar({
                     className={cn(
                       "my-0.5 w-12 shrink-0 self-start rounded-xl py-1.5 text-center",
                       today ? "bg-primary text-primary-foreground shadow-sm" : "bg-surface-muted",
-                      past && "opacity-55",
                     )}
                   >
                     <p
@@ -166,7 +165,7 @@ export function AdminTrainingCalendar({
                     >
                       {today ? "Oggi" : format(date, "EEE", { locale: it })}
                     </p>
-                    <p className="display-wide tabular text-[1.375rem] leading-6">{format(date, "d")}</p>
+                    <p className={cn("display-wide tabular text-[1.375rem] leading-6", past && "text-muted-foreground")}>{format(date, "d")}</p>
                   </div>
                   <div className="min-w-0 flex-1 divide-y divide-border/70">
                     {events.map((event) => {
@@ -175,13 +174,13 @@ export function AdminTrainingCalendar({
                         <Link prefetch={false}
                           key={event.id}
                           href={occurrenceHref(event)}
-                          className={cn("group flex items-center gap-3 py-2", past && "opacity-55")}
+                          className="group flex items-center gap-3 py-2"
                         >
-                          <span className={cn("w-1 self-stretch rounded-full", trainingDotClass(event.color))} aria-hidden />
+                          <span className={cn("w-1 self-stretch rounded-full", trainingDotClass(event.color), past && "opacity-40")} aria-hidden />
                           <span className="min-w-0 flex-1 py-0.5">
-                            <span className="block truncate font-semibold text-foreground">{event.title}</span>
+                            <span className={cn("block truncate font-semibold", past ? "text-muted-foreground" : "text-foreground")}>{event.title}</span>
                             <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[13px] text-muted-foreground">
-                              <span className="tabular shrink-0 font-semibold text-foreground/75">
+                              <span className={cn("tabular shrink-0 font-semibold", !past && "text-foreground/75")}>
                                 {event.startTime}–{event.endTime}
                               </span>
                               {event.usual && (

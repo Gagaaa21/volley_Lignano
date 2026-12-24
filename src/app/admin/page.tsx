@@ -302,10 +302,10 @@ export default async function AdminDashboardPage({
 
       {todayEvents.length > 0 && (
         <section
-          className="mb-5 flex flex-col items-start gap-x-4 gap-y-2 rounded-2xl border border-accent-foreground/20 bg-accent px-4 py-3 text-accent-foreground sm:flex-row sm:items-center"
+          className="mb-5 flex flex-col items-start gap-x-4 gap-y-2 rounded-2xl border border-border bg-card px-4 py-3 text-foreground shadow-card sm:flex-row sm:items-center"
           data-dashboard-today
         >
-          <span className="eyebrow !text-accent-foreground/80">Oggi</span>
+          <span className="eyebrow !text-primary">Oggi</span>
           <span className="min-w-0 flex-1 text-[15px] font-semibold leading-snug">
             {todayEvents
               .map((event) => (event.kind === "training" ? `${event.title} ${event.startTime}–${event.endTime}` : `${matchTitle(event)} ${event.time}`))
@@ -335,7 +335,6 @@ export default async function AdminDashboardPage({
             label="Partite in calendario"
             value={matches.length}
             icon={Swords}
-            tone="u15"
             hint={
               nextMatch
                 ? `Prossima: ${format(parseISO(nextMatch.date), "EEE d MMM", { locale: it })}${
@@ -351,7 +350,6 @@ export default async function AdminDashboardPage({
             label="Atlete attive"
             value={activeAthletes.length}
             icon={Users}
-            tone="u14"
           />
         )}
         {showPresenze && (
@@ -360,7 +358,7 @@ export default async function AdminDashboardPage({
             label="Presenze da registrare"
             value={pendingOccurrences.length}
             icon={ClipboardCheck}
-            tone={pendingOccurrences.length > 0 ? "warning" : "success"}
+            tone={pendingOccurrences.length > 0 ? "warning" : "neutral"}
           />
         )}
       </div>

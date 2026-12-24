@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { loginAsDev, switchTeam, uniqueName, localDate } from "./helpers";
+import { deleteTrainingsWith, loginAsDev, switchTeam, uniqueName, localDate } from "./helpers";
 import { addU1213Athlete, chooseU1213, deleteU1213Athletes, lettersName } from "./u1213";
 
 test.describe("Convocate: solo agli allenamenti U12/13", () => {
@@ -42,6 +42,7 @@ test.describe("Convocate: solo agli allenamenti U12/13", () => {
       await expect(page.locator("[data-att-page]")).not.toContainText(convocata);
       await expect(page.locator("[data-att-page]")).toContainText("Nessuna atleta convocata");
     } finally {
+      await deleteTrainingsWith(page, "Palestra convocate E2E");
       await deleteU1213Athletes(page, [convocata, esclusa]);
     }
   });
@@ -76,6 +77,7 @@ test.describe("Convocate: solo agli allenamenti U12/13", () => {
       await expect(body).toContainText(grande);
       await expect(body).not.toContainText(piccola);
     } finally {
+      await deleteTrainingsWith(page, "Palestra U14 E2E");
       await deleteU1213Athletes(page, [piccola]);
       await page.goto("/admin/presenze/atlete");
       const edit = page.getByRole("link", { name: `Modifica ${grande}`, exact: true });

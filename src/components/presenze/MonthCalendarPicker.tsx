@@ -69,7 +69,7 @@ export function MonthCalendarPicker({
                   className={cn(
                     "flex min-h-14 flex-col items-center justify-center gap-1.5 rounded-xl py-2 transition-colors sm:min-h-[4.25rem]",
                     isSelected ? "bg-primary-soft ring-2 ring-inset ring-primary/60" : "hover:bg-muted",
-                    !inMonth && !isSelected && "opacity-40",
+                    !inMonth && !isSelected && "opacity-70",
                   )}
                 >
                   <span

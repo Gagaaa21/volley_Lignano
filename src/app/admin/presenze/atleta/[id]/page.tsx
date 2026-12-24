@@ -222,12 +222,11 @@ export default async function AthleteAttendancePage({
           label="Presenza"
           value={presencePct !== null ? `${presencePct}%` : "–"}
           hint={total > 0 ? `su ${total} allenament${total === 1 ? "o" : "i"} registrat${total === 1 ? "o" : "i"}` : undefined}
-          tone="primary"
         />
-        <StatTile label="Presenze" value={present} tone="success" />
+        <StatTile label="Presenze" value={present} />
         {!isMini && (
           <>
-            <StatTile label="Assenze giustificate" value={excused} tone="warning" />
+            <StatTile label="Assenze giustificate" value={excused} />
             <StatTile label="Assenze non giustificate" value={unexcused} />
           </>
         )}

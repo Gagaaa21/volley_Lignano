@@ -45,7 +45,6 @@ export function ThemeCard({
   title,
   subtitle,
   icon: Icon,
-  tone = "primary",
   empty,
   children,
   id,
@@ -53,7 +52,6 @@ export function ThemeCard({
   title: string;
   subtitle?: string;
   icon: LucideIcon;
-  tone?: Tone;
   /** Il motivo per cui la scheda è vuota: la scheda si mostra spenta con questa frase. */
   empty?: string;
   children?: ReactNode;
@@ -65,9 +63,8 @@ export function ThemeCard({
       data-stat-card={id ?? title}
       data-stat-empty={empty ? "true" : undefined}
     >
-      <span className={cn("absolute inset-x-0 top-0 h-[3px]", TONES[tone].bar)} aria-hidden />
       <header className="flex items-center gap-3">
-        <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl", TONES[tone].chip)}>
+        <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl", TONES.primary.chip)}>
           <Icon className="h-5 w-5" aria-hidden />
         </span>
         <div className="min-w-0">

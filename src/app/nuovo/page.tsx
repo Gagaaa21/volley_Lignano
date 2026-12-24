@@ -347,7 +347,7 @@ export default async function Oggi() {
               </Link>
             </nav>
 
-            <p className="lgp-block" style={{ textAlign: "center", fontSize: 13, opacity: 0.7 }}>
+            <p className="lgp-block lgx-foot">
               <Link href="/privacy" prefetch={false} data-footer-privacy>
                 Privacy e cookie
               </Link>

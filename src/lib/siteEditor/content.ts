@@ -190,7 +190,7 @@ export function lookCss2(content: SiteContent): string {
   const color = content.look.primaryColor;
   if (!HEX.test(color)) return "";
   return (
-    `html .lg:has(.lgc--tribuna){--lg-tint:${color};--lg-tint-soft:color-mix(in oklab,${color} 12%,transparent)}` +
+    `html .lg:has(.lgc--tribuna){--lg-tint:${color};--lg-tint-soft:color-mix(in oklab,${color} 12%,transparent);--lg-grad:linear-gradient(135deg,${color},color-mix(in oklab,${color} 75%,black))}` +
     `html[data-color-scheme="dark"] .lg:has(.lgc--tribuna){--lg-tint:color-mix(in oklab,${color} 65%,white);--lg-tint-soft:color-mix(in oklab,${color} 22%,transparent)}`
   );
 }

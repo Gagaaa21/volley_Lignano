@@ -22,13 +22,13 @@ function ResultBlock({ match }: { match: Match }) {
       <div
         className={cn(
           "flex shrink-0 flex-col items-center rounded-xl px-3 py-1.5",
-          won ? "bg-success text-white" : "bg-destructive/10 text-destructive ring-1 ring-destructive/20",
+          won ? "bg-success text-success-foreground" : "bg-destructive/10 text-destructive ring-1 ring-destructive/20",
         )}
       >
         <span className="display-wide tabular text-[1.5rem] leading-none">
           {match.resultSetsWon}–{match.resultSetsLost}
         </span>
-        <span className="mt-1 text-[10px] font-extrabold uppercase tracking-[0.1em] opacity-90">{won ? "Vinta" : "Persa"}</span>
+        <span className="mt-1 text-[10px] font-extrabold uppercase tracking-[0.1em]">{won ? "Vinta" : "Persa"}</span>
       </div>
     );
   }

@@ -189,10 +189,9 @@ export default async function ScoutTabellinoPage({
             value={`${percent(us.sideOuts, us.received) ?? 0}%`}
             hint={`${us.sideOuts} su ${us.received} · loro ${percent(opp.sideOuts, opp.received) ?? 0}%`}
             icon={ChartNoAxesColumn}
-            tone="gold"
           />
-          <StatTile label="Serie di punti più lunga" value={us.longestRun} hint={`loro ${opp.longestRun}`} tone="success" />
-          <StatTile label="Errori commessi" value={us.errors} hint={`loro ${opp.errors}`} tone="warning" />
+          <StatTile label="Serie di punti più lunga" value={us.longestRun} hint={`loro ${opp.longestRun}`} />
+          <StatTile label="Errori commessi" value={us.errors} hint={`loro ${opp.errors}`} />
         </section>
 
         <div className="grid gap-6 lg:grid-cols-2">

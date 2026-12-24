@@ -226,18 +226,16 @@ export default async function ScoutHubPage({ searchParams }: { searchParams: Pro
           <div className="space-y-8">
             <section aria-label="Totali della stagione" className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-scout-season data-tour="scout-season-totals">
               <StatTile label="Partite scoutizzate" value={stats.matches} hint={`${stats.rallies} scambi`} icon={Binoculars} />
-              <StatTile label="Punti fatti" value={stats.us.points} hint={`loro ${stats.opp.points}`} icon={ChartNoAxesColumn} tone="gold" />
+              <StatTile label="Punti fatti" value={stats.us.points} hint={`loro ${stats.opp.points}`} icon={ChartNoAxesColumn} />
               <StatTile
                 label="Punti in battuta (break point)"
                 value={`${percent(stats.us.breakPoints, stats.us.served) ?? 0}%`}
                 hint={`loro ${percent(stats.opp.breakPoints, stats.opp.served) ?? 0}%`}
-                tone="success"
               />
               <StatTile
                 label="Cambio palla (side-out)"
                 value={`${percent(stats.us.sideOuts, stats.us.received) ?? 0}%`}
                 hint={`loro ${percent(stats.opp.sideOuts, stats.opp.received) ?? 0}%`}
-                tone="warning"
               />
             </section>
 

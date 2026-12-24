@@ -24,8 +24,8 @@ export default function Notifiche() {
         <div className="mt-6">
           <NotificationSettings team="u14u15" />
         </div>
-        <p className="mt-8 text-center text-[13px] text-muted-foreground">
-          <Link href="/privacy" prefetch={false} className="hover:underline" data-footer-privacy>
+        <p className="lgx-foot">
+          <Link href="/privacy" prefetch={false} data-footer-privacy>
             Privacy e cookie
           </Link>
         </p>

@@ -127,3 +127,17 @@ export async function deleteMatchById(page: Page, id: string) {
   await page.getByRole("button", { name: "Elimina", exact: true }).click();
   await page.waitForURL(/\/admin\/partite$/, { timeout: 20_000 });
 }
+
+/** Elimina gli allenamenti di prova riconoscibili da un testo (titolo o luogo) nell'elenco: lasciati lì, sarebbero il «prossimo
+ * impegno» del sito pubblico nelle prove che girano dopo. */
+export async function deleteTrainingsWith(page: Page, text: string) {
+  for (let i = 0; i < 5; i++) {
+    await page.goto("/admin/allenamenti/elenco");
+    const link = page.locator('a[href^="/admin/allenamenti/"]', { hasText: text }).first();
+    if ((await link.count()) === 0) return;
+    await page.goto((await link.getAttribute("href"))!);
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: "Elimina", exact: true }).click();
+    await page.waitForURL(/\/admin\/allenamenti(\/elenco)?$/, { timeout: 20_000 });
+  }
+}

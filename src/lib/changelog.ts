@@ -14,6 +14,12 @@ export interface ChangelogEntry {
 /** Dalla più recente alla più vecchia. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "colori-puliti",
+    date: "2026-12-24",
+    title: "Colori più semplici",
+    body: "Un solo colore di marca, il blu del club, per testate, pulsanti e scheda attiva: via l'arancione e il viola che si mescolavano. Verde acqua e viola restano solo per riconoscere Under 14 e Under 15 (un filo o un'etichetta, non più riquadri interi). Giallo e rosso compaiono solo quando c'è qualcosa da sistemare, così gli avvisi si notano. Vale per il sito pubblico e per l'area tecnici, con tema chiaro e scuro.",
+  },
+  {
     id: "menu-pagine",
     date: "2026-12-24",
     title: "Più facile trovare le pagine",

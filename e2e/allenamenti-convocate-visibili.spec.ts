@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { loginAsDev, switchTeam } from "./helpers";
+import { deleteTrainingsWith, loginAsDev, switchTeam } from "./helpers";
 import { addU1213Athlete, chooseU1213, deleteU1213Athletes, lettersName } from "./u1213";
 
 function dayAfter(n: number): { iso: string; weekday: number } {
@@ -47,6 +47,7 @@ test("nella schermata degli allenamenti compaiono le convocate (numero nel calen
   const badge = page.locator(`a[href="/admin/allenamenti/scheda/${ruleId}/${day.iso}"] [data-convoked-count]`).first();
   await expect(badge).toContainText("1");
   } finally {
+    await deleteTrainingsWith(page, "Convocate visibili E2E");
     await deleteU1213Athletes(page, [convocata]);
   }
 });

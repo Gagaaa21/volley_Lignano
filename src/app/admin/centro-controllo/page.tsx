@@ -221,7 +221,7 @@ export default async function CentroControlloPage() {
           </div>
         </CardHeader>
         <CardBody>
-          <ul className="space-y-3" data-changelog>
+          <ul className="space-y-3" data-changelog tabIndex={0} aria-label="Novità del sito">
             {CHANGELOG.map((entry) => (
               <li key={entry.id} className="rounded-xl border border-border px-3.5 py-3">
                 <p className="flex flex-wrap items-baseline justify-between gap-x-3">

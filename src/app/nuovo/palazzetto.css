@@ -1,15 +1,12 @@
 /*
  * Volley Lignano 2.0 — «Palazzetto»: la home come una serata al palazzetto.
- * In alto il palco a tutta larghezza (blu notte → viola, i colori di sempre) con il campo da pallavolo disegnato in prospettiva,
+ * In alto il palco a tutta larghezza (blu notte → blu del club) con il campo da pallavolo disegnato in prospettiva,
  * le due squadre in grande e il conto alla rovescia al secondo; sotto, un foglio che sale sopra il palco con gli impegni in fila
  * da scorrere, le squadre, i risultati come sul tabellone e le scorciatoie. Vale solo per U14/U15 (marcatore .lgc--tribuna).
  */
 
 .lg:has(.lgc--tribuna) {
-  --p-stage:
-    radial-gradient(120% 70% at 50% 112%, rgb(124 58 237 / 0.55), transparent 62%),
-    radial-gradient(80% 60% at 0% 0%, rgb(31 95 217 / 0.55), transparent 60%),
-    linear-gradient(170deg, #0a1240 0%, #17257a 40%, #3d27b8 74%, #5b2fd6 100%);
+  --p-stage: var(--brand-stage);
   --p-radius: 26px;
   --p-glass: rgb(255 255 255 / 0.12);
   --p-glass-line: rgb(255 255 255 / 0.22);
@@ -150,7 +147,7 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
 }
 .lgp-kicker span:first-child {
   background: #fff;
-  color: #2a2f9e;
+  color: #174aad;
   box-shadow: none;
 }
 
@@ -190,7 +187,7 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
 .lgq-next-teams .lgt--init,
 :root[data-color-scheme="dark"] .lgq-next-teams .lgt--init {
   background: #fff;
-  color: #2a2f9e;
+  color: #174aad;
 }
 .lgp-side b {
   max-width: 100%;
@@ -273,7 +270,7 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
   color: rgb(255 255 255 / 0.66);
 }
 .lgp-cell:last-child b {
-  color: #c9b8ff;
+  color: var(--brand-accent);
 }
 @keyframes lgp-tick {
   from {
@@ -349,7 +346,7 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
   box-shadow: inset 0 0 0 1px var(--p-glass-line);
 }
 .lgp-actions .lg-btn--white {
-  color: #2a2f9e;
+  color: #174aad;
 }
 .lgp-probe {
   position: absolute;
@@ -467,10 +464,10 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
   opacity: 1;
 }
 .lgp-card[data-cat="U14"]::before {
-  background: var(--t-u14);
+  background: var(--lg-u14);
 }
 .lgp-card[data-cat="U15"]::before {
-  background: var(--t-u15);
+  background: var(--lg-u15);
 }
 .lgp-card-date {
   display: flex;
@@ -541,7 +538,7 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
   justify-items: center;
   width: 128px;
   background: var(--lg-tint-soft);
-  color: var(--lg-tint);
+  color: color-mix(in srgb, var(--lg-tint) 82%, var(--lg-ink));
   font-weight: 800;
   text-align: center;
   box-shadow: none;
@@ -565,14 +562,26 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
   padding: 16px;
   overflow: hidden;
   border-radius: var(--p-radius);
-  color: #fff;
-  box-shadow: 0 18px 30px -22px rgb(10 20 60 / 0.9);
+  background: var(--lg-card);
+  box-shadow: var(--lg-card-shadow);
 }
-.lgp-team[data-cat="U14"] {
-  background: var(--t-u14);
+/* Carta bianca come le altre: il colore della squadra è solo il filo in cima e il piazzamento */
+.lgp-team::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6px;
+  background: var(--c-cat);
 }
-.lgp-team[data-cat="U15"] {
-  background: var(--t-u15);
+.lgp-team[data-cat="U14"],
+.lgq-other[data-cat="U14"],
+.lgk-ev[data-cat="U14"] {
+  --c-cat: var(--lg-u14);
+}
+.lgp-team[data-cat="U15"],
+.lgq-other[data-cat="U15"],
+.lgk-ev[data-cat="U15"] {
+  --c-cat: var(--lg-u15);
 }
 .lgp-team-head {
   display: flex;
@@ -598,9 +607,10 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
   font-size: 4rem;
   font-weight: 800;
   line-height: 0.9;
+  color: var(--c-cat);
 }
 .lgp-team-pos sup {
-  margin: 0.2em 0 0 1px;
+  margin: 0.42em 0 0 1px;
   font-size: 0.5em;
   line-height: 1;
   vertical-align: baseline;
@@ -608,13 +618,13 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
 .lgp-team-pos small {
   font-size: 0.8125rem;
   font-weight: 600;
-  opacity: 0.85;
+  color: var(--lg-ink-2);
 }
 .lgp-team-foot {
   display: grid;
   gap: 8px;
   padding-top: 10px;
-  border-top: 1px solid rgb(255 255 255 / 0.28);
+  border-top: 1px solid var(--t-line);
 }
 .lgp-team-stats {
   font-size: 0.875rem;
@@ -633,15 +643,12 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.7);
+  box-shadow: inset 0 0 0 2px var(--lg-ink-3);
 }
+/* Vinta: pieno. Persa: vuoto. */
 .lgp-form i[data-won="true"] {
-  background: #fff;
+  background: var(--lg-ink);
   box-shadow: none;
-}
-.lgp-form i[data-won="false"] {
-  background: rgb(10 10 40 / 0.35);
-  box-shadow: inset 0 0 0 2px rgb(255 120 120 / 0.9);
 }
 .lgp-form i[data-empty] {
   opacity: 0.35;
@@ -744,8 +751,8 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
   box-sizing: content-box;
   padding: 9px;
   border-radius: 14px;
-  background: var(--lg-grad);
-  color: #fff;
+  background: var(--lg-tint-soft);
+  color: var(--lg-tint);
 }
 
 @media (min-width: 560px) {
@@ -820,19 +827,13 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
 }
 
 /* =====================================================================================================================
- * Pagina della squadra (/squadra/U14, /squadra/U15): il palco nel colore della squadra
+ * Pagina della squadra (/squadra/U14, /squadra/U15): lo stesso palco blu del sito; il colore della squadra è solo il piazzamento
  * ===================================================================================================================== */
 .lgq[data-cat="U14"] {
-  --p-stage:
-    radial-gradient(110% 70% at 50% 115%, rgb(61 217 198 / 0.4), transparent 60%),
-    radial-gradient(80% 60% at 0% 0%, rgb(31 95 217 / 0.45), transparent 60%), linear-gradient(170deg, #062a3a 0%, #075a57 45%, #0d8f84 100%);
-  --q-accent: #3dd9c6;
+  --q-accent: #5fe3d3;
 }
 .lgq[data-cat="U15"] {
-  --p-stage:
-    radial-gradient(110% 70% at 50% 115%, rgb(182 156 255 / 0.45), transparent 60%),
-    radial-gradient(80% 60% at 0% 0%, rgb(31 95 217 / 0.45), transparent 60%), linear-gradient(170deg, #160a4a 0%, #3b1a8f 45%, #7c3aed 100%);
-  --q-accent: #c9b8ff;
+  --q-accent: #cdbdff;
 }
 .lgq-stage-in {
   justify-items: stretch;
@@ -899,8 +900,8 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
   color: var(--q-accent);
 }
 .lgq-rank sup {
-  margin: 0.06em 0 0 2px;
-  font-size: 0.32em;
+  margin: 0.4em 0 0 2px;
+  font-size: 0.42em;
   line-height: 1;
 }
 .lgq-rank small {
@@ -974,17 +975,29 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
   opacity: 0.8;
 }
 
-/* La prossima partita: un biglietto scuro col conto alla rovescia */
+/* La prossima partita: una carta come le altre, col conto alla rovescia (di blu pieno in pagina c'è già il palco) */
 .lgq-next {
   display: grid;
   justify-items: center;
   gap: 12px;
   padding: 18px 16px 20px;
   border-radius: var(--p-radius);
-  background: var(--p-stage);
-  color: #fff;
+  background: var(--lg-card);
   text-align: center;
-  box-shadow: 0 20px 40px -24px rgb(10 20 60 / 0.9);
+  box-shadow: var(--lg-card-shadow);
+}
+.lgq-next .lgp-cell {
+  background: var(--lg-tint-soft);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+.lgq-next .lgp-cell b,
+.lgq-next .lgp-cell:last-child b {
+  color: var(--lg-ink);
+}
+.lgq-next .lgp-cell small {
+  color: var(--lg-ink-2);
 }
 .lgq-next-top {
   display: flex;
@@ -1000,8 +1013,7 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
 .lgq-next-top i {
   padding: 3px 10px;
   border-radius: 999px;
-  background: var(--p-glass);
-  box-shadow: inset 0 0 0 1px var(--p-glass-line);
+  background: var(--lg-fill);
   font-size: 0.8125rem;
   font-style: normal;
 }
@@ -1027,7 +1039,7 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
   align-items: center;
   gap: 6px;
   font-size: 0.9375rem;
-  color: rgb(255 255 255 / 0.8);
+  color: var(--lg-ink-2);
 }
 
 /* Partite e allenamenti in arrivo */
@@ -1121,9 +1133,6 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
 .lgq-table li[data-us] {
   background: var(--lg-tint-soft);
 }
-.lgq-table[data-cat="U14"] li[data-us] {
-  background: var(--lg-u14-soft);
-}
 .lgq-table .lgq-th {
   min-height: 34px;
   padding-block: 8px 4px;
@@ -1203,13 +1212,8 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
   min-height: 84px;
   padding: 16px 20px;
   border-radius: var(--p-radius);
-  color: #fff;
-}
-.lgq-other[data-cat="U14"] {
-  background: var(--t-u14);
-}
-.lgq-other[data-cat="U15"] {
-  background: var(--t-u15);
+  background: var(--lg-card);
+  box-shadow: inset 6px 0 0 var(--c-cat), var(--lg-card-shadow);
 }
 .lgq-other span {
   display: grid;
@@ -1240,7 +1244,7 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
  * Classifica: il podio delle prime tre, poi la nostra riga e la tabella
  * ===================================================================================================================== */
 .lgr-podium {
-  --r-accent: #b69cff;
+  --r-accent: #cdbdff;
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1255,13 +1259,7 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
   box-shadow: 0 22px 40px -26px rgb(10 20 60 / 0.9);
 }
 .lgr-podium[data-cat="U14"] {
-  --r-accent: #3dd9c6;
-  background:
-    radial-gradient(110% 70% at 50% 115%, rgb(61 217 198 / 0.35), transparent 60%), linear-gradient(170deg, #062a3a 0%, #075a57 50%, #0d8f84 100%);
-}
-.lgr-podium[data-cat="U15"] {
-  background:
-    radial-gradient(110% 70% at 50% 115%, rgb(182 156 255 / 0.4), transparent 60%), linear-gradient(170deg, #160a4a 0%, #3b1a8f 50%, #7c3aed 100%);
+  --r-accent: #5fe3d3;
 }
 /* Un fascio di luce sulla prima */
 .lgr-podium::before {
@@ -1292,7 +1290,7 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
 .lgr-step .lgt--init,
 :root[data-color-scheme="dark"] .lgr-step .lgt--init {
   background: #fff;
-  color: #2a2f9e;
+  color: #174aad;
 }
 .lgr-name {
   display: -webkit-box;
@@ -1496,17 +1494,10 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
 .lgk-stage .lg-day[data-out] {
   opacity: 0.3;
 }
-.lg:has(.lgc--tribuna) .lgk-stage .lg-day:has(i[data-k="U14"]) {
-  background: rgb(61 217 198 / 0.2);
-  box-shadow: inset 0 0 0 1px rgb(61 217 198 / 0.55);
-}
-.lg:has(.lgc--tribuna) .lgk-stage .lg-day:has(i[data-k="U15"]) {
-  background: rgb(182 156 255 / 0.22);
-  box-shadow: inset 0 0 0 1px rgb(182 156 255 / 0.6);
-}
-.lg:has(.lgc--tribuna) .lgk-stage .lg-day:has(i[data-k="U14"]):has(i[data-k="U15"]) {
-  background: linear-gradient(135deg, rgb(61 217 198 / 0.25) 50%, rgb(182 156 255 / 0.28) 50%);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
+/* Il giorno di una partita ha un riquadro chiaro; di quale squadra lo dice solo il pallino */
+.lg:has(.lgc--tribuna) .lgk-stage .lg-day:has(i[data-k="U14"], i[data-k="U15"]) {
+  background: rgb(255 255 255 / 0.14);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.34);
 }
 .lg:has(.lgc--tribuna) .lgk-stage .lg-day[data-today] > b {
   background: #fff;
@@ -1521,10 +1512,10 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
   background: rgb(255 255 255 / 0.55);
 }
 .lgk-stage .lg-dots i[data-k="U14"] {
-  background: #3dd9c6;
+  background: #5fe3d3;
 }
 .lgk-stage .lg-dots i[data-k="U15"] {
-  background: #c9b8ff;
+  background: #cdbdff;
 }
 .lg:has(.lgc--tribuna) .lgk-stage .lg-legend span {
   background: var(--p-glass);
@@ -1532,10 +1523,10 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
   box-shadow: inset 0 0 0 1px var(--p-glass-line);
 }
 .lgk-stage .lg-legend span:nth-child(1) i {
-  background: #3dd9c6 !important;
+  background: #5fe3d3 !important;
 }
 .lgk-stage .lg-legend span:nth-child(2) i {
-  background: #c9b8ff !important;
+  background: #cdbdff !important;
 }
 .lgk-stage .lg-legend span:last-child i {
   background: rgb(255 255 255 / 0.55) !important;
@@ -1646,19 +1637,12 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
 .lgk-ev[data-kind="training"] > svg {
   color: var(--lg-ink-3);
 }
-/* La partita: un biglietto nel colore della squadra */
+/* La partita: carta bianca più alta, con il filo a sinistra nel colore della squadra */
 .lgk-ev[data-kind="match"] {
   gap: 10px;
-  padding: 14px 16px 14px;
-  background: linear-gradient(135deg, #1a2a8a, #5b3fe0);
-  color: #fff;
-  box-shadow: 0 16px 30px -20px rgb(20 30 110 / 0.9);
-}
-.lgk-ev[data-kind="match"][data-cat="U14"] {
-  background: radial-gradient(90% 120% at 100% 0%, rgb(61 217 198 / 0.35), transparent 60%), linear-gradient(135deg, #073b48, #0d8f84);
-}
-.lgk-ev[data-kind="match"][data-cat="U15"] {
-  background: radial-gradient(90% 120% at 100% 0%, rgb(182 156 255 / 0.4), transparent 60%), linear-gradient(135deg, #22106b, #7c3aed);
+  padding: 14px 16px 14px 20px;
+  background: var(--lg-card);
+  box-shadow: inset 6px 0 0 var(--c-cat, var(--lg-tint)), var(--lg-card-shadow);
 }
 .lgk-ev-top {
   display: flex;
@@ -1667,26 +1651,26 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
   gap: 10px;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: rgb(255 255 255 / 0.8);
+  color: var(--lg-ink-2);
 }
 .lgk-ev-clock {
   font-family: var(--lg-head);
   font-size: 1.5rem;
   font-weight: 800;
   line-height: 1;
-  color: #fff;
+  color: var(--lg-ink);
 }
 .lgk-ev-res {
   flex: none;
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.18);
+  background: var(--lg-fill);
   font-weight: 700;
-  color: #fff;
+  color: var(--lg-ink);
 }
 .lgk-ev-res[data-won="true"] {
-  background: #fff;
-  color: #14204a;
+  background: var(--lg-green-soft);
+  color: var(--lg-green);
 }
 .lgk-ev-match {
   display: flex;
@@ -1701,18 +1685,13 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
   line-height: 1.02;
   text-transform: uppercase;
 }
-.lgk-ev-match .lgt--init,
-:root[data-color-scheme="dark"] .lgk-ev-match .lgt--init {
-  background: #fff;
-  color: #2a2f9e;
-}
 .lgk-ev-where {
   display: flex;
   align-items: center;
   gap: 6px;
   min-width: 0;
   font-size: 0.8125rem;
-  color: rgb(255 255 255 / 0.78);
+  color: var(--lg-ink-2);
 }
 .lgk-ev-where svg {
   flex: none;
@@ -1809,7 +1788,8 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
     font-size: 4rem;
     max-width: 22ch;
   }
-  .lgp-clock {
+  /* Solo il conto alla rovescia del palco: nella carta «Prossima partita» delle squadre resta sotto i nomi */
+  .lgp-stage-in > .lgp-clock {
     grid-column: 1 / 7;
     grid-row: 3 / span 2;
     justify-self: start;
@@ -2061,7 +2041,7 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
   }
   .lg:has(.lgc--tribuna) .lg-links a[aria-current="page"] {
     color: #fff !important;
-    box-shadow: 0 10px 22px -12px rgb(91 63 224 / 0.9);
+    box-shadow: 0 10px 22px -12px rgb(23 74 173 / 0.9);
   }
   .lg:has(.lgc--tribuna) .lg-link-ico {
     display: block;
@@ -2075,7 +2055,7 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
   .lg:has(.lgc--tribuna) .lg-bar .lg-theme > button,
   .lg:has(.lgc--tribuna) .lg-bar .lg-iconbtn {
     background: var(--lg-fill) !important;
-    color: var(--lg-tint) !important;
+    color: color-mix(in srgb, var(--lg-tint) 80%, var(--lg-ink)) !important;
     box-shadow: none !important;
   }
   .lg:has(.lgc--tribuna) .lg-bar .lg-theme [role="menu"] {

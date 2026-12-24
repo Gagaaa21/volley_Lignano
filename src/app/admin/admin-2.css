@@ -1,6 +1,6 @@
 /*
- * Area riservata 2.0 — proposta «C»: blu notte, blu d'azione e arancio. Intestazione blu con il «G» arancio, pagina a foglio con
- * gli angoli alti arrotondati, barra in basso a isola con il «＋» arancio, pannelli che salgono dal basso.
+ * Area riservata 2.0 — blu notte e blu del club (un solo colore di marca: vedi --brand-* in globals.css). Intestazione blu, pagina a foglio con
+ * gli angoli alti arrotondati, barra in basso a isola con il «＋», pannelli che salgono dal basso.
  * Si attiva solo nel progetto del sito 2.0: il layout dell'area riservata aggiunge la classe `vl2-admin` (vedi layout.tsx).
  * Non tocca le funzioni: cambia i token semantici (che Tailwind legge con var(--…)) e il vestito della testata e della barra.
  * Minivolley (data-team="minivolley") ha la stessa struttura in verde petrolio.
@@ -13,13 +13,13 @@
   --pg-card: #ffffff;
   --pg-pop: #ffffff;
   --pg-muted: #e7ecf8;
-  --pg-muted-fg: #5f6c8b;
+  --pg-muted-fg: #55617f;
   --pg-border: #d5dcee;
   --pg-primary: #1f5fd9;
   --pg-primary-soft: #eaf0ff;
-  --hd-bottom: #0d2f8f;
-  --hd-glow: #1d4fc2;
-  --hd-top: #0a1f5c;
+  --hd-bottom: #0c2766;
+  --hd-glow: #1a50bf;
+  --hd-top: #071433;
 
   --background: var(--pg-bg);
   --foreground: var(--pg-fg);
@@ -39,7 +39,7 @@
   --input: #b8c3e0;
   --ring: #1f5fd9;
   --surface-muted: #f7f9fe;
-  --gradient-primary: linear-gradient(135deg, #1f5fd9, #0a1f5c);
+  --gradient-primary: var(--brand-fill);
 
   --shadow-xs: 0 1px 2px rgb(10 31 92 / 0.06);
   --shadow-card: 0 1px 2px rgb(10 31 92 / 0.05), 0 8px 20px -12px rgb(10 31 92 / 0.2);
@@ -68,11 +68,11 @@
   --pg-muted: #1f2b5c;
   --pg-muted-fg: #a5b4de;
   --pg-border: #2b3868;
-  --pg-primary: #6b9cff;
+  --pg-primary: #7da9ff;
   --pg-primary-soft: rgb(107 156 255 / 0.18);
-  --hd-bottom: #0d1d5e;
-  --hd-glow: #17389a;
-  --hd-top: #081444;
+  --hd-bottom: #0a1f52;
+  --hd-glow: #143f99;
+  --hd-top: #071433;
 
   --primary-hover: #8cb2ff;
   --primary-soft-hover: rgb(107 156 255 / 0.28);
@@ -122,7 +122,8 @@
   --foreground: #ffffff;
   --muted-foreground: #c3d3fb;
   --muted: rgb(255 255 255 / 0.14);
-  --primary: #ff7a1a;
+  --primary: var(--brand-accent);
+  --primary-foreground: #0a1f5c;
   --border: rgb(255 255 255 / 0.28);
   --card: rgb(255 255 255 / 0.12);
   color: #ffffff;
@@ -173,16 +174,16 @@
   box-shadow: none;
 }
 
-/* L'iniziale dell'account: cerchio arancio. */
+/* L'iniziale dell'account. */
 .vl2-g {
   display: grid;
   place-items: center;
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 999px;
-  background: #ff7a1a;
+  background: rgb(255 255 255 / 0.16);
   color: #ffffff;
-  border: 2px solid #ffffff;
+  border: 2px solid rgb(255 255 255 / 0.7);
   font-weight: 800;
   font-size: 0.95rem;
 }
@@ -194,6 +195,7 @@
   --muted-foreground: var(--pg-muted-fg);
   --muted: var(--pg-muted);
   --primary: var(--pg-primary);
+  --primary-foreground: #ffffff;
   --border: var(--pg-border);
   --card: var(--pg-card);
   color: var(--pg-fg);
@@ -262,14 +264,14 @@
   margin-top: -30px;
   border-radius: 999px;
   border: 2px solid #ffffff;
-  background: #ff7a1a;
+  background: var(--gradient-primary);
   color: #ffffff;
-  box-shadow: 0 0 0 5px rgb(10 31 92), 0 12px 20px -6px rgb(255 122 26 / 0.6);
+  box-shadow: 0 0 0 5px rgb(10 31 92), 0 12px 20px -6px rgb(10 31 92 / 0.6);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 .vl2-admin[data-team="minivolley"] .vl2-fab {
-  box-shadow: 0 0 0 5px rgb(11 61 58), 0 12px 20px -6px rgb(255 122 26 / 0.6);
+  box-shadow: 0 0 0 5px rgb(11 61 58), 0 12px 20px -6px rgb(11 61 58 / 0.6);
 }
 .vl2-fab svg {
   width: 26px;
@@ -355,8 +357,8 @@
   width: 40px;
   height: 40px;
   border-radius: 14px;
-  background: #ff7a1a;
-  color: #ffffff;
+  background: var(--pg-primary-soft);
+  color: var(--pg-primary);
 }
 .vl2-create-ico svg {
   width: 20px;
@@ -707,15 +709,14 @@
   bottom: calc(96px + env(safe-area-inset-bottom, 0px));
 }
 
-/* ── Dashboard: la carta «prossima partita» è blu/arancio, senza disegni di campo o di pallone ── */
+/* ── Dashboard: la carta in evidenza è blu, senza disegni di campo o di pallone ── */
 .vl2-admin .hero-card {
   border-radius: 28px;
-  background: linear-gradient(135deg, #0a1f5c, #1f5fd9);
+  background: var(--brand-stage);
   box-shadow: 0 18px 36px -22px rgb(10 31 92 / 0.7);
 }
 .vl2-admin .hero-card::before {
-  height: 4px;
-  background: #ff7a1a;
+  display: none;
 }
 .vl2-admin .hero-card > svg[aria-hidden="true"] {
   display: none;
@@ -978,12 +979,12 @@
   .vl2-side-group + .vl2-side-group {
     border-top: 1px solid rgb(255 255 255 / 0.12);
   }
+  /* Nella colonna stretta i gruppi li divide solo la linea: il titolo («Partite») ripeteva la prima voce. */
   .vl2-side-title {
+    display: none;
     margin: 0 0 0.125rem;
-    font-size: 0.6875rem;
     font-weight: 700;
     line-height: 1.2;
-    text-align: center;
     color: #a9bcec;
   }
   .vl2-side-link {
@@ -1114,6 +1115,7 @@
     padding: 0 0.875rem 1.75rem;
   }
   .vl2-side-title {
+    display: block;
     padding: 0.125rem 0.75rem;
     text-align: left;
     font-size: 0.75rem;

@@ -182,6 +182,7 @@ export default async function AtletePage({ searchParams }: { searchParams: Promi
   }
 
   const totalPoints = report.athletes.reduce((sum, athlete) => sum + athlete.all.points, 0);
+  const toRenew = certificates && registry.filter((athlete) => needsAttention(certificateStatus(certificates.get(athlete.id), today))).length;
   const tileData = (athlete: Athlete) => {
     const certificate = certificates?.get(athlete.id);
     return {
@@ -201,14 +202,14 @@ export default async function AtletePage({ searchParams }: { searchParams: Promi
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" data-statistiche-totals>
-            <StatTile label="Atlete" value={registry.length} icon={Users} tone="u14" />
+            <StatTile label="Atlete" value={registry.length} icon={Users} />
             <StatTile label="Partite scoutizzate" value={report.matches} icon={Volleyball} />
-            <StatTile label="Punti segnati" value={totalPoints} icon={Trophy} tone="gold" />
+            <StatTile label="Punti segnati" value={totalPoints} icon={Trophy} />
             <StatTile
               label="Certificati da sistemare"
-              value={certificates === null ? "–" : registry.filter((athlete) => needsAttention(certificateStatus(certificates.get(athlete.id), today))).length}
+              value={toRenew ?? "–"}
               icon={Stethoscope}
-              tone="warning"
+              tone={toRenew ? "warning" : "neutral"}
             />
           </div>
 
@@ -310,7 +311,7 @@ function ScoutCards({ athlete }: { athlete: AthleteProfile }) {
   return (
     <div data-scout-cards>
       <div className="space-y-5 lg:columns-2 lg:gap-5 lg:space-y-0 [&>*]:break-inside-avoid lg:[&>*]:mb-5">
-        <ThemeCard title="Punti" subtitle="Come li fa" icon={Trophy} tone="gold" id="punti">
+        <ThemeCard title="Punti" subtitle="Come li fa" icon={Trophy} id="punti">
           <div className="space-y-5">
             <MetricGrid>
               <Metric label="Punti fatti" value={all.points} strong />
@@ -328,7 +329,7 @@ function ScoutCards({ athlete }: { athlete: AthleteProfile }) {
           </div>
         </ThemeCard>
 
-        <ThemeCard title="Attacco" subtitle="Punti, errori e murati" icon={Swords} tone="primary" id="attacco" empty={all.kills + all.attackErrors + all.blocked === 0 ? "Nessun attacco registrato." : undefined}>
+        <ThemeCard title="Attacco" subtitle="Punti, errori e murati" icon={Swords} id="attacco" empty={all.kills + all.attackErrors + all.blocked === 0 ? "Nessun attacco registrato." : undefined}>
           <div className="space-y-5">
             <MetricGrid>
               <Metric label="Attacchi vincenti" value={all.kills} strong />
@@ -347,7 +348,7 @@ function ScoutCards({ athlete }: { athlete: AthleteProfile }) {
           </div>
         </ThemeCard>
 
-        <ThemeCard title="Battuta" subtitle="Ace ed errori" icon={Volleyball} tone="success" id="battuta" empty={all.aces + all.serveErrors + detail.serves === 0 ? "Nessuna battuta registrata." : undefined}>
+        <ThemeCard title="Battuta" subtitle="Ace ed errori" icon={Volleyball} id="battuta" empty={all.aces + all.serveErrors + detail.serves === 0 ? "Nessuna battuta registrata." : undefined}>
           <div className="space-y-5">
             <MetricGrid>
               <Metric label="Ace" value={all.aces} strong />
@@ -363,7 +364,7 @@ function ScoutCards({ athlete }: { athlete: AthleteProfile }) {
           </div>
         </ThemeCard>
 
-        <ThemeCard title="Ricezione" subtitle="Voti e percentuali" icon={Hand} tone="u14" id="ricezione" empty={hasDetail && detail.receptions > 0 ? undefined : all.receptionErrors > 0 ? undefined : noDetail}>
+        <ThemeCard title="Ricezione" subtitle="Voti e percentuali" icon={Hand} id="ricezione" empty={hasDetail && detail.receptions > 0 ? undefined : all.receptionErrors > 0 ? undefined : noDetail}>
           {detail.receptions > 0 ? (
             <div className="space-y-4">
               <MetricGrid>
@@ -382,7 +383,7 @@ function ScoutCards({ athlete }: { athlete: AthleteProfile }) {
           )}
         </ThemeCard>
 
-        <ThemeCard title="Difesa e muro" subtitle="Quello che ferma gli avversari" icon={ShieldCheck} tone="u15" id="difesa-muro" empty={all.stuffs + all.blockErrors + detail.blockTouches + detail.digs + detail.digErrors === 0 ? "Nessuna difesa o muro registrato." : undefined}>
+        <ThemeCard title="Difesa e muro" subtitle="Quello che ferma gli avversari" icon={ShieldCheck} id="difesa-muro" empty={all.stuffs + all.blockErrors + detail.blockTouches + detail.digs + detail.digErrors === 0 ? "Nessuna difesa o muro registrato." : undefined}>
           <MetricGrid>
             <Metric label="Muri vincenti" value={all.stuffs} strong />
             <Metric label="Tocchi a muro" value={detail.blockTouches || "–"} />
@@ -392,14 +393,14 @@ function ScoutCards({ athlete }: { athlete: AthleteProfile }) {
           </MetricGrid>
         </ThemeCard>
 
-        <ThemeCard title="Alzata" subtitle="Le palle alzate" icon={Hand} tone="warning" id="alzata" empty={detail.sets + detail.setErrors === 0 ? "Nessuna alzata registrata." : undefined}>
+        <ThemeCard title="Alzata" subtitle="Le palle alzate" icon={Hand} id="alzata" empty={detail.sets + detail.setErrors === 0 ? "Nessuna alzata registrata." : undefined}>
           <MetricGrid columns={2}>
             <Metric label="Alzate segnate" value={detail.sets} strong />
             <Metric label="Alzate sbagliate" value={detail.setErrors} />
           </MetricGrid>
         </ThemeCard>
 
-        <ThemeCard title="Errori" subtitle="Tutti insieme, per tipo" icon={TriangleAlert} tone="danger" id="errori" empty={all.errors + all.blocked === 0 ? "Nessun errore registrato." : undefined}>
+        <ThemeCard title="Errori" subtitle="Tutti insieme, per tipo" icon={TriangleAlert} id="errori" empty={all.errors + all.blocked === 0 ? "Nessun errore registrato." : undefined}>
           <div className="space-y-5">
             <MetricGrid columns={2}>
               <Metric label="Errori" value={all.errors} strong />
@@ -418,7 +419,7 @@ function ScoutCards({ athlete }: { athlete: AthleteProfile }) {
           </div>
         </ThemeCard>
 
-        <ThemeCard title="Partita per partita" subtitle="I punti di ogni partita, dalla più vecchia" icon={ChartNoAxesColumn} tone="primary" id="andamento" empty={athlete.perMatch.length < 2 ? "Servono almeno due partite per vedere l'andamento." : undefined}>
+        <ThemeCard title="Partita per partita" subtitle="I punti di ogni partita, dalla più vecchia" icon={ChartNoAxesColumn} id="andamento" empty={athlete.perMatch.length < 2 ? "Servono almeno due partite per vedere l'andamento." : undefined}>
           <MatchBars points={athlete.perMatch} />
         </ThemeCard>
       </div>
@@ -506,7 +507,6 @@ function AthleteOverview({
           title="Certificato medico"
           subtitle={label ? label.badge : "Non disponibile"}
           icon={Stethoscope}
-          tone={label?.tone === "success" ? "success" : label?.tone === "danger" ? "danger" : "warning"}
           id="certificato"
           empty={label ? undefined : "La tabella delle impostazioni non c'è ancora: lo dice l'avviso del database."}
         >
@@ -526,7 +526,7 @@ function AthleteOverview({
           )}
         </ThemeCard>
 
-        <ThemeCard title="Presenze" subtitle="Agli allenamenti registrati" icon={ClipboardCheck} tone="success" id="presenze" empty={attendance.sessions === 0 ? "Nessun allenamento registrato con lei." : undefined}>
+        <ThemeCard title="Presenze" subtitle="Agli allenamenti registrati" icon={ClipboardCheck} id="presenze" empty={attendance.sessions === 0 ? "Nessun allenamento registrato con lei." : undefined}>
           <div className="space-y-4">
             <MetricGrid>
               <Metric label="Presente" value={attendance.presentPct === null ? "–" : `${attendance.presentPct}%`} strong />
@@ -545,7 +545,7 @@ function AthleteOverview({
           </div>
         </ThemeCard>
 
-        <ThemeCard title="Convocazioni" subtitle="Le partite a cui è convocata" icon={ShieldCheck} tone="u15" id="convocazioni" empty={callUps.total === 0 ? "Non è ancora stata convocata." : undefined}>
+        <ThemeCard title="Convocazioni" subtitle="Le partite a cui è convocata" icon={ShieldCheck} id="convocazioni" empty={callUps.total === 0 ? "Non è ancora stata convocata." : undefined}>
           <div className="space-y-4">
             <MetricGrid>
               <Metric label="Convocazioni" value={callUps.total} strong />
@@ -597,7 +597,7 @@ function TestCards({ athleteId, summary }: { athleteId: string; summary: TestSum
         )}
       </div>
       <div className="grid items-start gap-5 lg:grid-cols-3">
-        <ThemeCard title="Misure corporee" subtitle="Ultimo valore e confronto" icon={Ruler} tone="u14" id="misure" empty={measuresWithData.length === 0 ? "Nessuna misura registrata." : undefined}>
+        <ThemeCard title="Misure corporee" subtitle="Ultimo valore e confronto" icon={Ruler} id="misure" empty={measuresWithData.length === 0 ? "Nessuna misura registrata." : undefined}>
           <ul className="divide-y divide-border">
             {measuresWithData.map((measure) => {
               const latest = parseMeasure(measure.latest!.value);
@@ -626,7 +626,7 @@ function TestCards({ athleteId, summary }: { athleteId: string; summary: TestSum
           </ul>
         </ThemeCard>
 
-        <ThemeCard title="Squat Jump" subtitle="Medie dei salti, giornata per giornata" icon={Activity} tone="success" id="squat-jump" empty={summary.squatJumps.length === 0 ? "Nessun Squat Jump registrato." : undefined}>
+        <ThemeCard title="Squat Jump" subtitle="Medie dei salti, giornata per giornata" icon={Activity} id="squat-jump" empty={summary.squatJumps.length === 0 ? "Nessun Squat Jump registrato." : undefined}>
           {lastJump && (
             <div className="space-y-4">
               <MetricGrid>
@@ -645,7 +645,7 @@ function TestCards({ athleteId, summary }: { athleteId: string; summary: TestSum
           )}
         </ThemeCard>
 
-        <ThemeCard title="Altri test" subtitle="Tutto il resto, per nome" icon={ChartNoAxesColumn} tone="primary" id="altri-test" empty={summary.others.length === 0 ? "Nessun altro test registrato." : undefined}>
+        <ThemeCard title="Altri test" subtitle="Tutto il resto, per nome" icon={ChartNoAxesColumn} id="altri-test" empty={summary.others.length === 0 ? "Nessun altro test registrato." : undefined}>
           <ul className="divide-y divide-border">
             {summary.others.map((group) => {
               const latest = group.entries[group.entries.length - 1];

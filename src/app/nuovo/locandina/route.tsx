@@ -93,7 +93,7 @@ export async function GET(request: Request) {
   const cat = match.category ? CATEGORY_LABELS[match.category] : "";
   const pts = played && !match.isFriendly ? leaguePoints(match.resultSetsWon as number, match.resultSetsLost as number) : null;
 
-  const background = played && !won ? "linear-gradient(160deg, #0b1730 0%, #18264a 100%)" : "linear-gradient(150deg, #1f5fd9 0%, #5b3fe0 55%, #7c3aed 100%)";
+  const background = played && !won ? "linear-gradient(160deg, #0b1730 0%, #18264a 100%)" : "linear-gradient(150deg, #0c2766 0%, #1a50bf 60%, #2f74ea 100%)";
 
   const team = (t: { name: string; ours: boolean }) => (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 360, gap: 26 }}>
