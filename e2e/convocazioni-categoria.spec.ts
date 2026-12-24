@@ -337,3 +337,57 @@ test("Allenamento: «Tutta la categoria» spunta in blocco le Under 12/13 e si p
     await deleteAthletes(page, [gina, lia]);
   }
 });
+
+test("Eliminando un'atleta la si toglie anche dalle convocate dell'allenamento", async ({
+  page,
+}) => {
+  test.setTimeout(240_000);
+  await loginAsDev(page);
+
+  const tag = lettersTag();
+  const gina = `Gina Dodici ${tag}`;
+  const lia = `Lia Dodici ${tag}`;
+  await switchTeam(page, "minivolley");
+  await addU1213(page, gina);
+  await addU1213(page, lia);
+  await switchTeam(page, "u14u15");
+  let ruleUrl = "";
+  try {
+    await page.goto("/admin/allenamenti/nuovo");
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("radio", { name: "U12/13" }).check({ force: true });
+    const title = `Allenamento U12 ${tag}`;
+    await page.getByLabel("Titolo").fill(title);
+    await page.getByLabel("Luogo").fill("Palestra di prova");
+    await page.locator('input[name="weekdays"][value="4"]').check({ force: true });
+    await page.locator('input[name="startTime"]').fill("17:00");
+    await page.locator('input[name="endTime"]').fill("19:00");
+    await page
+      .locator('[data-convoked-group="U12"]')
+      .getByRole("button", { name: "Tutta la categoria" })
+      .click();
+    await page.getByRole("button", { name: /salva allenamento/i }).click();
+    await page.waitForURL(/\/admin\/allenamenti\/elenco$/, { timeout: 20_000 });
+    const href = await page
+      .locator('a[href^="/admin/allenamenti/"]', { hasText: title })
+      .first()
+      .getAttribute("href");
+    ruleUrl = href!;
+
+    await switchTeam(page, "minivolley");
+    await deleteAthletes(page, [gina]);
+    await switchTeam(page, "u14u15");
+    await page.goto(ruleUrl);
+    // Resta convocata solo Lia: niente «fantasmi» nel conto.
+    const checked = page.locator("[data-convoked-picker] input:checked");
+    await expect(checked).toHaveCount(1);
+  } finally {
+    if (ruleUrl) {
+      await page.goto(ruleUrl);
+      page.once("dialog", (dialog) => dialog.accept());
+      await page.getByRole("button", { name: /Elimina/ }).first().click().catch(() => undefined);
+    }
+    await switchTeam(page, "minivolley");
+    await deleteAthletes(page, [gina, lia]);
+  }
+});
