@@ -7,6 +7,7 @@ import type { CalendarEvent } from "@/lib/types";
 import type { MonthData } from "./data";
 import { CatPill, eventKind, eventTitle } from "./Parts";
 import { TeamBadge } from "./TeamBadge";
+import { EventCalendarButton } from "./EventCalendarButton";
 import { logoKey, type LogoMap } from "./logoKey";
 import { DirectionsLink, SheetEscape, ShareButton } from "./Extras";
 import { PosterButton, SheetDrag } from "./Mobile";
@@ -82,6 +83,7 @@ export function EventSheet({ event, data, closeHref, logos }: { event: CalendarE
           <ShareButton title={eventTitle(event)} text={`${eventTitle(event)} — ${when}${event.location ? ` · ${event.location}` : ""}`} className="lg-btn lg-btn--tinted">
             Condividi
           </ShareButton>
+          <EventCalendarButton event={event} className="lg-btn lg-btn--tinted" />
           {/* L'immagine della partita da mandare nei gruppi: la locandina prima, il risultato dopo. */}
           {isMatch && !event.isTournament && (
             <PosterButton eventId={event.id} date={event.date} name={`${eventTitle(event)} ${event.date}`}>

@@ -1235,8 +1235,8 @@ a.lg-row:active {
   transform: translateX(-50%);
   padding: 8px 18px calc(24px + env(safe-area-inset-bottom, 0px));
   border-radius: 28px 28px 0 0;
-  /* Sfondo opaco al 90%: la sfocatura non si vedeva e costava su un foglio alto fino a 88vh. */
-  background: var(--lg-sheet);
+  /* Tutto opaco, del colore della pagina: con la trasparenza si leggevano le scritte del calendario sotto i pulsanti. */
+  background: var(--lg-bg);
   border: 0.5px solid var(--lg-glass-line);
   box-shadow: 0 -20px 60px -20px rgb(0 0 0 / 0.45);
   animation: lg-sheet-up 0.38s cubic-bezier(0.2, 0.9, 0.25, 1) both;

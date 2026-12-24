@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openCalendarFiles } from "./helpers";
 
 /**
  * Un solo pulsante «PDF», su ogni dispositivo. Dal computer è un normale link: il PDF si apre in una scheda e il browser ha il suo
@@ -46,7 +47,7 @@ async function withShare(page: Page) {
 test.describe("dal computer", () => {
   test("il PDF è un normale link, anche se il browser sa condividere file; niente secondo pulsante «Condividi»", async ({ page }) => {
     await withShare(page);
-    await page.goto("/?cat=U14");
+    await openCalendarFiles(page, "U14");
     const pdf = page.locator("[data-public-matches-pdf]");
     await expect(pdf).toHaveJSProperty("tagName", "A");
     await expect(pdf).toHaveAttribute("href", "/calendario-partite.pdf?cat=U14");
@@ -71,7 +72,7 @@ test.describe("da Android", () => {
   test("un solo pulsante apre il foglio con «Condividi» e «Scarica»", async ({ page }) => {
     test.setTimeout(90_000);
     await withShare(page);
-    await page.goto("/?cat=U14");
+    await openCalendarFiles(page, "U14");
     const url = page.url();
     const pdf = page.locator("[data-public-matches-pdf]");
     await expect(pdf).toHaveJSProperty("tagName", "BUTTON");

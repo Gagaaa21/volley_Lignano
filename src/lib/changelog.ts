@@ -14,6 +14,12 @@ export interface ChangelogEntry {
 /** Dalla più recente alla più vecchia. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "punteggio-diretta-sito-nuovo",
+    date: "2026-12-24",
+    title: "Il punteggio in diretta torna sul sito",
+    body: "Quando accendi la diretta dallo Scout o dal Live score, il punteggio si vede di nuovo sul sito pubblico: in cima a «Oggi», nel Calendario e nella pagina Diretta. Con il nuovo design era rimasto fuori. Tornano anche il pulsante «Calendario» nei dettagli di un impegno, per aggiungere al telefono solo quello e, in Classifica, la data dell'ultimo aggiornamento, le penalizzazioni e la data d'inizio quando il campionato non è ancora partito.",
+  },
+  {
     id: "colori-puliti",
     date: "2026-12-24",
     title: "Colori più semplici",

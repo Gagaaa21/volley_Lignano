@@ -11,7 +11,7 @@ import { CatSeg, Seg, Section } from "../Parts";
 import { TeamBadge } from "../TeamBadge";
 import { standingLogo } from "../logos";
 import { lg } from "../base";
-import { StandingsTable } from "../Standings";
+import { SeasonStart, StandingsSource, StandingsTable } from "../Standings";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import type { PublicStandings } from "@/lib/publicCalendarData";
@@ -61,10 +61,11 @@ export default async function Classifica({ searchParams }: { searchParams: Promi
             <div className="lgp-cols">
             {shown.map((s) => {
               const aliases = new Set(s.teamAliases.map(norm));
-              const mine = s.rows.find((row) => aliases.has(norm(row.team)));
+              const mine = s.started && s.rows.find((row) => aliases.has(norm(row.team)));
               return (
                 <Section key={s.category} title={CATEGORY_LABELS[s.category]}>
-                  <Podium category={s.category} rows={s.rows} aliases={aliases} />
+                  <SeasonStart standings={s} />
+                  {s.started && <Podium category={s.category} rows={s.rows} aliases={aliases} />}
                   {mine && (
                     <Link href={lg(`/squadra/${s.category}`)} className="lgt-me" data-cat={s.category} data-nuovo-me>
                       <TeamBadge name="Volley Lignano" ours size="md" />
@@ -82,10 +83,8 @@ export default async function Classifica({ searchParams }: { searchParams: Promi
                       <ChevronRight size={20} aria-hidden />
                     </Link>
                   )}
-                  <StandingsTable rows={s.rows} aliases={aliases} category={s.category} detail />
-                  <p style={{ padding: "0 4px", fontSize: "0.8125rem", color: "var(--lg-ink-2)" }}>
-                    {s.stale ? "Dati non aggiornati da più di una settimana. " : ""}Fonte: portale della federazione.
-                  </p>
+                  <StandingsTable rows={s.rows} aliases={aliases} category={s.category} started={s.started} detail />
+                  <StandingsSource standings={s} />
                 </Section>
               );
             })}

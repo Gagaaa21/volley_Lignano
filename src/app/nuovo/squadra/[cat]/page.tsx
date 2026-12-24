@@ -48,7 +48,7 @@ export default async function Squadra({ params }: { params: Promise<{ cat: strin
   const rec = records.find((r) => r.category === cat);
   const table = standings.find((s) => s.category === cat);
   const aliases = new Set((table?.teamAliases ?? []).map(norm));
-  const mine = table?.rows.find((row) => aliases.has(norm(row.team)));
+  const mine = table?.started ? table.rows.find((row) => aliases.has(norm(row.team))) : undefined;
   const form = [...results].reverse();
   const [logos, resultLogos] = await Promise.all([
     opponentLogos(matches.slice(0, 6)),
@@ -226,7 +226,7 @@ export default async function Squadra({ params }: { params: Promise<{ cat: strin
                 {!table ? (
                   <p className="lgp-none">La classifica del girone non è ancora disponibile.</p>
                 ) : (
-                  <StandingsTable rows={table.rows} aliases={aliases} category={cat} />
+                  <StandingsTable rows={table.rows} aliases={aliases} category={cat} started={table.started} />
                 )}
               </section>
             )}

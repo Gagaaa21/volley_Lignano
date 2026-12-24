@@ -8,6 +8,7 @@ import { cn } from "@/lib/cn";
 import { clampDelaySeconds } from "@/lib/diretta/delay";
 import { OPTIONS_MESSAGE, READY_MESSAGE } from "@/lib/diretta/overlayEvents";
 import { CatPill } from "../Parts";
+import { LiveScoreBanner } from "@/components/calendar/LiveScoreBanner";
 import { PlayerGate } from "@/components/diretta/PlayerGate";
 import { DEFAULT_DELAY_SECONDS, watchUrl, type Camera, type NextMatch } from "@/lib/diretta/streams";
 
@@ -283,17 +284,18 @@ export function NuovaDiretta() {
   }
 
   if (!selected) {
-    // Il video lo facciamo solo per le partite in casa; il punteggio live c'è sempre (nel calendario).
+    // Il video lo facciamo solo per le partite in casa; il punteggio live c'è sempre (qui sopra, in «Oggi» e nel calendario).
     const awayNext = Boolean(config.next && !config.next.isHome);
     return (
       <div className="lg-stack" data-diretta-idle>
+        <LiveScoreBanner team="u14u15" inPage />
         <div className="lg-state">
           <span className="lg-lead lg-lead--icon lg-bg-blue"><Radio size={26} aria-hidden /></span>
           {awayNext ? (
             <>
               <h2>La prossima è in trasferta: niente video</h2>
               <p data-diretta-away>
-                Il video lo facciamo solo per le partite in casa. Il punteggio live, invece, c&apos;è sempre: compare nel calendario appena si comincia a giocare.
+                Il video lo facciamo solo per le partite in casa. Il punteggio live, invece, c&apos;è sempre: compare qui, in «Oggi» e nel calendario appena si comincia a giocare.
               </p>
             </>
           ) : (

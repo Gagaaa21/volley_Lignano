@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { deleteMatchById, localDate, loginAsDev, switchTeam, uniqueName } from "./helpers";
+import { deleteMatchById, localDate, loginAsDev, openCalendarFiles, switchTeam, uniqueName } from "./helpers";
 
 /**
  * I PDF del sito da iPhone. Un solo pulsante «PDF» per ogni file, senza un secondo «Condividi»: si tocca, il PDF si apre in un foglio
@@ -62,7 +62,12 @@ const sheet = (page: Page) => page.locator("[data-file-sheet]");
 /** La pagina non si è mossa e non si è aperto altro: niente nuove schede, niente download. */
 function watchLeaks(page: Page) {
   const downloads: string[] = [];
-  page.on("download", (download) => downloads.push(download.suggestedFilename()));
+  page.on("download", (download) => {
+    // Il browser delle prove non ha un visualizzatore di PDF: l'anteprima nel foglio (blob:, senza nome) gli risulta «scaricata».
+    // Un download vero ha il nome del file.
+    if (download.url().startsWith("blob:") && /^[0-9a-f-]{36}\.pdf$/.test(download.suggestedFilename())) return;
+    downloads.push(download.suggestedFilename());
+  });
   return {
     expectNone: () => {
       expect(downloads).toEqual([]);
@@ -138,7 +143,7 @@ test("sito pubblico, da iPhone: un solo pulsante «PDF», che apre un foglio con
   test.setTimeout(90_000);
   await withShare(page, "works");
   const leaks = watchLeaks(page);
-  await page.goto("/?cat=U14");
+  await openCalendarFiles(page, "U14");
   const url = page.url();
   const pdf = page.locator("[data-public-matches-pdf]");
 
@@ -164,7 +169,7 @@ test("da iPhone, se la condivisione rifiuta (tocco scaduto): lo dice nel foglio,
   test.setTimeout(90_000);
   await withShare(page, "refuses");
   const leaks = watchLeaks(page);
-  await page.goto("/?cat=U14");
+  await openCalendarFiles(page, "U14");
   const url = page.url();
   // La pagina è pronta quando il link è diventato il pulsante che apre il foglio.
   await expect(page.locator("[data-public-matches-pdf]")).toHaveJSProperty("tagName", "BUTTON");
@@ -185,7 +190,7 @@ test("da iPhone senza condivisione di file (sistema vecchio): il PDF si vede lo 
   test.setTimeout(90_000);
   await withShare(page, "none");
   const leaks = watchLeaks(page);
-  await page.goto("/?cat=U14");
+  await openCalendarFiles(page, "U14");
   const url = page.url();
   await expect(page.locator("[data-public-matches-pdf]")).toHaveJSProperty("tagName", "BUTTON");
 

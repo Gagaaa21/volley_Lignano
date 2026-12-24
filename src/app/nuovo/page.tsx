@@ -6,6 +6,7 @@ import { FileLink } from "@/components/files/FileLink";
 import { CATEGORY_LABELS } from "@/lib/category";
 import { getPublicRecentResults, getPublicSeasonRecord, getPublicStandings } from "@/lib/publicCalendarData";
 import type { Category } from "@/lib/types";
+import { LiveScoreBanner } from "@/components/calendar/LiveScoreBanner";
 import { SiteChrome } from "./SiteChrome";
 import { getSiteContent } from "@/lib/siteEditor/content.server";
 import { isHidden, siteText } from "@/lib/siteEditor/content";
@@ -75,6 +76,12 @@ export default async function Oggi() {
         <section className="lgp-stage" data-kind={hero?.kind ?? "none"} aria-labelledby="lgp-stage-title" data-nuovo-next={hero ? "" : undefined}>
           <StageWatch title="Oggi" />
           <Court />
+          {/* Durante una partita il punteggio in diretta è la prima cosa che si vede; altrimenti qui non c'è niente. */}
+          {show("liveBanner") && (
+            <div className="lg-col lgp-livebox">
+              <LiveScoreBanner team="u14u15" inPage />
+            </div>
+          )}
           <div className="lg-col lgp-stage-in">
             <p className="lgp-today">{today}</p>
             <h1 id="lgp-stage-title" className="sr-only">
@@ -248,7 +255,7 @@ export default async function Oggi() {
                     const rec = records.find((r) => r.category === c);
                     const table = standings.find((s) => s.category === c);
                     const aliases = new Set((table?.teamAliases ?? []).map(norm));
-                    const mine = table?.rows.find((row) => aliases.has(norm(row.team)));
+                    const mine = table?.started ? table.rows.find((row) => aliases.has(norm(row.team))) : undefined;
                     const form = [...recent[c]].reverse().slice(-5);
                     return (
                       <Link key={c} href={lg(`/squadra/${c}`)} className="lgp-team" data-cat={c} data-nuovo-team={c}>

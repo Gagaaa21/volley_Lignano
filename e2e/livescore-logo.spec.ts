@@ -49,6 +49,14 @@ test("con il logo nella risposta il banner mostra il logo dell'avversaria al pos
   await expect(banner).toContainText("Pol. Esempio");
 });
 
+test("il punteggio in diretta si vede in «Oggi», nel calendario e nella pagina Diretta", async ({ page }) => {
+  await openHome(page, liveScore());
+  for (const address of ["/nuovo/calendario", "/nuovo/diretta"]) {
+    await page.goto(address);
+    await expect(page.locator("[data-public-livescore]")).toContainText("Pol. Esempio", { timeout: 20_000 });
+  }
+});
+
 test("senza logo, o se il logo non si carica, restano le iniziali", async ({ page }) => {
   await openHome(page, liveScore());
   const banner = page.locator("[data-public-livescore]");

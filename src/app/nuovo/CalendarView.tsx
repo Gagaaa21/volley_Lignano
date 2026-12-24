@@ -6,6 +6,9 @@ import { FileLink } from "@/components/files/FileLink";
 import { CATEGORY_LABELS } from "@/lib/category";
 import { eventHasPassed, groupEventsByDate } from "@/lib/calendar";
 import { formatMonthParam } from "@/lib/month";
+import { LiveScoreBanner } from "@/components/calendar/LiveScoreBanner";
+import { getSiteContent } from "@/lib/siteEditor/content.server";
+import { isHidden } from "@/lib/siteEditor/content";
 import { SiteChrome } from "./SiteChrome";
 import { CalendarKeys } from "./Extras";
 import { MonthSwipe } from "./Mobile";
@@ -29,7 +32,7 @@ export async function CalendarView({
   const base = mini ? lg("/minivolley/calendario") : lg("/calendario");
   const cat = mini ? "all" : parseCat(params.cat);
   const data = await loadMonth(one(params.month), cat, team);
-  const logos = await opponentLogos(data.events);
+  const [logos, site] = await Promise.all([opponentLogos(data.events), mini ? undefined : getSiteContent()]);
   const monthParam = formatMonthParam(data.monthDate);
   // Un giorno scritto male nell'indirizzo (?day=abc, 2026-02-30) si ignora: prima faceva lanciare un errore a format() e
   // compariva «Qualcosa è andato storto».
@@ -237,7 +240,7 @@ export async function CalendarView({
 
   return (
     <div className={mini ? "lg-mini" : undefined}>
-      <SiteChrome mini={mini} />
+      <SiteChrome mini={mini} content={site} />
       {mini ? (
         <main className="lg-col lg-page lg-stack" style={{ paddingTop: 12 }}>
           <LargeTitle title="Calendario" eyebrow="Minivolley" />
@@ -250,6 +253,11 @@ export async function CalendarView({
         <main className="lg-page lgp-home lgk">
           <section className="lgp-stage lgk-stage" aria-labelledby="lgk-title">
             <StageWatch title="Calendario" />
+            {site && !isHidden(site, "liveBanner") && (
+              <div className="lg-col lgp-livebox">
+                <LiveScoreBanner team="u14u15" inPage />
+              </div>
+            )}
             <div className="lg-col lgk-stage-in">
               <h1 id="lgk-title" className="lgk-title">
                 Calendario <small>{cat === "all" ? "Tutte le categorie" : CATEGORY_LABELS[cat]}</small>

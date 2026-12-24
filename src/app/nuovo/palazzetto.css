@@ -32,6 +32,11 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-bar {
   backdrop-filter: none;
   box-shadow: none;
 }
+/* Appena si scorre la barra prende il blu del palco: trasparente, le scritte della pagina le passavano sotto e si leggevano insieme. */
+html[data-lg-scrolled]:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-bar {
+  background: #071433;
+  border-bottom-color: var(--p-glass-line);
+}
 html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-brand {
   color: #fff;
 }
@@ -116,6 +121,17 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
   vector-effect: non-scaling-stroke;
 }
 
+/* Il punteggio in diretta, sopra il palco: senza partita in corso il riquadro è vuoto e non occupa spazio. */
+.lgp-livebox {
+  position: relative;
+}
+.lgp-livebox:not(:empty) {
+  margin-bottom: 22px;
+}
+/* Il pulsante rosso «Guarda la diretta video» tiene il testo bianco (i collegamenti del sito prendono il colore intorno). */
+.lg a[data-public-watch-video] {
+  color: #fff;
+}
 .lgp-stage-in {
   position: relative;
   display: grid;
@@ -1127,6 +1143,26 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
   min-height: 56px;
   padding: 8px 14px;
 }
+.lgq-table[data-not-started] li {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.lgq-start {
+  padding: 0 4px;
+  font-weight: 700;
+}
+.lgq-source {
+  padding: 0 4px;
+  font-size: 0.8125rem;
+  color: var(--lg-ink-2);
+}
+.lgq-source a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .lgq-table li + li {
   border-top: 1px solid var(--t-line);
 }
@@ -1287,6 +1323,8 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
     0 14px 30px -10px rgb(0 0 0 / 0.6),
     0 0 0 4px var(--r-accent);
 }
+.lgt-vs .lgt--init,
+:root[data-color-scheme="dark"] .lgt-vs .lgt--init,
 .lgr-step .lgt--init,
 :root[data-color-scheme="dark"] .lgr-step .lgt--init {
   background: #fff;

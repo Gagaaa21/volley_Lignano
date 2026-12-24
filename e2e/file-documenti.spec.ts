@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { deleteMatchById, localDate, loginAsDev, switchTeam, uniqueName } from "./helpers";
+import { deleteMatchById, localDate, loginAsDev, openCalendarFiles, switchTeam, uniqueName } from "./helpers";
 
 /**
  * Un solo pulsante per ogni documento del sito, non solo per i PDF: i CSV (partite, presenze, anagrafica, storico), il calendario
@@ -74,7 +74,7 @@ test.describe("dal computer", () => {
     await page.goto("/admin/presenze/storico");
     await expect(page.locator("[data-history-csv]")).toHaveJSProperty("tagName", "A");
 
-    await page.goto("/");
+    await openCalendarFiles(page);
     const ics = page.locator("[data-public-ics]");
     await expect(ics).toHaveJSProperty("tagName", "A");
     await expect(ics).toHaveAttribute("href", "/calendario.ics");
@@ -161,7 +161,7 @@ test.describe("dall'iPhone", () => {
   test("calendario pubblico: «Aggiungi al tuo calendario» apre il foglio e manda il file .ics", async ({ page }) => {
     test.setTimeout(90_000);
     await withShare(page, { calendars: true });
-    await page.goto("/");
+    await openCalendarFiles(page);
     await expectPhoneButton(page, "[data-public-ics]");
     await page.locator("[data-public-ics]").click();
     await expect(sheet(page)).toBeVisible();
@@ -191,10 +191,10 @@ test.describe("dall'iPhone", () => {
     const href = await page.locator('a[href^="/admin/partite/"]', { hasText: opponent }).first().getAttribute("href");
     const matchId = href!.split("/").pop()!;
     try {
-      await page.goto("/");
+      await page.goto("/nuovo/calendario");
       await page.waitForLoadState("networkidle");
-      await page.locator("button", { hasText: opponent }).filter({ visible: true }).first().click();
-      const dialog = page.getByRole("dialog", { name: "Dettagli evento" });
+      await page.locator("[data-nuovo-event]", { hasText: opponent }).first().click();
+      const dialog = page.locator("[data-nuovo-sheet]");
       await expect(dialog).toBeVisible();
       await dialog.locator("[data-event-calendar]").click();
       await expect(sheet(page)).toBeVisible();
@@ -208,7 +208,7 @@ test.describe("dall'iPhone", () => {
       await page.keyboard.press("Escape");
       await expect(sheet(page)).toHaveCount(0);
       await expect(dialog).toBeVisible();
-      await dialog.getByRole("button", { name: "Chiudi" }).click();
+      await dialog.locator(".lg-sheet").getByRole("link", { name: "Chiudi" }).click();
       await expect(dialog).toHaveCount(0);
     } finally {
       await deleteMatchById(page, matchId);
@@ -266,7 +266,7 @@ test.describe("dall'iPhone", () => {
   test("se il telefono non sa mandare un calendario resta «Scarica»", async ({ page }) => {
     test.setTimeout(90_000);
     await withShare(page, { calendars: false });
-    await page.goto("/");
+    await openCalendarFiles(page);
     await expectPhoneButton(page, "[data-public-ics]");
     await page.locator("[data-public-ics]").click();
     await expect(sheet(page)).toBeVisible();
@@ -285,7 +285,7 @@ test.describe("da Android", () => {
   test("il calendario pubblico si apre nel foglio; Chrome non manda i .ics, quindi c'è «Scarica»", async ({ page }) => {
     test.setTimeout(90_000);
     await withShare(page, { calendars: false });
-    await page.goto("/?cat=U15");
+    await openCalendarFiles(page, "U15");
     await expectPhoneButton(page, "[data-public-ics]");
     await page.locator("[data-public-ics]").click();
     await expect(sheet(page)).toBeVisible();

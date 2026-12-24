@@ -101,8 +101,13 @@ export function StageWatch({ title }: { title: string }) {
     // Si osserva la parte bassa del palco: la barra cambia quando il palco è quasi uscito.
     const probe = stage.querySelector(".lgp-probe") ?? stage;
     observer.observe(probe);
+    const onScroll = () => root.toggleAttribute("data-lg-scrolled", window.scrollY > 6);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      root.removeAttribute("data-lg-scrolled");
       root.removeAttribute("data-lg-compact");
       root.removeAttribute("data-lg-stage");
       if (target) target.textContent = "";

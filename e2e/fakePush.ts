@@ -13,6 +13,17 @@ export const FAKE_PUSH_KEY = "e2e-fake-push";
 export function installFakePush(seed: Record<string, string>) {
   const KEY = "e2e-fake-push";
   if (localStorage.getItem(KEY) === null) localStorage.setItem(KEY, JSON.stringify(seed));
+  // Il permesso: il Chromium delle prove può dire «negato» da solo. Qui è già dato a chi ha un'iscrizione, altrimenti si chiede.
+  const PERMISSION = "e2e-fake-push-permission";
+  const permission = () => localStorage.getItem(PERMISSION) ?? (Object.keys(load()).length > 0 ? "granted" : "default");
+  Object.defineProperty(Notification, "permission", { get: permission, configurable: true });
+  Object.defineProperty(Notification, "requestPermission", {
+    configurable: true,
+    value: async () => {
+      localStorage.setItem(PERMISSION, "granted");
+      return "granted";
+    },
+  });
   const load = (): Record<string, string> => JSON.parse(localStorage.getItem(KEY) ?? "{}");
   const save = (value: Record<string, string>) => localStorage.setItem(KEY, JSON.stringify(value));
   const scopeOf = (registration: ServiceWorkerRegistration) => new URL(registration.scope).pathname;

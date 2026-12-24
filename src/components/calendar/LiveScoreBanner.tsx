@@ -210,7 +210,8 @@ function WatchVideoLink({ className }: { className?: string }) {
   );
 }
 
-export function LiveScoreBanner({ team }: { team: TrainingTeam }) {
+/** `inPage`: solo la scheda, senza la fascia a tutta larghezza (il sito 2.0 la mette dentro le sue pagine). */
+export function LiveScoreBanner({ team, inPage = false }: { team: TrainingTeam; inPage?: boolean }) {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   // C'è una diretta video su /diretta (solo U14/U15: il Minivolley non ne fa).
   const [video, setVideo] = useState(false);
@@ -261,8 +262,8 @@ export function LiveScoreBanner({ team }: { team: TrainingTeam }) {
     if (!video) return null;
     // Il video è già partito ma il punteggio non ancora (copertina, riscaldamento): una striscia sola, con il link.
     return (
-      <section aria-label="Diretta video" className="border-b border-border bg-background" data-public-video-strip>
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+      <section aria-label="Diretta video" className={inPage ? "rounded-3xl border border-border bg-card" : "border-b border-border bg-background"} data-public-video-strip>
+        <div className={cn("flex flex-wrap items-center justify-between gap-3 px-4 py-3", !inPage && "mx-auto max-w-6xl sm:px-6 lg:px-8")}>
           <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
             <span className="relative flex h-2.5 w-2.5">
               <span className="absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-70 motion-safe:animate-ping" />
@@ -297,8 +298,8 @@ export function LiveScoreBanner({ team }: { team: TrainingTeam }) {
     "motion-safe:animate-[livescore-score-pop_320ms_ease-out] font-display text-[3.5rem] font-extrabold leading-none tabular-nums text-foreground sm:text-7xl lg:text-[5.5rem]";
 
   return (
-    <section aria-label="Partita in diretta" className="border-b border-border bg-background" data-public-livescore>
-      <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
+    <section aria-label="Partita in diretta" className={inPage ? undefined : "border-b border-border bg-background"} data-public-livescore>
+      <div className={inPage ? undefined : "mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6 lg:px-8"}>
         <div
           className="relative overflow-hidden rounded-3xl border border-border bg-card text-card-foreground shadow-raised"
           style={{ backgroundImage: backgrounds.join(", ") }}

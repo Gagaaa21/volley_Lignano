@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { deleteMatchById, loginAsDev, switchTeam, uniqueName } from "./helpers";
+import { deleteMatchById, loginAsDev, openCalendarFiles, switchTeam, uniqueName } from "./helpers";
 
 /**
  * PDF da scaricare: il calendario partite dal sito pubblico (senza accesso) e,
@@ -44,7 +44,7 @@ test("sito pubblico: «Scarica le partite (PDF)» scarica un PDF, per tutte le c
   page,
   request,
 }) => {
-  await page.goto("/");
+  await openCalendarFiles(page);
   const link = page.locator("[data-public-matches-pdf]");
   await expect(link).toBeVisible();
   await expect(link).toHaveAttribute("href", "/calendario-partite.pdf");
@@ -54,7 +54,7 @@ test("sito pubblico: «Scarica le partite (PDF)» scarica un PDF, per tutte le c
   expect(pdfHeader(all.body)).toBe("%PDF-");
 
   // Filtrando una categoria nel calendario, il PDF segue il filtro.
-  await page.goto("/?cat=U15");
+  await openCalendarFiles(page, "U15");
   await expect(page.locator("[data-public-matches-pdf]")).toHaveAttribute("href", "/calendario-partite.pdf?cat=U15");
 
   const one = await request.get("/calendario-partite.pdf?cat=U15");

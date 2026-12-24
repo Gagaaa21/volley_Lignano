@@ -141,3 +141,9 @@ export async function deleteTrainingsWith(page: Page, text: string) {
     await page.waitForURL(/\/admin\/allenamenti(\/elenco)?$/, { timeout: 20_000 });
   }
 }
+
+/** Il calendario del sito pubblico con il menu «Altre azioni» aperto: lì stanno il file .ics e il PDF delle partite. */
+export async function openCalendarFiles(page: Page, category?: "U14" | "U15") {
+  await page.goto(`/nuovo/calendario${category ? `?cat=${category}` : ""}`);
+  await page.locator(".lg-pop > summary").click();
+}

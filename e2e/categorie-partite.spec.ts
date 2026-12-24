@@ -115,30 +115,29 @@ test("ogni partita ha la sua etichetta U14 o U15: sito pubblico, area tecnici, S
 
     // ── Sito pubblico ──
     const month = day.slice(0, 7);
-    await page.goto(`/?month=${month}`);
-    await page.waitForLoadState("networkidle");
-    // Nella griglia del mese (e nell'elenco): la pastiglia di ogni partita ha la sua sigla.
-    const pill14 = page.locator("button", { hasText: opp14 }).filter({ has: page.locator('[data-category-tag="U14"]') }).filter({ visible: true });
-    const pill15 = page.locator("button", { hasText: opp15 }).filter({ has: page.locator('[data-category-tag="U15"]') }).filter({ visible: true });
-    await expect(pill14.first()).toBeVisible();
-    await expect(pill15.first()).toBeVisible();
-    await expect(page.locator("button", { hasText: opp14 }).filter({ has: page.locator('[data-category-tag="U15"]') })).toHaveCount(0);
-    // La legenda del calendario usa le stesse etichette.
-    await expect(page.locator("ul", { hasText: "Partita Under 14" }).locator('[data-category-tag="U14"]')).toBeVisible();
-    await expect(page.locator("ul", { hasText: "Partita Under 15" }).locator('[data-category-tag="U15"]')).toBeVisible();
+    await page.goto(`/nuovo/calendario?month=${month}`);
+    // Nell'agenda ogni partita dice la sua categoria (e ha il suo colore).
+    const event = (opponent: string) => page.locator("[data-nuovo-event]", { hasText: opponent });
+    await expect(event(opp14)).toHaveAttribute("data-cat", "U14");
+    await expect(event(opp14)).toContainText("Under 14");
+    await expect(event(opp15)).toHaveAttribute("data-cat", "U15");
+    await expect(event(opp15)).toContainText("Under 15");
+    await expect(page.getByLabel("Legenda")).toContainText("Under 14");
+    await expect(page.getByLabel("Legenda")).toContainText("Under 15");
 
     // Il dettaglio di una partita ha l'etichetta in testa.
-    await pill14.first().click();
-    const dialog = page.getByRole("dialog", { name: "Dettagli evento" });
-    await expect(dialog.locator('[data-category-tag="U14"]')).toBeVisible();
-    await dialog.getByRole("button", { name: "Chiudi" }).click();
+    await event(opp14).click();
+    const dialog = page.locator("[data-nuovo-sheet]");
+    await expect(dialog.locator(".lg-cat--U14")).toHaveText("U14");
+    await dialog.locator(".lg-sheet").getByRole("link", { name: "Chiudi" }).click();
+    await expect(dialog).toHaveCount(0);
 
-    // Con il filtro scelto si vede una categoria sola, e «Aggiungi al tuo calendario» la segue.
-    await page.goto(`/?month=${month}&cat=U14`);
-    await expect(page.getByText(opp14).first()).toBeVisible();
+    // Con il filtro scelto si vede una categoria sola, e «Aggiungi al calendario» la segue.
+    await page.goto(`/nuovo/calendario?month=${month}&cat=U14`);
+    await expect(event(opp14)).toBeVisible();
     await expect(page.getByText(opp15)).toHaveCount(0);
     await expect(page.locator("[data-public-ics]")).toHaveAttribute("href", "/calendario.ics?cat=U14");
-    await page.goto(`/?month=${month}`);
+    await page.goto(`/nuovo/calendario?month=${month}`);
     await expect(page.locator("[data-public-ics]")).toHaveAttribute("href", "/calendario.ics");
 
     // ── Calendario del telefono (.ics): la categoria è nel titolo e il filtro funziona ──

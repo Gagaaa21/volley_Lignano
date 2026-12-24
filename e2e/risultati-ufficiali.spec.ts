@@ -277,26 +277,26 @@ test("proposte dalla federazione: conferma, differenza con il risultato scritto 
   await expect(page.getByText(/Portale FIPAV, da sistemare/)).toHaveCount(0);
 
   // --- 5. Classifica pubblica. ---
-  await page.goto("/?vista=classifica");
-  const standings = page.getByRole("region", { name: "Classifica" });
+  await page.goto("/nuovo/classifica");
+  const standings = page.getByRole("main");
   await expect(standings).toBeVisible();
-  const ourRow = standings.locator('tr[aria-current="true"]');
-  await expect(ourRow).toContainText(OUR_TEAM);
-  await expect(ourRow.locator("td").first()).toHaveText("1");
+  const ourRow = standings.locator("[data-nuovo-row][data-us]");
+  await expect(ourRow).toContainText("Lignano");
+  await expect(ourRow.locator(".lgq-pos")).toHaveText("1");
   await expect(standings).toContainText("Fonte: FIPAV");
   await expect(standings).toContainText("Aggiornata il");
 
   // Loghi: la nostra squadra ha lo stemma del sito, le altre il logo del portale
   // (passato dal nostro sito), chi non ne ha mostra le iniziali.
   await expect(ourRow.locator("img")).toHaveAttribute("src", /lignano-crest/);
-  const itasRow = standings.locator("tr", { hasText: "ITAS CECCARELLI GROUP" });
+  const itasRow = standings.locator("[data-nuovo-row]", { hasText: "ITAS CECCARELLI GROUP" });
   const itasLogo = itasRow.locator("img");
   await expect(itasLogo).toHaveAttribute("src", /^\/api\/federation\/logo\?u=/);
   // I loghi si caricano quando arrivano sullo schermo (loading="lazy"): con più eventi in calendario la classifica sta più in
   // basso, quindi ci si scorre prima di controllare che il logo sia arrivato.
   await itasLogo.scrollIntoViewIfNeeded();
   await expect.poll(() => itasLogo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
-  const noLogoRow = standings.locator("tr", { hasText: "ASD SANGIORGINA" });
+  const noLogoRow = standings.locator("[data-nuovo-row]", { hasText: "ASD SANGIORGINA" });
   await expect(noLogoRow.locator("img")).toHaveCount(0);
   await expect(noLogoRow).toContainText("S");
 
@@ -316,18 +316,19 @@ test("proposte dalla federazione: conferma, differenza con il risultato scritto 
   // Factory Volley Faedis è scelto a mano (il portale non ne ha uno). ---
   await saveSource(page, `${portalOrigin}/non-iniziato`, "CDA VOLLEY LIGNANO");
   await expect(page.getByText(/Girone letto: 6 squadre, 30 gare/)).toBeVisible({ timeout: 30_000 });
-  await page.goto("/?vista=classifica");
-  const notStarted = page.getByRole("region", { name: "Classifica" });
+  await page.goto("/nuovo/classifica");
+  const notStarted = page.getByRole("main");
   await expect(notStarted).toContainText("Il campionato inizia il 17 ottobre");
-  await expect(notStarted.locator("li", { hasText: "FACTORY VOLLEY FAEDIS" }).locator("img")).toHaveAttribute(
+  await expect(page.locator(".lgr-podium, [data-nuovo-me]")).toHaveCount(0);
+  await expect(notStarted.locator("[data-nuovo-row]", { hasText: "FACTORY VOLLEY FAEDIS" }).locator("img")).toHaveAttribute(
     "src",
     /factory-volley-faedis/,
   );
-  await expect(notStarted.locator("li", { hasText: "CDA VOLLEY LIGNANO" }).locator("img")).toHaveAttribute(
+  await expect(notStarted.locator("[data-nuovo-row]", { hasText: "Lignano" }).locator("img")).toHaveAttribute(
     "src",
     /lignano-crest/,
   );
-  await expect(notStarted.locator("li", { hasText: "BLU TEAM" }).locator("img")).toHaveAttribute(
+  await expect(notStarted.locator("[data-nuovo-row]", { hasText: "BLU TEAM" }).locator("img")).toHaveAttribute(
     "src",
     /^\/api\/federation\/logo\?u=/,
   );
@@ -339,6 +340,6 @@ test("proposte dalla federazione: conferma, differenza con il risultato scritto 
   // --- 6. Senza girone la categoria sparisce, senza errori. ---
   await saveSource(page, "", OUR_TEAM);
   await expect(page.getByText(/girone non ancora pubblicato/)).toBeVisible();
-  await page.goto("/?vista=classifica");
-  await expect(page.getByRole("region", { name: "Classifica" })).toHaveCount(0);
+  await page.goto("/nuovo/classifica");
+  await expect(page.getByText("La classifica non è ancora disponibile.")).toBeVisible();
 });

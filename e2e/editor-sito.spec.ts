@@ -36,25 +36,18 @@ test.describe("Editor del sito", () => {
     await page.getByRole("button", { name: "Salva aspetto" }).click();
     await expect(page.getByText(/Salvato/)).toBeVisible();
 
-    await page.goto("/");
+    await page.goto("/nuovo");
     const banner = page.locator("[data-site-banner]");
     await expect(banner).toContainText("Sabato palestra chiusa");
     await expect(banner.getByRole("link", { name: "Vedi la diretta" })).toHaveAttribute("href", "/diretta");
-    await expect(page.getByText("Stagione 2026/27").first()).toBeVisible();
-    await expect(page.locator('[data-site-tabs="header"]').getByRole("link", { name: "Classifica" })).toHaveCount(0);
-    const primary = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--color-sea-600").trim());
-    expect(primary).toBe("#0f766e");
-    // Il sito 2.0 (quello pubblicato): stesso avviso, stesso colore, niente Classifica.
-    await page.goto("/nuovo");
-    await expect(page.locator("[data-site-banner]")).toContainText("Sabato palestra chiusa");
     await expect(page.getByRole("navigation", { name: "Principale" }).getByRole("link", { name: "Classifica" })).toHaveCount(0);
     const tint = await page.evaluate(() => getComputedStyle(document.querySelector(".lg")!).getPropertyValue("--lg-tint").trim());
     expect(tint).toBe("#0f766e");
     await page.goto("/nuovo/classifica?vista=bilancio");
     await expect(page).toHaveURL(/vista=bilancio/);
-    // Il vecchio indirizzo della scheda nascosta porta al calendario.
-    await page.goto("/?vista=classifica");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Allenamenti");
+    // Chi apre la scheda nascosta trova il Bilancio.
+    await page.goto("/nuovo/classifica");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Bilancio");
 
     // Si rimette tutto com'era.
     await page.goto("/admin/editor?scheda=aspetto");
@@ -71,10 +64,9 @@ test.describe("Editor del sito", () => {
     await page.getByRole("button", { name: "Salva testi e avviso" }).click();
     await expect(page.getByText(/Salvato/)).toBeVisible();
 
-    await page.goto("/");
+    await page.goto("/nuovo");
     await expect(page.locator("[data-site-banner]")).toHaveCount(0);
-    await expect(page.locator('[data-site-tabs="header"]').getByRole("link", { name: "Classifica" })).toBeVisible();
-    await expect(page.getByText("Settore giovanile femminile").first()).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Principale" }).getByRole("link", { name: "Classifica" })).toBeVisible();
   });
 
   test("sul sito: tocco un titolo nell'anteprima, lo cambio, e si vede; poi torna com'era", async ({ page }) => {
