@@ -1908,3 +1908,8 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.22),
     0 30px 70px -30px rgba(0, 0, 0, 0.8);
 }
+
+/* Scout: il riquadro di benvenuto già chiuso su questo dispositivo non compare nemmeno per un attimo (vedi lib/scoutWelcome.ts). */
+html[data-scout-welcome-off] [data-scout-welcome] {
+  display: none;
+}

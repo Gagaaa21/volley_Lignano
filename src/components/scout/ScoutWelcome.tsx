@@ -5,8 +5,8 @@ import { BookOpen, ListChecks } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card, CardBody } from "@/components/ui/Card";
 import { LinkButton } from "@/components/ui/LinkButton";
+import { SCOUT_WELCOME_STORAGE_KEY as STORAGE_KEY } from "@/lib/scoutWelcome";
 
-const STORAGE_KEY = "vl-scout-welcome-dismissed";
 const CHANGE_EVENT = "vl-scout-welcome-change";
 
 function subscribe(onChange: () => void) {
@@ -40,11 +40,12 @@ function dismiss() {
  * porta alla guida passo passo (su una partita vera, dove la guida parte da
  * sola) e al manuale PDF. Si nasconde per sempre con «Non mostrare più» o
  * dopo aver avviato la guida; la guida resta sempre dietro al punto
- * interrogativo. Sul server non compare (`getServerSnapshot` = nascosto): così
- * non c'è un lampo di contenuto prima di sapere se è già stato chiuso.
+ * interrogativo. Sul server c'è sempre: se comparisse dopo, spingerebbe giù
+ * la pagina proprio mentre la si tocca. A chi l'ha già chiuso lo nasconde
+ * `SCOUT_WELCOME_INIT_SCRIPT` (nel layout) prima del primo disegno.
  */
 export function ScoutWelcome({ guideHref }: { guideHref: string | null }) {
-  const hidden = useSyncExternalStore(subscribe, isDismissed, () => true);
+  const hidden = useSyncExternalStore(subscribe, isDismissed, () => false);
   if (hidden) return null;
 
   return (

@@ -5,6 +5,7 @@ import { PwaInstallProvider } from "@/components/pwa/PwaInstallContext";
 import { ThemeSync } from "@/components/theme/ThemeSwitcher";
 import { SITE_URL } from "@/lib/siteUrl";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
+import { SCOUT_WELCOME_INIT_SCRIPT } from "@/lib/scoutWelcome";
 import { RulesSync } from "@/components/RulesSync";
 import { currentRules } from "@/lib/rules";
 import "./globals.css";
@@ -82,7 +83,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: `${THEME_INIT_SCRIPT};${SCOUT_WELCOME_INIT_SCRIPT}` }} />
       </head>
       <body className="min-h-full flex flex-col bg-background text-foreground font-sans">
         <PwaInstallProvider>

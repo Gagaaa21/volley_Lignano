@@ -73,7 +73,8 @@ test.describe("dal telefono", () => {
   test("manuale: «Manuale d'uso (PDF)» apre il foglio e «Condividi» manda il file allegato", async ({ page }) => {
     test.setTimeout(120_000);
     let downloads = 0;
-    page.on("download", () => (downloads += 1));
+    // Questo Chromium non ha un lettore PDF: l'anteprima nel foglio (blob:) risulta come uno scaricamento, ma sul telefono non lo è.
+    page.on("download", (d) => (downloads += d.url().startsWith("blob:") ? 0 : 1));
     await openHub(page, { phone: true });
     const url = page.url();
 
