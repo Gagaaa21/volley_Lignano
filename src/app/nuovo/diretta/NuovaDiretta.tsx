@@ -47,7 +47,7 @@ function writeStored(key: string, value: string) {
 
 /** (Copia della logica di /diretta con un altro aspetto: nel porting definitivo resta un solo file.) Quanto ingrandire la barra del punteggio: su un telefono in verticale il video è stretto e la barra, in proporzione, minuscola. */
 function scaleForWidth(width: number): number {
-  return width >= 900 ? 100 : width >= 600 ? 140 : 180;
+  return width >= 840 ? 100 : width >= 600 ? 140 : 180;
 }
 
 type FullscreenElement = HTMLElement & { webkitRequestFullscreen?: () => Promise<void> | void };
