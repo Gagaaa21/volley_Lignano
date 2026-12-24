@@ -98,6 +98,19 @@ test("dal computer «Cerca una pagina» (Ctrl+K) trova la pagina e Invio la apre
   await expect(finder).toBeHidden();
 });
 
+test("Ctrl+K funziona anche in una finestra stretta, dove il menu laterale non c'è", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 700, height: 800 });
+  await loginAsDev(page);
+  await page.goto("/admin");
+  await page.waitForLoadState("networkidle");
+  await page.keyboard.press("Control+k");
+  const finder = page.locator("[data-page-finder]");
+  await expect(finder.getByRole("searchbox")).toBeVisible();
+  await finder.getByRole("button", { name: "Chiudi" }).click();
+  await expect(finder).toHaveCount(0);
+});
+
 test("il Developer ha i Pronostici con le sue pagine, nel menu e nel menu dell'account, e non tra le Partite", async ({ page }) => {
   test.setTimeout(120_000);
   await loginAsDev(page);

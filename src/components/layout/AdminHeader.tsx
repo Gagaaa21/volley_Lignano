@@ -709,6 +709,7 @@ function AdminSidebar({ items, pathname, activeTeam }: { items: NavItem[]; pathn
   }, [pathname]);
 
   return (
+    <>
     <aside className="vl2-side" aria-label="Menu laterale">
       <Link prefetch={false} href="/admin" className="vl2-side-brand" aria-label="Volley Lignano — Area tecnici">
         <span className="brand-chip h-10 w-10 shrink-0">
@@ -807,8 +808,10 @@ function AdminSidebar({ items, pathname, activeTeam }: { items: NavItem[]; pathn
           <span className="vl2-side-label">Sito pubblico</span>
         </Link>
       </div>
-      {finder && <PageFinder items={items} pathname={pathname} onClose={() => setFinder(false)} />}
     </aside>
+    {/* Fuori dal menu laterale: sotto i 768 px il menu è nascosto, e con lui sparirebbe la finestra (lasciando la pagina bloccata). */}
+    {finder && <PageFinder items={items} pathname={pathname} onClose={() => setFinder(false)} />}
+    </>
   );
 }
 
