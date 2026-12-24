@@ -25,7 +25,7 @@ export default async function EditAthletePage({ params }: { params: Promise<{ id
   return (
     <div className="mx-auto max-w-xl lg:max-w-3xl xl:max-w-4xl">
       <PageHeader
-        back={{ href: "/admin/presenze/atlete", label: "Atlete" }}
+        back={{ href: "/admin/presenze/atlete", label: "Elenco e maglie" }}
         eyebrow="Modifica atleta"
         title={athlete.fullName}
       />

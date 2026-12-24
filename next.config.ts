@@ -33,26 +33,24 @@ const nextConfig: NextConfig = {
     "/**": ["node_modules/sharp/**/*", "node_modules/@img/**/*"],
     "next-server": ["node_modules/sharp/**/*", "node_modules/@img/**/*"],
     ...Object.fromEntries(
-      ["/_not-found", "/admin/**", "/diretta/**", "/disponibilita/**", "/login/**", "/minivolley/**", "/notifiche/**"].map((route) => [
+      ["/_not-found", "/admin/**", "/diretta/**", "/disponibilita/**", "/login/**", "/minivolley/**", "/notifiche/**", "/nuovo/privacy", "/nuovo/notifiche"].map((route) => [
         route,
         ["node_modules/next/dist/compiled/@vercel/og/**/*"],
       ]),
     ),
   },
-  // Solo anteprime: i vecchi indirizzi con parametri (/?vista=classifica, /?month=…) portano alla schermata nuova corrispondente.
   async rewrites() {
     if (!NEW_DESIGN_AT_REAL_URLS) return [];
     return {
       beforeFiles: [
-        { source: "/", has: [{ type: "query", key: "vista", value: "classifica" }], destination: "/nuovo/classifica" },
-        { source: "/", has: [{ type: "query", key: "vista", value: "bilancio" }], destination: "/nuovo/classifica?vista=bilancio" },
-        { source: "/", has: [{ type: "query", key: "month" }], destination: "/nuovo/calendario" },
         { source: "/", destination: "/nuovo" },
         { source: "/calendario", destination: "/nuovo/calendario" },
         { source: "/classifica", destination: "/nuovo/classifica" },
         { source: "/diretta", destination: "/nuovo/diretta" },
         { source: "/locandina", destination: "/nuovo/locandina" },
         { source: "/squadra/:cat", destination: "/nuovo/squadra/:cat" },
+        { source: "/privacy", destination: "/nuovo/privacy" },
+        { source: "/notifiche", destination: "/nuovo/notifiche" },
         { source: "/minivolley", destination: "/nuovo/minivolley" },
         { source: "/minivolley/calendario", destination: "/nuovo/minivolley/calendario" },
         { source: "/minivolley/presenze", destination: "/nuovo/minivolley/presenze" },
@@ -63,7 +61,16 @@ const nextConfig: NextConfig = {
   },
   // La gestione delle assenze ora è una sezione a sé: i vecchi indirizzi (anche quelli salvati nei preferiti) portano lì.
   async redirects() {
+    // Nuovo design: i vecchi indirizzi con parametri (/?vista=bilancio, /?month=… delle notifiche già mandate) portano alla pagina
+    // giusta, con il suo indirizzo: così anche la barra in basso accende la scheda giusta. I parametri restano.
+    const oldPublic = NEW_DESIGN_AT_REAL_URLS
+      ? [
+          { source: "/", has: [{ type: "query" as const, key: "vista", value: "(?:classifica|bilancio)" }], destination: "/classifica", permanent: false },
+          { source: "/", has: [{ type: "query" as const, key: "month" }], destination: "/calendario", permanent: false },
+        ]
+      : [];
     return [
+      ...oldPublic,
       { source: "/admin/partite/assenze", destination: "/admin/assenze", permanent: false },
       { source: "/admin/presenze/atlete/link-genitori", destination: "/admin/assenze/link", permanent: false },
     ];

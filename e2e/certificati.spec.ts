@@ -333,7 +333,7 @@ test("la sezione ha un permesso a sé: un nuovo Admin non la vede finché il Dev
   const username = uniqueName("cert");
   const password = "Cert1234";
   const finalPassword = "Cert12345";
-  await expect(page.getByRole("link", { name: "Certificati", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Certificati medici", exact: true })).toBeVisible();
 
   await page.goto("/admin/staff");
   await page.getByLabel("Nome e cognome").fill("Admin Certificati E2E");
@@ -353,7 +353,7 @@ test("la sezione ha un permesso a sé: un nuovo Admin non la vede finché il Dev
   await page.getByRole("button", { name: /aggiorna password/i }).click();
   await expect(page).toHaveURL(/\/admin(\?|$)/);
   await dismissTourIfShown(page);
-  await expect(page.getByRole("link", { name: "Certificati", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Certificati medici", exact: true })).toHaveCount(0);
   await page.goto("/admin/certificati");
   await expect(page).toHaveURL(/\/admin\/?$/);
   // Nemmeno le foto dei certificati: il permesso si controlla prima di cercare l'atleta.
@@ -370,7 +370,7 @@ test("la sezione ha un permesso a sé: un nuovo Admin non la vede finché il Dev
   await logout(page);
   await login(page, username, finalPassword);
   await dismissTourIfShown(page);
-  await expect(page.getByRole("link", { name: "Certificati", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Certificati medici", exact: true })).toBeVisible();
   await page.goto("/admin/certificati");
   await expect(page).toHaveURL(/\/admin\/certificati$/);
   await expect(page.getByRole("heading", { name: "Certificati medici", level: 1 })).toBeVisible();

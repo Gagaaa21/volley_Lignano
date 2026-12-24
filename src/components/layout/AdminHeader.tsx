@@ -4,115 +4,41 @@ import Link, { useLinkStatus } from "next/link";
 import Image from "next/image";
 import { markTabNav, useSwipeTabs } from "@/components/layout/useSwipeTabs";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import {
-  Activity,
-  Binoculars,
-  BookOpen,
   CalendarClock,
-  CalendarX2,
-  Car,
   ChevronDown,
   ClipboardCheck,
   FlaskConical,
-  Gauge,
   Globe,
-  House,
   KeyRound,
-  LayoutDashboard,
   LayoutGrid,
   LogOut,
+  Menu,
   Plus,
   Puzzle,
-  Shield,
-  Stethoscope,
+  Search,
   Swords,
-  Target,
-  UserRound,
-  Users,
-  Volleyball,
+  X,
+  type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { logoutAction } from "@/lib/auth/actions";
 import { enterTestModeAction } from "@/app/admin/test-mode/actions";
 import { setActiveTeamAction } from "@/app/admin/actions";
 import type { SessionPayload } from "@/lib/auth/session";
-import { isPageAvailableForTeam, type AdminPage, type TrainingTeam } from "@/lib/types";
+import type { AdminPage, TrainingTeam } from "@/lib/types";
 import { InstallButton } from "@/components/pwa/InstallButton";
 import { ThemeSegmented } from "@/components/theme/ThemeSwitcher";
 import { Avatar } from "@/components/ui/Avatar";
+import { currentEntry, currentTopHref, dockEntries, navSections, visibleEntries, type NavEntry } from "./adminNav";
+import { SectionIndex } from "./SectionIndex";
 import crest from "@/assets/lignano-crest.png";
-
-const NAV_ITEMS: {
-  href: string;
-  label: string;
-  icon: typeof LayoutDashboard;
-  exact: boolean;
-  page: AdminPage | null;
-  tourId?: string;
-  /** La voce è per tutto lo staff della squadra, anche per chi non ha il permesso della pagina (la pagina controlla da sé). */
-  allStaff?: boolean;
-}[] = [
-  { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true, page: null },
-  { href: "/admin/allenamenti", label: "Allenamenti", icon: CalendarClock, exact: false, page: "allenamenti", tourId: "nav-allenamenti" },
-  { href: "/admin/partite", label: "Partite", icon: Swords, exact: false, page: "partite", tourId: "nav-partite" },
-  // Una sezione a sé, ma con lo stesso permesso delle Partite (e come loro solo per U14/U15).
-  { href: "/admin/assenze", label: "Assenze", icon: CalendarX2, exact: false, page: "partite", tourId: "nav-assenze" },
-  { href: "/admin/schede", label: "Schede", icon: Puzzle, exact: false, page: "schede", tourId: "nav-schede" },
-  { href: "/admin/presenze", label: "Presenze", icon: ClipboardCheck, exact: false, page: "presenze", tourId: "nav-presenze" },
-  // La scheda di ogni atleta (statistiche, test fisici, presenze, certificato, convocazioni): per tutto lo staff, solo U14/U15.
-  { href: "/admin/atlete", label: "Squadra", icon: UserRound, exact: false, page: "scout", tourId: "nav-atlete", allStaff: true },
-  { href: "/admin/certificati", label: "Certificati", icon: Stethoscope, exact: false, page: "certificati", tourId: "nav-certificati" },
-  { href: "/admin/test-fisici", label: "Test fisici", icon: Activity, exact: false, page: "testfisici", tourId: "nav-test-fisici" },
-  { href: "/admin/livescore", label: "Live score", icon: Volleyball, exact: false, page: "livescore", tourId: "nav-livescore" },
-  { href: "/admin/scout", label: "Scout", icon: Binoculars, exact: false, page: "scout", tourId: "nav-scout" },
-  { href: "/admin/pronostici", label: "Pronostici", icon: Target, exact: false, page: "pronostici", tourId: "nav-pronostici" },
-  { href: "/admin/trasferte", label: "Trasferte", icon: Car, exact: false, page: "trasferte", tourId: "nav-trasferte" },
-  { href: "/admin/staff", label: "Staff", icon: Users, exact: false, page: "staff", tourId: "nav-staff" },
-  { href: "/admin/guida", label: "Guida", icon: BookOpen, exact: false, page: "guida", tourId: "nav-guida" },
-];
-
-/** Le sezioni raggruppate per quello che si fa, per il menu «Tutte le sezioni» (sul telefono la barra scorre di lato e molte restano nascoste). */
-const NAV_GROUPS: { title: string; hrefs: string[] }[] = [
-  { title: "Ogni giorno", hrefs: ["/admin", "/admin/allenamenti", "/admin/partite", "/admin/assenze", "/admin/presenze"] },
-  { title: "Allenare", hrefs: ["/admin/atlete", "/admin/schede", "/admin/test-fisici"] },
-  { title: "In partita", hrefs: ["/admin/scout", "/admin/livescore", "/admin/pronostici", "/admin/trasferte"] },
-  { title: "Gestione", hrefs: ["/admin/certificati", "/admin/staff", "/admin/guida"] },
-];
-
-const DEV_NAV_ITEMS: { href: string; label: string; icon: typeof LayoutDashboard; tourId: string; page?: AdminPage }[] = [
-  { href: "/admin/centro-controllo", label: "Centro di controllo", icon: Shield, tourId: "nav-centro-controllo" },
-  { href: "/admin/manutenzione", label: "Manutenzione", icon: Gauge, tourId: "nav-manutenzione" },
-  // Per il Developer i Pronostici stanno qui, nel menu dell'account, e non nella barra delle sezioni (gli Admin li hanno in barra).
-  { href: "/admin/pronostici", label: "Pronostici", icon: Target, tourId: "nav-pronostici", page: "pronostici" },
-];
-
-/** Le voci della barra che il Developer trova nel menu dell'account, non nella barra. */
-const DEV_MENU_ONLY_HREFS = DEV_NAV_ITEMS.filter((item) => item.page).map((item) => item.href);
-
-/** Le voci del menu Developer valide per la squadra attiva (i Pronostici ci sono solo per U14/U15). */
-function devNavItemsFor(team: TrainingTeam) {
-  return DEV_NAV_ITEMS.filter((item) => !item.page || isPageAvailableForTeam(item.page, team));
-}
 
 const TEAM_OPTIONS: { value: TrainingTeam; label: string }[] = [
   { value: "u14u15", label: "U14/U15" },
   { value: "minivolley", label: "Minivolley" },
 ];
-
-function isActive(pathname: string, href: string, exact: boolean) {
-  return exact ? pathname === href : pathname.startsWith(href);
-}
-
-/** Le pagine che si aprono da un'altra sezione e non hanno una voce nel menu: nel menu laterale resta accesa la sezione «madre». */
-const CHILD_PAGES: { prefix: string; parent: string; label: string }[] = [
-  { prefix: "/admin/editor", parent: "/admin/centro-controllo", label: "Editor del sito" },
-  { prefix: "/admin/accessi", parent: "/admin/staff", label: "Gestione accessi" },
-  { prefix: "/admin/cambia-password", parent: "/admin", label: "Cambia password" },
-];
-function isActiveIn(pathname: string, href: string, exact: boolean) {
-  return isActive(pathname, href, exact) || CHILD_PAGES.some((c) => c.parent === href && pathname.startsWith(c.prefix));
-}
 
 /** Sceglie la squadra attiva per tutta la sessione: Allenamenti, Partite,
  * Schede e Presenze mostrano da qui in poi i dati della squadra scelta.
@@ -164,17 +90,9 @@ function TeamSwitcher({
   );
 }
 
-type NavItem = (typeof NAV_ITEMS)[number];
+type NavItem = NavEntry;
 
-/** Le voci raggruppate per quello che si fa (vedi NAV_GROUPS), solo quelle che l'account può vedere. */
-function groupedItems(items: NavItem[]) {
-  return NAV_GROUPS.map((group) => ({
-    title: group.title,
-    items: group.hrefs.map((href) => items.find((item) => item.href === href)).filter((item): item is NavItem => Boolean(item)),
-  })).filter((group) => group.items.length > 0);
-}
-
-/** Quante volte, su questo dispositivo, si è toccata ogni sezione: serve solo a mettere in cima al menu «Altro» quelle che si usano di più. */
+/** Quante volte, su questo dispositivo, si è toccata ogni sezione: serve solo a mettere in cima al menu «Menu» quelle che si usano di più. */
 const USAGE_KEY = "vl-uso-sezioni";
 
 function readUsageRaw(): string {
@@ -212,10 +130,10 @@ function useUsage() {
   return { usage, bump };
 }
 
-/** Le sezioni più usate (almeno 3 tocchi), escluse la Dashboard e quelle già in barra: al massimo 3. */
+/** Le sezioni più usate (almeno 3 tocchi), escluse «Oggi» e quelle già in barra: al massimo 3. */
 function topUsed(items: NavItem[], usage: Record<string, number>, skip: Set<string>) {
   return items
-    .filter((item) => item.href !== "/admin" && !skip.has(item.href) && (usage[item.href] ?? 0) >= 3)
+    .filter((item) => item.href !== "/admin" && !item.parent && !skip.has(item.href) && (usage[item.href] ?? 0) >= 3)
     .sort((a, b) => (usage[b.href] ?? 0) - (usage[a.href] ?? 0))
     .slice(0, 3);
 }
@@ -224,74 +142,6 @@ function topUsed(items: NavItem[], usage: Record<string, number>, skip: Set<stri
 function LinkPending() {
   const { pending } = useLinkStatus();
   return <i className="vl2-pend" data-pending={pending ? "true" : undefined} aria-hidden />;
-}
-
-/** Le voci del pannello «Tutte le sezioni», raggruppate: le stesse nel pannello dell'intestazione e in quello della barra in basso. */
-function SectionGroups({
-  items,
-  pathname,
-  favourites = [],
-  onPick,
-}: {
-  items: NavItem[];
-  pathname: string;
-  favourites?: NavItem[];
-  onPick?: (href: string) => void;
-}) {
-  return (
-    <>
-      {favourites.length > 0 && (
-        <div data-sections-favourites>
-          <p className="mb-1.5 px-1 text-[11px] font-bold uppercase tracking-[0.09em] text-muted-foreground">Le tue più usate</p>
-          <div className="grid grid-cols-2 gap-1.5">
-            {favourites.map((item) => {
-              const Icon = item.icon;
-              return (
-                <Link
-                  prefetch={false}
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => onPick?.(item.href)}
-                  className="press flex items-center gap-2.5 rounded-xl bg-primary-soft px-3 py-2.5 text-sm font-semibold text-primary transition-colors"
-                >
-                  <Icon className="h-4 w-4 shrink-0" aria-hidden />
-                  {item.label}
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      )}
-      {groupedItems(items).map((group) => (
-        <div key={group.title}>
-          <p className="mb-1.5 px-1 text-[11px] font-bold uppercase tracking-[0.09em] text-muted-foreground">{group.title}</p>
-          <div className="grid grid-cols-2 gap-1.5">
-            {group.items.map((item) => {
-              const Icon = item.icon;
-              const active = isActive(pathname, item.href, item.exact);
-              return (
-                <Link
-                  prefetch={false}
-                  key={item.href}
-                  href={item.href}
-                  data-tour={item.tourId}
-                  aria-current={active ? "page" : undefined}
-                  onClick={() => onPick?.(item.href)}
-                  className={cn(
-                    "press flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors",
-                    active ? "bg-primary-soft text-primary" : "text-foreground hover:bg-muted",
-                  )}
-                >
-                  <Icon className={cn("h-4 w-4 shrink-0", active ? "text-primary" : "text-muted-foreground")} aria-hidden />
-                  {item.label}
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      ))}
-    </>
-  );
 }
 
 /** Chiude un pannello con Esc o con un tocco fuori da `ref`. */
@@ -341,10 +191,10 @@ function SectionsMenu({ items, pathname }: { items: NavItem[]; pathname: string 
       </button>
       {open && (
         <div
-          className="absolute left-0 top-full z-50 mt-1 w-[min(92vw,22rem)] space-y-3 rounded-2xl border border-border bg-popover p-3 text-foreground shadow-pop"
+          className="absolute left-0 top-full z-50 mt-1 max-h-[72dvh] w-[min(94vw,24rem)] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-popover p-3 text-foreground shadow-pop"
           data-sections-panel
         >
-          <SectionGroups items={items} pathname={pathname} />
+          <SectionIndex entries={items} currentHref={currentEntry(items, pathname)?.href} />
         </div>
       )}
     </div>
@@ -353,7 +203,7 @@ function SectionsMenu({ items, pathname }: { items: NavItem[]; pathname: string 
 
 /** Le sezioni che si mettono per prime nella barra in basso (le altre seguono, nell'ordine del menu). */
 const TAB_BAR_PRIORITY = ["/admin", "/admin/partite", "/admin/scout", "/admin/presenze", "/admin/allenamenti", "/admin/livescore"];
-/** Fino a tante sezioni la barra le mostra tutte, ferme; oltre, scorre di lato e compare «Altro» con l'elenco raggruppato. */
+/** Fino a tante sezioni la barra le mostra tutte, ferme; oltre, scorre di lato e compare «Menu» con l'elenco raggruppato. */
 const TAB_BAR_FIT = 5;
 
 /**
@@ -371,7 +221,7 @@ const GLASS_PILL =
 /**
  * Da telefono e iPad in verticale: una capsula di vetro fluttuante con le sezioni che l'account può usare. Con poche sezioni sono
  * tutte lì, ferme, e la capsula si stringe attorno a loro (anche una sola o due). Con tante la capsula scorre di lato come la barra
- * di iOS (scorrimento morbido, voci che si agganciano, bordi che sfumano) e «Altro» apre l'elenco raggruppato. La voce attiva si
+ * di iOS (scorrimento morbido, voci che si agganciano, bordi che sfumano) e «Menu» apre l'elenco raggruppato. La voce attiva si
  * porta da sola al centro.
  */
 function AdminTabBar({ items, pathname }: { items: NavItem[]; pathname: string }) {
@@ -381,8 +231,10 @@ function AdminTabBar({ items, pathname }: { items: NavItem[]; pathname: string }
   const scroller = useRef<HTMLUListElement>(null);
   useDismiss(open, ref, () => setOpenAt(null));
 
-  const priority = TAB_BAR_PRIORITY.flatMap((href) => items.filter((item) => item.href === href));
-  const ordered = [...priority, ...items.filter((item) => !priority.includes(item))];
+  const top = items.filter((item) => !item.parent && !item.dev);
+  const activeHref = currentTopHref(items, pathname);
+  const priority = TAB_BAR_PRIORITY.flatMap((href) => top.filter((item) => item.href === href));
+  const ordered = [...priority, ...top.filter((item) => !priority.includes(item))];
   const scrolls = ordered.length > TAB_BAR_FIT;
   // Scorrere di lato sulla pagina porta alla scheda accanto, nell'ordine della barra.
   const tabHrefs = ordered.map((item) => item.href);
@@ -403,7 +255,7 @@ function AdminTabBar({ items, pathname }: { items: NavItem[]; pathname: string }
           className="fixed inset-x-0 bottom-[calc(5.9rem+env(safe-area-inset-bottom,0px))] z-50 mx-auto max-h-[64vh] w-[min(94vw,26rem)] animate-[sheet-up_260ms_cubic-bezier(0.2,0.8,0.2,1)] space-y-3 overflow-y-auto rounded-[2rem] glass p-3.5 text-foreground"
           data-sections-panel
         >
-          <SectionGroups items={items} pathname={pathname} />
+          <SectionIndex entries={items} currentHref={currentEntry(items, pathname)?.href} />
         </div>
       )}
       <nav
@@ -428,7 +280,7 @@ function AdminTabBar({ items, pathname }: { items: NavItem[]; pathname: string }
         >
           {ordered.map((item) => {
             const Icon = item.icon;
-            const active = isActive(pathname, item.href, item.exact);
+            const active = item.href === activeHref;
             return (
               <li key={item.href} className={cn("snap-center", scrolls ? "w-[4.6rem] shrink-0" : "min-w-[4.6rem] flex-1")}>
                 <Link
@@ -473,58 +325,63 @@ function AdminTabBar({ items, pathname }: { items: NavItem[]; pathname: string }
 }
 
 /** Cosa si crea dal pulsante «＋» della barra: (percorso, nome, voce di menu che deve essere visibile). */
-const CREATE_ACTIONS: { href: string; label: string; hint: string; icon: typeof LayoutDashboard; needs: string }[] = [
+const CREATE_ACTIONS: { href: string; label: string; hint: string; icon: LucideIcon; needs: string }[] = [
   { href: "/admin/allenamenti/nuovo", label: "Nuovo allenamento", hint: "Giorno, ora e palestra", icon: CalendarClock, needs: "/admin/allenamenti" },
   { href: "/admin/partite/nuovo", label: "Nuova partita", hint: "Avversario, data e luogo", icon: Swords, needs: "/admin/partite" },
   { href: "/admin/schede/nuova", label: "Nuova scheda", hint: "Gli esercizi della seduta", icon: Puzzle, needs: "/admin/schede" },
   { href: "/admin/presenze", label: "Registra presenze", hint: "Chi c'è all'allenamento", icon: ClipboardCheck, needs: "/admin/presenze" },
 ];
 
+/** Le azioni del «＋» che questo account può usare. */
+function createActionsFor(items: NavItem[]) {
+  return CREATE_ACTIONS.filter((action) => items.some((item) => item.href === action.needs));
+}
+
 /**
- * Sito 2.0, da telefono e iPad in verticale: la barra in basso dell'area riservata — Oggi, Partite, il «＋» per creare, Squadra e
- * Altro. È la stessa navigazione di prima (stesse sezioni, stessi permessi), solo con un altro vestito: «Altro» apre l'elenco
- * raggruppato di tutte le sezioni e «＋» le cose che si creano più spesso. I Pronostici del Developer non ci sono: stanno solo
- * nel menu dell'account.
+ * Sito 2.0, da telefono: la barra in basso dell'area riservata — Oggi, Partite, il «＋» per creare, Atlete e «Menu». Chi ha poche
+ * pagine le trova tutte qui, senza «Menu» (vedi dockEntries). «Menu» apre l'elenco completo con la ricerca, e resta acceso quando si
+ * è in una pagina che nella barra non c'è, così si capisce sempre dove ci si trova. «＋» ha le cose che si creano più spesso.
  */
 function AdminDock({ items, pathname }: { items: NavItem[]; pathname: string }) {
   const [openAt, setOpenAt] = useState<{ pathname: string; kind: "altro" | "crea" } | null>(null);
   const kind = openAt?.pathname === pathname ? openAt.kind : null;
   const ref = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
   const close = () => setOpenAt(null);
   useDismiss(kind !== null, ref, close);
   const { usage, bump } = useUsage();
+  // Chi usa la tastiera o un lettore di schermo entra subito nel pannello appena aperto (senza aprire la tastiera del telefono).
+  useEffect(() => {
+    if (kind) sheetRef.current?.focus({ preventScroll: true });
+  }, [kind]);
 
-  const find = (...hrefs: string[]) => hrefs.map((href) => items.find((item) => item.href === href)).find(Boolean);
-  const home = items.find((item) => item.href === "/admin");
-  const second = find("/admin/partite", "/admin/allenamenti");
-  const fourth = find("/admin/atlete", "/admin/presenze");
-  const slots = [home, second].filter((item): item is NavItem => Boolean(item));
-  const slotsAfter = [fourth].filter((item): item is NavItem => Boolean(item));
   // Il «＋» offre per prime le azioni che questa persona usa di più su questo dispositivo (a parità, l'ordine di sempre).
-  const create = CREATE_ACTIONS.filter((action) => items.some((item) => item.href === action.needs))
+  const create = createActionsFor(items)
     .map((action, index) => ({ action, index }))
     .sort((a, b) => (usage[b.action.href] ?? 0) - (usage[a.action.href] ?? 0) || a.index - b.index)
     .map(({ action }) => action);
-  // «Altro» serve solo se nell'elenco c'è qualcosa che nella barra non è già: chi ha poche funzioni non vede né «Altro» né «＋» vuoti.
-  const shown = new Set([...slots, ...slotsAfter].map((item) => item.href));
-  const hasMore = items.some((item) => !shown.has(item.href));
+  const { slots, more: hasMore } = dockEntries(items, create.length > 0);
+  const half = create.length ? Math.ceil((slots.length + (hasMore ? 1 : 0)) / 2) : slots.length;
+  const activeHref = currentTopHref(items, pathname);
+  const shown = new Set(slots.map((item) => item.href));
   const favourites = topUsed(items, usage, shown);
-  const count = slots.length + slotsAfter.length + (create.length ? 1 : 0) + (hasMore ? 1 : 0);
-  // Una sola voce (la sola Dashboard) e niente da creare: la barra non servirebbe a nulla.
+  const count = slots.length + (create.length ? 1 : 0) + (hasMore ? 1 : 0);
   // Si scorre di lato tra le schede della barra (le stesse, nello stesso ordine in cui si vedono).
-  const tabHrefs = [...slots, ...slotsAfter].map((item) => item.href);
-  // Oltre l'ultima scheda si scorre su «Altro», da cui escono tutte le altre sezioni.
+  const tabHrefs = slots.map((item) => item.href);
+  // Oltre l'ultima scheda si scorre su «Menu», da cui escono tutte le altre pagine.
   useSwipeTabs(tabHrefs, pathname, hasMore ? () => setOpenAt({ pathname, kind: "altro" }) : undefined);
-  if (count <= 1 && !create.length && !hasMore) return null;
+  // Una sola voce (la sola pagina Oggi) e niente da creare: la barra non servirebbe a nulla.
+  if (count <= 1) return null;
+  const elsewhere = Boolean(activeHref && !shown.has(activeHref));
 
   const tab = (item: NavItem) => {
-    const Icon = item.href === "/admin" ? House : item.icon;
-    const active = isActive(pathname, item.href, item.exact);
+    const Icon = item.icon;
+    const active = item.href === activeHref;
     return (
       <li key={item.href}>
         <Link href={item.href} data-tour={item.tourId} aria-current={active ? "page" : undefined} className="vl2-dock-item" onClick={() => { markTabNav(tabHrefs, pathname, item.href); bump(item.href); close(); }}>
           <Icon aria-hidden strokeWidth={active ? 2.4 : 1.9} />
-          <span>{item.href === "/admin" ? "Oggi" : item.label}</span>
+          <span>{item.short ?? item.label}</span>
           <LinkPending />
         </Link>
       </li>
@@ -535,16 +392,27 @@ function AdminDock({ items, pathname }: { items: NavItem[]; pathname: string }) 
     <div ref={ref} className="lg:hidden" data-admin-tabs data-admin-tabs-count={count}>
       {kind && <div className="vl2-scrim" aria-hidden onClick={close} />}
       {kind === "altro" && (
-        <div className="vl2-sheet" data-sections-panel role="dialog" aria-label="Tutte le sezioni">
+        <div ref={sheetRef} tabIndex={-1} className="vl2-sheet vl2-sheet--menu" data-sections-panel role="dialog" aria-label="Tutte le pagine">
           <span className="vl2-grab" aria-hidden />
-          <h2 className="vl2-sheet-title">Tutte le sezioni</h2>
-          <div className="space-y-3">
-            <SectionGroups items={items} pathname={pathname} favourites={favourites} onPick={bump} />
+          <div className="vl2-sheet-head">
+            <h2 className="vl2-sheet-title">Tutte le pagine</h2>
+            <button type="button" className="vl2-sheet-close" onClick={close} aria-label="Chiudi">
+              <X aria-hidden />
+            </button>
           </div>
+          <SectionIndex
+            entries={items}
+            currentHref={currentEntry(items, pathname)?.href}
+            favourites={favourites}
+            onPick={(href) => {
+              bump(href);
+              close();
+            }}
+          />
         </div>
       )}
       {kind === "crea" && (
-        <div className="vl2-sheet" role="dialog" aria-label="Crea">
+        <div ref={sheetRef} tabIndex={-1} className="vl2-sheet" role="dialog" aria-label="Crea">
           <span className="vl2-grab" aria-hidden />
           <h2 className="vl2-sheet-title">Cosa vuoi fare?</h2>
           <div className="grid gap-2">
@@ -567,7 +435,7 @@ function AdminDock({ items, pathname }: { items: NavItem[]; pathname: string }) 
       )}
       <nav aria-label="Sezioni principali" className="vl2-dock" style={{ "--n": count } as CSSProperties}>
         <ul>
-          {slots.map(tab)}
+          {slots.slice(0, half).map(tab)}
           {create.length > 0 && (
             <li>
               <button
@@ -582,23 +450,24 @@ function AdminDock({ items, pathname }: { items: NavItem[]; pathname: string }) 
               </button>
             </li>
           )}
-          {slotsAfter.map(tab)}
+          {slots.slice(half).map(tab)}
           {hasMore && (
-          <li>
-            <button
-              type="button"
-              className="vl2-dock-item"
-              data-sections-toggle
-              data-tour="mobile-menu-toggle"
-              aria-label="Tutte le sezioni"
-              aria-expanded={kind === "altro"}
-              aria-haspopup="dialog"
-              onClick={() => setOpenAt(kind === "altro" ? null : { pathname, kind: "altro" })}
-            >
-              <LayoutGrid aria-hidden strokeWidth={kind === "altro" ? 2.4 : 1.9} />
-              <span>Altro</span>
-            </button>
-          </li>
+            <li>
+              <button
+                type="button"
+                className="vl2-dock-item"
+                data-sections-toggle
+                data-tour="mobile-menu-toggle"
+                data-here={elsewhere ? "" : undefined}
+                aria-label="Menu: tutte le pagine"
+                aria-expanded={kind === "altro"}
+                aria-haspopup="dialog"
+                onClick={() => setOpenAt(kind === "altro" ? null : { pathname, kind: "altro" })}
+              >
+                <Menu aria-hidden strokeWidth={kind === "altro" || elsewhere ? 2.4 : 1.9} />
+                <span>Menu</span>
+              </button>
+            </li>
           )}
         </ul>
       </nav>
@@ -610,12 +479,12 @@ function AdminDock({ items, pathname }: { items: NavItem[]; pathname: string }) 
  * sito pubblico, password ed uscita — tutto ciò che prima affollava l'header
  * in pillole separate. Marcato `dev-menu-toggle` per il tour guidato, che lo
  * apre da solo quando deve evidenziare una voce al suo interno. */
-function UserMenu({ session, activeTeam, design2 }: { session: SessionPayload; activeTeam: TrainingTeam; design2: boolean }) {
+function UserMenu({ session, items, activeTeam, design2 }: { session: SessionPayload; items: NavItem[]; activeTeam: TrainingTeam; design2: boolean }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const isDev = session.role === "dev";
-  const devNavItems = devNavItemsFor(activeTeam);
+  const devNavItems = isDev ? items.filter((item) => item.group === "Solo Developer") : [];
   const devActive = devNavItems.some((item) => pathname.startsWith(item.href));
 
   useEffect(() => {
@@ -705,7 +574,7 @@ function UserMenu({ session, activeTeam, design2 }: { session: SessionPayload; a
               {!session.testMode && (
                 <form action={enterTestModeAction}>
                   <button type="submit" role="menuitem" data-tour="test-mode-toggle" className={itemClass}>
-                    <FlaskConical className="h-4 w-4 text-[var(--color-u15)]" />
+                    <FlaskConical className="h-4 w-4" />
                     Modalità prova
                   </button>
                 </form>
@@ -747,41 +616,85 @@ function UserMenu({ session, activeTeam, design2 }: { session: SessionPayload; a
   );
 }
 
-/** Da iPad in su, a sinistra nella barra blu: dove si è (icona e nome della sezione). Sul telefono non c'è. */
-function SectionTitle({ items, pathname }: { items: { href: string; label: string; icon: NavItem["icon"]; exact?: boolean }[]; pathname: string }) {
-  const current = [...items].sort((a, b) => b.href.length - a.href.length).find((item) => isActiveIn(pathname, item.href, item.exact ?? false));
-  if (!current) return null;
-  const Icon = current.icon;
-  const child = CHILD_PAGES.find((c) => c.parent === current.href && pathname.startsWith(c.prefix));
+/** Da iPad in su, a sinistra nella barra blu: dove si è (sezione e, se ci si trova dentro, pagina interna). Sul telefono non c'è. */
+function SectionTitle({ items, pathname }: { items: NavItem[]; pathname: string }) {
+  const current = currentEntry(items, pathname);
+  const own = pathname.startsWith("/admin/cambia-password") ? "Cambia password" : null;
+  if (!current && !own) return null;
+  const parent = current?.parent ? items.find((item) => item.href === current.parent) : undefined;
+  const Icon = (parent ?? current)?.icon ?? KeyRound;
   return (
     <p className="vl2-section-title" aria-hidden>
       <Icon className="h-5 w-5" />
-      {child ? child.label : current.label}
+      {parent && <span className="vl2-section-parent">{parent.label} ›</span>}
+      {own ?? current?.label}
     </p>
+  );
+}
+
+/** Computer e tablet: «Tutte le pagine», la finestra con l'elenco completo e la ricerca. Si apre dal menu laterale o con Ctrl+K / ⌘K. */
+function PageFinder({ items, pathname, onClose }: { items: NavItem[]; pathname: string; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog || dialog.open) return;
+    dialog.showModal();
+    input.current?.focus();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      className="vl2-finder"
+      aria-label="Tutte le pagine"
+      data-page-finder
+      onClose={onClose}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) event.currentTarget.close();
+      }}
+    >
+      <div className="vl2-finder-in">
+        <div className="vl2-sheet-head">
+          <h2 className="vl2-sheet-title">Tutte le pagine</h2>
+          <button type="button" className="vl2-sheet-close" onClick={() => ref.current?.close()} aria-label="Chiudi">
+            <X aria-hidden />
+          </button>
+        </div>
+        <SectionIndex entries={items} currentHref={currentEntry(items, pathname)?.href} inputRef={input} onPick={() => ref.current?.close()} />
+      </div>
+    </dialog>
   );
 }
 
 /**
  * Sito 2.0, da iPad in su: il menu laterale fisso — il modello pensato apposta per lo schermo grande. Dal telefono non si vede
- * (lo nasconde il CSS sotto i 768 px: lì restano la barra in basso e il «＋»). Da 768 a 1279 px è una colonna stretta di sole icone,
- * da 1280 px in su mostra anche i nomi. Le sezioni, i permessi e i data-tour sono gli stessi della barra in alto; i link del
- * Developer qui non hanno data-tour (li trova la guida guidata nel menu dell'account).
+ * (lo nasconde il CSS sotto i 768 px: lì restano la barra in basso e il «＋»). Da 768 a 1279 px è una colonna stretta con l'icona e il
+ * nome corto sotto, da 1280 px in su è larga. In cima «Cerca» (tutte le pagine) e «Crea»; della sezione aperta si vedono anche le
+ * pagine interne. Le voci del Developer qui non hanno data-tour (la guida guidata le trova nel menu dell'account).
  */
-function AdminSidebar({
-  items,
-  pathname,
-  isDev,
-  activeTeam,
-}: {
-  items: NavItem[];
-  pathname: string;
-  isDev: boolean;
-  activeTeam: TrainingTeam;
-}) {
-  const create = CREATE_ACTIONS.filter((action) => items.some((item) => item.href === action.needs));
-  const dev = isDev ? devNavItemsFor(activeTeam) : [];
+function AdminSidebar({ items, pathname, activeTeam }: { items: NavItem[]; pathname: string; activeTeam: TrainingTeam }) {
+  const create = createActionsFor(items);
   const publicHref = activeTeam === "minivolley" ? "/minivolley" : "/";
   const scrollRef = useRef<HTMLDivElement>(null);
+  const createRef = useRef<HTMLDivElement>(null);
+  const [createAt, setCreateAt] = useState<string | null>(null);
+  const createOpen = createAt === pathname;
+  useDismiss(createOpen, createRef, () => setCreateAt(null));
+  const [finder, setFinder] = useState(false);
+  const activeHref = currentTopHref(items, pathname);
+  const currentHref = currentEntry(items, pathname)?.href;
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setFinder(true);
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+
   // La lista scorre: la voce della pagina aperta deve restare in vista (altrimenti, a schermo basso, finisce sotto il fondo).
   useEffect(() => {
     const box = scrollRef.current;
@@ -794,93 +707,107 @@ function AdminSidebar({
       box.scrollTop += c.top - b.top - b.height / 2 + c.height / 2;
     }
   }, [pathname]);
+
   return (
     <aside className="vl2-side" aria-label="Menu laterale">
-      <Link prefetch={false} href="/admin" className="vl2-side-brand" title="Volley Lignano — Area tecnici">
+      <Link prefetch={false} href="/admin" className="vl2-side-brand" aria-label="Volley Lignano — Area tecnici">
         <span className="brand-chip h-10 w-10 shrink-0">
           <Image src={crest} alt="" className="h-full w-full object-contain p-0.5" loading="eager" />
         </span>
-        <span className="vl2-side-label min-w-0 leading-tight">
+        <span className="vl2-side-name min-w-0 leading-tight">
           <span className="block truncate font-display text-[15px] font-extrabold tracking-[-0.01em]">Volley Lignano</span>
-          <span className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#9db4e8]">Area tecnici</span>
+          <span className="vl2-side-sub block text-[11px] font-semibold uppercase tracking-[0.08em]">Area tecnici</span>
         </span>
       </Link>
 
-      <div ref={scrollRef} className="vl2-side-scroll no-scrollbar">
+      <div className="vl2-side-top">
+        <button type="button" className="vl2-side-find" onClick={() => setFinder(true)} aria-haspopup="dialog" aria-label="Cerca una pagina" data-page-finder-open>
+          <Search aria-hidden />
+          <span className="vl2-side-label">Cerca</span>
+          <span className="vl2-side-long" aria-hidden>
+            una pagina…
+          </span>
+        </button>
         {create.length > 0 && (
-          <div className="vl2-side-group">
-            <p className="vl2-side-title">Crea</p>
-            {create.map((action) => {
-              const Icon = action.icon;
-              return (
-                <Link prefetch={false} key={action.href} href={action.href} className="vl2-side-link vl2-side-create" title={action.label}>
-                  <span className="vl2-side-ico">
-                    <Plus className="h-3 w-3" aria-hidden />
-                  </span>
-                  <Icon className="vl2-side-ic" aria-hidden />
-                  <span className="vl2-side-label">{action.label}</span>
-                </Link>
-              );
-            })}
+          <div ref={createRef} className="relative">
+            <button
+              type="button"
+              className="vl2-side-new"
+              aria-expanded={createOpen}
+              aria-haspopup="true"
+              onClick={() => setCreateAt(createOpen ? null : pathname)}
+            >
+              <Plus aria-hidden strokeWidth={2.6} />
+              <span className="vl2-side-label">Crea</span>
+            </button>
+            {createOpen && (
+              <div className="vl2-side-pop">
+                {create.map((action) => (
+                  <Link prefetch={false} key={action.href} href={action.href} onClick={() => setCreateAt(null)}>
+                    <action.icon aria-hidden />
+                    <span>
+                      <b>{action.label}</b>
+                      <small>{action.hint}</small>
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
         )}
+      </div>
 
+      <div ref={scrollRef} className="vl2-side-scroll no-scrollbar">
         <nav aria-label="Sezioni area tecnici">
-          {groupedItems(items).map((group) => (
-            <div key={group.title} className="vl2-side-group">
-              <p className="vl2-side-title">{group.title}</p>
-              {group.items.map((item) => {
-                const Icon = item.icon;
-                const active = isActive(pathname, item.href, item.exact);
+          {navSections(items).map((section) => (
+            <div key={section.title} className="vl2-side-group" role="group" aria-label={section.title}>
+              {section.title !== "Oggi" && <p className="vl2-side-title" aria-hidden>{section.title}</p>}
+              {section.items.map(({ entry, children }) => {
+                const Icon = entry.icon;
+                const active = entry.href === activeHref;
                 return (
-                  <Link
-                    prefetch={false}
-                    key={item.href}
-                    href={item.href}
-                    data-tour={item.tourId}
-                    aria-current={active ? "page" : undefined}
-                    title={item.label}
-                    className="vl2-side-link"
-                  >
-                    <Icon className="vl2-side-ic" aria-hidden />
-                    <span className="vl2-side-label">{item.label}</span>
-                  </Link>
+                  <Fragment key={entry.href}>
+                    <Link
+                      prefetch={false}
+                      href={entry.href}
+                      data-tour={section.title === "Solo Developer" ? undefined : entry.tourId}
+                      aria-current={currentHref === entry.href ? "page" : active ? "true" : undefined}
+                      aria-label={entry.label}
+                      title={entry.desc}
+                      className="vl2-side-link"
+                    >
+                      <Icon className="vl2-side-ic" aria-hidden />
+                      <span className="vl2-side-label vl2-side-full">{entry.label}</span>
+                      <span className="vl2-side-label vl2-side-short">{entry.short ?? entry.label}</span>
+                    </Link>
+                    {active &&
+                      children.map((child) => (
+                        <Link
+                          prefetch={false}
+                          key={child.href}
+                          href={child.href}
+                          aria-current={currentHref === child.href ? "page" : undefined}
+                          title={child.desc}
+                          className="vl2-side-link vl2-side-child"
+                        >
+                          <span className="vl2-side-label">{child.label}</span>
+                        </Link>
+                      ))}
+                  </Fragment>
                 );
               })}
             </div>
           ))}
         </nav>
-
-        {dev.length > 0 && (
-          <div className="vl2-side-group">
-            <p className="vl2-side-title">Developer</p>
-            {dev.map((item) => {
-              const Icon = item.icon;
-              const active = isActiveIn(pathname, item.href, false);
-              return (
-                <Link
-                  prefetch={false}
-                  key={item.href}
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  title={item.label}
-                  className="vl2-side-link"
-                >
-                  <Icon className="vl2-side-ic" aria-hidden />
-                  <span className="vl2-side-label">{item.label}</span>
-                </Link>
-              );
-            })}
-          </div>
-        )}
       </div>
 
       <div className="vl2-side-foot">
-        <Link prefetch={false} href={publicHref} className="vl2-side-link" title="Sito pubblico">
+        <Link prefetch={false} href={publicHref} className="vl2-side-link" title="Il sito che vedono le famiglie">
           <Globe className="vl2-side-ic" aria-hidden />
           <span className="vl2-side-label">Sito pubblico</span>
         </Link>
       </div>
+      {finder && <PageFinder items={items} pathname={pathname} onClose={() => setFinder(false)} />}
     </aside>
   );
 }
@@ -906,11 +833,10 @@ export function AdminHeader({
   const showSide = design2;
   const navRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLElement>(null);
-  const visibleNavItems = NAV_ITEMS.filter((item) => {
-    if (item.page && !isPageAvailableForTeam(item.page, activeTeam)) return false;
-    if (session.role === "dev") return !DEV_MENU_ONLY_HREFS.includes(item.href);
-    return !item.page || item.allStaff || allowedPages.includes(item.page);
-  });
+  const visibleNavItems = visibleEntries({ isDev: session.role === "dev", allowedPages, team: activeTeam });
+  // La barra che scorre nell'intestazione: solo le sezioni principali (le pagine interne e quelle del Developer sono in «Tutte le pagine»).
+  const barItems = visibleNavItems.filter((item) => !item.parent && item.group !== "Solo Developer");
+  const activeHref = currentTopHref(visibleNavItems, pathname);
 
   // Su schermi stretti la barra delle sezioni scorre in orizzontale: porta
   // in vista la sezione attiva invece di lasciarla eventualmente nascosta
@@ -938,10 +864,10 @@ export function AdminHeader({
 
   return (
     <>
-    {showSide && <AdminSidebar items={visibleNavItems} pathname={pathname} isDev={session.role === "dev"} activeTeam={activeTeam} />}
+    {showSide && <AdminSidebar items={visibleNavItems} pathname={pathname} activeTeam={activeTeam} />}
     <header ref={headerRef} className={cn("page-header", design2 && "vl2-hd")}>
       <div className={cn("mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6 xl:max-w-7xl 2xl:max-w-[88rem]", showSide && "vl2-hd-row")}>
-        {showSide && <SectionTitle items={[...visibleNavItems, ...(session.role === "dev" ? devNavItemsFor(activeTeam) : [])]} pathname={pathname} />}
+        {showSide && <SectionTitle items={visibleNavItems} pathname={pathname} />}
         <Link prefetch={false} href="/admin" className={cn("flex min-w-0 items-center gap-3", showSide && "md:hidden")}>
           <span className="brand-chip h-10 w-10 shrink-0 transition-transform duration-200 hover:-rotate-3">
             <Image src={crest} alt="Stemma Volley Lignano" className="h-full w-full object-contain p-0.5" loading="eager" />
@@ -959,7 +885,7 @@ export function AdminHeader({
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2.5">
           <TeamSwitcher activeTeam={activeTeam} allowedTeams={allowedTeams} pathname={pathname} />
           <InstallButton />
-          <UserMenu session={session} activeTeam={activeTeam} design2={design2} />
+          <UserMenu session={session} items={visibleNavItems} activeTeam={activeTeam} design2={design2} />
         </div>
       </div>
 
@@ -970,9 +896,9 @@ export function AdminHeader({
           aria-label="Sezioni area tecnici"
           className="no-scrollbar scroll-fade-x flex min-w-0 flex-1 items-stretch gap-0.5 overflow-x-auto pr-6"
         >
-          {visibleNavItems.map((item) => {
+          {barItems.map((item) => {
             const Icon = item.icon;
-            const active = isActive(pathname, item.href, item.exact);
+            const active = item.href === activeHref;
             return (
               <Link prefetch={false}
                 key={item.href}

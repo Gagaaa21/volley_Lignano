@@ -160,7 +160,7 @@ export default async function AttendanceHubPage({
           <div className="flex flex-wrap items-center gap-2" data-tour="section-presenze-toolbar">
             <LinkButton href="/admin/presenze/atlete" variant="outline">
               <Users className="h-4 w-4" />
-              Atlete
+              Elenco e maglie
             </LinkButton>
             <LinkButton href="/admin/presenze/storico" variant="outline">
               <History className="h-4 w-4" />

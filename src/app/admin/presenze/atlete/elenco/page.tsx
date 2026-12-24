@@ -13,7 +13,7 @@ export default async function BulkAthletesPage() {
   return (
     <div className="mx-auto max-w-xl lg:max-w-3xl xl:max-w-4xl">
       <PageHeader
-        back={{ href: "/admin/presenze/atlete", label: "Atlete" }}
+        back={{ href: "/admin/presenze/atlete", label: "Elenco e maglie" }}
         title="Aggiungi atlete in elenco"
         description="Incolla più nominativi insieme, uno per riga, invece di aggiungerli uno alla volta."
       />

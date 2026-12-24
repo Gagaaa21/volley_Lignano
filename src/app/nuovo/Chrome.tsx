@@ -170,8 +170,9 @@ export function PublicChrome({ mini = false, hidden = [] }: { mini?: boolean; /*
             )}
             {/* Chiaro / Scuro / Automatico: chi visita il sito sceglie qui, come nel sito di prima. */}
             <ThemePopover className="lg-theme" />
-            <Link href="/login" className="lg-iconbtn" aria-label="Area tecnici">
-              <UserRound size={20} aria-hidden />
+            <Link href="/login" className="lg-iconbtn lg-staff" aria-label="Area tecnici">
+              <UserRound size={18} aria-hidden />
+              <span>Area tecnici</span>
             </Link>
           </>
         }

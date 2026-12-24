@@ -10,7 +10,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { AthleteList } from "./AthleteList";
 
 export const metadata: Metadata = {
-  title: "Atlete",
+  title: "Elenco e maglie",
 };
 
 export default async function AthletesPage({ searchParams }: { searchParams: Promise<{ avviso?: string }> }) {
@@ -24,7 +24,7 @@ export default async function AthletesPage({ searchParams }: { searchParams: Pro
     <div>
       <PageHeader
         back={{ href: "/admin/presenze", label: "Presenze" }}
-        title="Atlete"
+        title="Elenco e maglie"
         description={
           team === "u14u15"
             ? "L'anagrafica usata per le presenze, lo Scout e il Live score: qui scrivi anche il numero di maglia di ogni atleta."

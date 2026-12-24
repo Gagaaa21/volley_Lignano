@@ -94,7 +94,7 @@ test("area riservata: scorrere cambia scheda nella barra in basso; non da una pa
 
   await swipeUntil(page, RIGHT.from, RIGHT.to, /\/admin$/);
 
-  // Con la finestra «Altro» aperta, scorrere non cambia scheda.
+  // Con la finestra «Menu» aperta, scorrere non cambia scheda.
   const more = page.locator("[data-sections-toggle]");
   if (await more.count()) {
     await more.first().click();
@@ -105,7 +105,7 @@ test("area riservata: scorrere cambia scheda nella barra in basso; non da una pa
   }
 });
 
-test("area riservata: oltre l'ultima scheda lo scorrimento apre «Altro», da cui escono tutte le sezioni", async ({ page }) => {
+test("area riservata: oltre l'ultima scheda lo scorrimento apre «Menu», da cui escono tutte le sezioni", async ({ page }) => {
   await loginAsDev(page);
   await page.goto("/admin");
   const bar = page.locator("[data-admin-tabs]");
@@ -116,7 +116,7 @@ test("area riservata: oltre l'ultima scheda lo scorrimento apre «Altro», da cu
   );
   const unique = [...new Set(hrefs)];
   const last = unique[unique.length - 1];
-  test.skip(!(await page.locator("[data-sections-toggle]").count()), "senza «Altro» non c'è nulla da aprire");
+  test.skip(!(await page.locator("[data-sections-toggle]").count()), "senza «Menu» non c'è nulla da aprire");
   await page.goto(last);
   await expect(page.locator("[data-sections-toggle]").first()).toBeVisible();
   await page.waitForLoadState("networkidle");

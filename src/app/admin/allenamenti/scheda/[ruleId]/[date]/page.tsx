@@ -85,7 +85,7 @@ export default async function OccurrencePlanPage({
   return (
     <div className="mx-auto max-w-2xl lg:max-w-4xl xl:max-w-5xl">
       <PageHeader
-        back={{ href: "/admin/allenamenti", label: "Calendario" }}
+        back={{ href: "/admin/allenamenti", label: "Allenamenti" }}
         eyebrow={training.title}
         title={formatDateLong(date)}
         description={

@@ -2,8 +2,9 @@ import { expect, test } from "@playwright/test";
 import { loginAsDev, switchTeam } from "./helpers";
 
 /**
- * Sul telefono la barra delle sezioni scorre di lato e molte voci restano nascoste: il pulsante «Tutte le sezioni» apre un pannello
- * con tutte le voci, raggruppate per quello che si fa. Sul computer la barra le ha già tutte in vista e il pulsante non c'è.
+ * Trovare le pagine dell'area riservata. Sul telefono il pulsante «Menu» apre «Tutte le pagine»: ogni pagina con la sua riga di
+ * spiegazione, raggruppata per argomento, e una casella per cercarla. Sul computer il menu è la colonna a sinistra, sempre in vista,
+ * con «Cerca una pagina» (anche Ctrl+K). L'elenco è uno solo: src/components/layout/adminNav.ts.
  */
 
 test.beforeEach(async ({ page }) => {
@@ -20,7 +21,7 @@ test.beforeEach(async ({ page }) => {
 test.describe("dal telefono", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-  test("«Tutte le sezioni» elenca ogni voce raggruppata, porta alla sezione scelta e si chiude con Esc", async ({ page }) => {
+  test("«Menu» elenca ogni pagina raggruppata, porta a quella scelta e si chiude con Esc", async ({ page }) => {
     test.setTimeout(120_000);
     await loginAsDev(page);
     await switchTeam(page, "u14u15");
@@ -34,22 +35,42 @@ test.describe("dal telefono", () => {
 
     await toggle.click();
     await expect(panel).toBeVisible();
-    for (const title of ["Ogni giorno", "Allenare", "In partita", "Gestione"]) await expect(panel).toContainText(title);
-    // Tutte le voci della barra (anche quelle che da telefono restano fuori dallo schermo) stanno nel pannello.
-    for (const name of ["Dashboard", "Partite", "Assenze", "Presenze", "Schede", "Test fisici", "Scout", "Live score", "Trasferte", "Certificati", "Staff", "Guida"]) {
+    for (const title of ["Allenamenti", "Partite", "Atlete", "Sito e account", "Solo Developer"]) await expect(panel).toContainText(title);
+    // Ogni pagina, anche quelle che prima si aprivano solo da dentro un'altra (Link per i genitori, Rubrica genitori…).
+    for (const name of [
+      "Oggi", "Allenamenti", "Presenze", "Storico presenze", "Schede allenamento", "Partite", "Portale FIPAV", "Assenze", "Link per i genitori",
+      "Scout", "Live score", "Trasferte", "Rubrica genitori", "Atlete", "Elenco e maglie", "Certificati medici", "Test fisici", "Staff", "Guida",
+      "Centro di controllo", "Editor del sito", "Pronostici",
+    ]) {
       await expect(panel.getByRole("link", { name, exact: true })).toBeVisible();
     }
-    await expect(panel.locator('[aria-current="page"]')).toContainText("Dashboard");
-    // Per il Developer i Pronostici non sono nella barra: stanno nel menu dell'account, con il Centro di controllo.
-    await expect(panel.getByRole("link", { name: "Pronostici", exact: true })).toHaveCount(0);
+    await expect(panel.locator('[aria-current="page"]')).toHaveAttribute("href", "/admin");
 
     // Esc chiude; si riapre e si sceglie una voce: il pannello si chiude da solo.
     await page.keyboard.press("Escape");
     await expect(panel).toHaveCount(0);
     await toggle.click();
-    await panel.getByRole("link", { name: "Certificati", exact: true }).click();
+    await panel.getByRole("link", { name: "Certificati medici", exact: true }).click();
     await page.waitForURL(/\/admin\/certificati$/);
     await expect(panel).toHaveCount(0);
+    // Fuori dalle schede della barra in basso è «Menu» a restare acceso.
+    await expect(toggle).toHaveAttribute("data-here", "");
+  });
+
+  test("nel menu si cerca una pagina anche con parole che non sono nel suo nome", async ({ page }) => {
+    test.setTimeout(120_000);
+    await loginAsDev(page);
+    await switchTeam(page, "u14u15");
+    await page.goto("/admin");
+    await page.waitForLoadState("networkidle");
+    await page.locator("[data-sections-toggle]").click();
+    const panel = page.locator("[data-sections-panel]");
+    const search = panel.getByRole("searchbox");
+    await search.fill("whatsapp");
+    await expect(panel.getByRole("link", { name: "Link per i genitori", exact: true })).toBeVisible();
+    await expect(panel.getByRole("link", { name: "Staff", exact: true })).toHaveCount(0);
+    await search.fill("zzzz");
+    await expect(panel.getByRole("link")).toHaveCount(0);
   });
 });
 
@@ -61,14 +82,30 @@ test("dal computer la barra ha già tutte le sezioni: il pulsante «Tutte le sez
   await expect(page.getByRole("navigation", { name: "Sezioni area tecnici" }).getByRole("link", { name: "Guida" })).toBeVisible();
 });
 
-test("il Developer trova i Pronostici nel menu dell'account, con il Centro di controllo, e non nella barra", async ({ page }) => {
+test("dal computer «Cerca una pagina» (Ctrl+K) trova la pagina e Invio la apre", async ({ page }) => {
+  test.setTimeout(90_000);
+  await loginAsDev(page);
+  await switchTeam(page, "u14u15");
+  await page.goto("/admin");
+  await page.waitForLoadState("networkidle");
+  await page.keyboard.press("Control+k");
+  const finder = page.locator("[data-page-finder]");
+  await expect(finder).toBeVisible();
+  await finder.getByRole("searchbox").fill("rubrica");
+  await expect(finder.getByRole("link", { name: "Rubrica genitori", exact: true })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await page.waitForURL(/\/admin\/trasferte\/rubrica$/);
+  await expect(finder).toBeHidden();
+});
+
+test("il Developer ha i Pronostici con le sue pagine, nel menu e nel menu dell'account, e non tra le Partite", async ({ page }) => {
   test.setTimeout(120_000);
   await loginAsDev(page);
   await switchTeam(page, "u14u15");
   await page.goto("/admin");
   const bar = page.getByRole("navigation", { name: "Sezioni area tecnici" });
-  await expect(bar.getByRole("link", { name: "Guida" })).toBeVisible();
-  await expect(bar.getByRole("link", { name: "Pronostici", exact: true })).toHaveCount(0);
+  await expect(bar.getByRole("group", { name: "Partite" }).getByRole("link", { name: "Pronostici", exact: true })).toHaveCount(0);
+  await expect(bar.getByRole("group", { name: "Solo Developer" }).getByRole("link", { name: "Pronostici", exact: true })).toHaveCount(1);
 
   await page.getByRole("button", { name: "Menu account" }).click();
   const menu = page.getByRole("menu", { name: "Account" });

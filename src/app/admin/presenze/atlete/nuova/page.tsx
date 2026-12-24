@@ -16,7 +16,7 @@ export default async function NewAthletePage() {
   return (
     <div className="mx-auto max-w-xl lg:max-w-2xl">
       <PageHeader
-        back={{ href: "/admin/presenze/atlete", label: "Atlete" }}
+        back={{ href: "/admin/presenze/atlete", label: "Elenco e maglie" }}
         title="Nuova atleta"
         description="Entra nell'anagrafica usata per il registro presenze."
       />

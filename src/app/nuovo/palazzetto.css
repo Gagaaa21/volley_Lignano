@@ -2097,9 +2097,6 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
     font-size: 0.92rem;
     font-weight: 700;
   }
-  .lg:has(.lgc--tribuna) .lg-bar .lg-iconbtn::after {
-    content: "Area tecnici";
-  }
 
   /* Il palco parte dall'alto della pagina: non c'è più la barra da scavalcare */
   .lgp-stage {

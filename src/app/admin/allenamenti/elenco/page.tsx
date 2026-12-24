@@ -47,7 +47,7 @@ export default async function TrainingsListPage({
   return (
     <div>
       <PageHeader
-        back={{ href: "/admin/allenamenti", label: "Calendario" }}
+        back={{ href: "/admin/allenamenti", label: "Allenamenti" }}
         title="Elenco regole"
         description="Orari ricorrenti e singoli giorni: giorni della settimana, orario e luogo di ogni allenamento."
         actions={

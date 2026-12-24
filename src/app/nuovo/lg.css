@@ -197,6 +197,29 @@ html[data-lg-compact] .lg-brand-name {
   background: var(--lg-fill);
   color: var(--lg-tint);
 }
+/* «Area tecnici»: scritto per esteso anche sul telefono (la sola icona non si capiva). */
+.lg-iconbtn.lg-staff {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: auto;
+  padding: 0 14px 0 12px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.lg-iconbtn.lg-staff svg {
+  flex: none;
+}
+@media (max-width: 359px) {
+  .lg-iconbtn.lg-staff span {
+    display: none;
+  }
+  .lg-iconbtn.lg-staff {
+    padding: 0 13px;
+  }
+}
 .lg-links {
   display: none;
   gap: 2px;
@@ -2843,4 +2866,10 @@ button.lg-segbtn[aria-pressed="true"] {
 }
 .lg-theme [role="menu"] {
   z-index: 60;
+}
+
+/* Pagine di solo testo (Privacy, Notifiche): righe non troppo lunghe anche sullo schermo grande. */
+.lg-page.lgx-text {
+  padding-top: 16px;
+  max-width: 760px;
 }

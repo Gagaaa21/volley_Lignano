@@ -65,7 +65,7 @@ export default async function RubricaPage({ searchParams }: { searchParams: Prom
         <EmptyState
           icon={Phone}
           title="Nessuna atleta in elenco"
-          description="Le atlete si aggiungono da Presenze → Atlete: appena ci sono compaiono qui, pronte per i numeri."
+          description="Le atlete si aggiungono da Atlete → Elenco e maglie: appena ci sono compaiono qui, pronte per i numeri."
         />
       ) : (
         <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card shadow-card">

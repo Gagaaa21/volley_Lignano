@@ -49,7 +49,7 @@ function blocked(start: EventTarget | null): boolean {
 
 /**
  * `onPastEnd`: se c'è, scorrere verso sinistra oltre l'ultima scheda non è a vuoto ma fa qualcosa (nell'area riservata apre
- * «Altro», da cui si raggiungono tutte le altre sezioni).
+ * «Menu», da cui si raggiungono tutte le altre sezioni).
  */
 export function useSwipeTabs(hrefs: string[], pathname: string, onPastEnd?: () => void) {
   const router = useRouter();

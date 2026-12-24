@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { format, parseISO } from "date-fns";
 import { it } from "date-fns/locale";
-import { CalendarPlus, ChevronRight, FileDown, Info, MapPin, Trophy } from "lucide-react";
+import { Bell, CalendarPlus, ChartNoAxesColumn, ChevronRight, FileDown, Info, MapPin, Radio, Trophy } from "lucide-react";
 import { FileLink } from "@/components/files/FileLink";
 import { CATEGORY_LABELS } from "@/lib/category";
 import { getPublicRecentResults, getPublicSeasonRecord, getPublicStandings } from "@/lib/publicCalendarData";
@@ -331,6 +331,20 @@ export default async function Oggi() {
                   <span>Classifica</span>
                 </Link>
               )}
+              {show("bilancio") && (
+                <Link href={`${lg("/classifica")}?vista=bilancio`} className="lgp-q">
+                  <ChartNoAxesColumn size={22} aria-hidden />
+                  <span>Vittorie e sconfitte</span>
+                </Link>
+              )}
+              <Link href={lg("/diretta")} className="lgp-q">
+                <Radio size={22} aria-hidden />
+                <span>Diretta video</span>
+              </Link>
+              <Link href="/notifiche" prefetch={false} className="lgp-q" data-footer-notifiche>
+                <Bell size={22} aria-hidden />
+                <span>Notifiche</span>
+              </Link>
             </nav>
 
             <p className="lgp-block" style={{ textAlign: "center", fontSize: 13, opacity: 0.7 }}>

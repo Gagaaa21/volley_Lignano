@@ -14,6 +14,12 @@ export interface ChangelogEntry {
 /** Dalla più recente alla più vecchia. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "menu-pagine",
+    date: "2026-12-24",
+    title: "Più facile trovare le pagine",
+    body: "Il menu dell'area tecnici ora ha tutte le pagine in un posto solo, divise per argomento (Allenamenti, Partite, Atlete, Sito e account), ognuna con una riga che dice che cosa c'è dentro. Sul telefono si apre da «Menu», in basso a destra; da computer è la colonna a sinistra. C'è anche la ricerca: scrivi «maglia», «telefono» o «visita» e trovi la pagina giusta (da computer basta Ctrl+K). Pagine prima nascoste, come «Link per i genitori», «Rubrica genitori» e «Storico presenze», ora sono nell'elenco. Ogni pagina ha lo stesso nome dappertutto e «Oggi» mostra solo quello che puoi aprire. Sul sito pubblico «Area tecnici» è scritto per esteso anche sul telefono, e in fondo alla home ci sono Diretta video, Vittorie e sconfitte e Notifiche.",
+  },
+  {
     id: "categoria-u12-13",
     date: "2026-12-11",
     title: "Under 12/13 dall'elenco del Minivolley",

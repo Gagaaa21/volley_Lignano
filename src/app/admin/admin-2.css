@@ -250,7 +250,8 @@
   height: 22px;
 }
 .vl2-dock-item[aria-current="page"],
-.vl2-dock-item[aria-expanded="true"] {
+.vl2-dock-item[aria-expanded="true"],
+.vl2-dock-item[data-here] {
   color: #ffffff;
 }
 .vl2-fab {
@@ -364,6 +365,227 @@
 @media (prefers-reduced-motion: reduce) {
   .vl2-sheet {
     animation: none;
+  }
+}
+
+/* ——— «Tutte le pagine»: elenco con descrizione, pagine interne e ricerca (SectionIndex) ——— */
+.vl2-sheet--menu {
+  max-height: 88dvh;
+}
+.vl2-sheet:focus {
+  outline: none;
+}
+.vl2-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.vl2-sheet-head .vl2-sheet-title {
+  margin: 0;
+}
+.vl2-sheet-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-right: -6px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--muted);
+  color: var(--foreground);
+  cursor: pointer;
+}
+.vl2-sheet-close svg {
+  width: 20px;
+  height: 20px;
+}
+.vl2-ix {
+  display: grid;
+  gap: 16px;
+}
+.vl2-ix-search {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: block;
+}
+.vl2-ix-search svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+.vl2-ix-search input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px 0 42px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 16px;
+}
+.vl2-ix-search input:focus {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+.vl2-ix-title {
+  margin: 0 0 6px;
+  padding: 0 4px;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--muted-foreground);
+}
+.vl2-ix-groups {
+  display: grid;
+  gap: 18px;
+}
+.vl2-ix-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--card);
+}
+.vl2-ix-item + .vl2-ix-item {
+  border-top: 1px solid var(--border);
+}
+.vl2-ix-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 9px 12px;
+  color: var(--foreground);
+  text-decoration: none;
+}
+.vl2-ix-row b {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.vl2-ix-row small {
+  display: block;
+  margin-top: 1px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--muted-foreground);
+}
+.vl2-ix-ico {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.vl2-ix-ico svg {
+  width: 20px;
+  height: 20px;
+}
+.vl2-ix-go {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--muted-foreground);
+}
+.vl2-ix-row:hover,
+.vl2-ix-row:active {
+  background: var(--surface-muted);
+}
+.vl2-ix-row[aria-current="page"] {
+  background: var(--primary-soft);
+}
+.vl2-ix-row[aria-current="page"] .vl2-ix-ico {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.vl2-ix-row:focus-visible,
+.vl2-ix-sub:focus-visible,
+.vl2-ix-chip:focus-visible,
+.vl2-sheet-close:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.vl2-ix-subs,
+.vl2-ix-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.vl2-ix-subs {
+  padding: 0 12px 12px 62px;
+}
+.vl2-ix-sub,
+.vl2-ix-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.vl2-ix-chip svg {
+  width: 16px;
+  height: 16px;
+  color: var(--primary);
+}
+.vl2-ix-sub:hover,
+.vl2-ix-chip:hover {
+  background: var(--surface-muted);
+}
+.vl2-ix-sub[aria-current="page"] {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+/* Da tablet in su: la finestra «Tutte le pagine», su due colonne. */
+.vl2-finder {
+  width: min(94vw, 58rem);
+  max-width: none;
+  max-height: min(86dvh, 52rem);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 28px;
+  background: var(--pg-bg);
+  color: var(--pg-fg);
+  box-shadow: var(--shadow-pop);
+}
+.vl2-finder::backdrop {
+  background: rgb(5 11 34 / 0.55);
+}
+.vl2-finder-in {
+  padding: 20px 22px 24px;
+}
+@media (min-width: 768px) {
+  .vl2-finder .vl2-ix-groups {
+    display: block;
+    columns: 2;
+    column-gap: 20px;
+  }
+  .vl2-finder .vl2-ix-groups > section {
+    break-inside: avoid;
+    margin-bottom: 18px;
   }
 }
 
@@ -609,7 +831,7 @@
  * Da iPad in su (768 px): un altro modello, pensato per lo schermo largo — menu laterale fisso a sinistra,
  * barra in alto sottile con il nome della sezione. Sotto i 768 px niente di tutto questo si vede: il telefono
  * resta com'è (intestazione, barra in basso a isola e «＋»).
- *   768–1279 px: colonna stretta di sole icone (i nomi sono nel suggerimento e per i lettori di schermo)
+ *   768–1279 px: colonna stretta con l'icona e, sotto, il nome corto
  *   da 1280 px:  colonna larga con gruppi e nomi
  * ═══════════════════════════════════════════════════════════════════════════════════════════════════════ */
 .vl2-side {
@@ -620,7 +842,7 @@
 }
 @media (min-width: 768px) {
   .vl2-admin:has(> .vl2-side) {
-    --vl-side-w: 4.75rem;
+    --vl-side-w: 6rem;
     padding-left: var(--vl-side-w);
   }
   .vl2-dockwrap {
@@ -657,46 +879,129 @@
     border-color: rgb(255 255 255 / 0.5);
     border-radius: 0.85rem;
   }
+  /* In cima: «Cerca» (tutte le pagine) e «Crea», sempre in vista. */
+  .vl2-side-top {
+    display: grid;
+    gap: 0.5rem;
+    flex-shrink: 0;
+    padding: 0.25rem 0.5rem 0.625rem;
+  }
+  .vl2-side-find,
+  .vl2-side-new {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.125rem;
+    width: 100%;
+    min-height: 3rem;
+    border: 0;
+    border-radius: 0.875rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .vl2-side-find {
+    background: rgb(255 255 255 / 0.12);
+    color: #ffffff;
+  }
+  .vl2-side-find:hover {
+    background: rgb(255 255 255 / 0.2);
+  }
+  .vl2-side-new {
+    background: #ffffff;
+    color: var(--hd-top);
+  }
+  .vl2-side-new:hover {
+    background: #e6ecfb;
+  }
+  .vl2-side-find svg,
+  .vl2-side-new svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex-shrink: 0;
+  }
+  .vl2-side-pop {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 0.375rem);
+    z-index: 5;
+    display: grid;
+    width: 17rem;
+    padding: 0.375rem;
+    border: 1px solid var(--pg-border);
+    border-radius: 1.125rem;
+    background: var(--pg-pop);
+    color: var(--pg-fg);
+    box-shadow: var(--shadow-pop);
+  }
+  .vl2-side-pop a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.25rem;
+    padding: 0.375rem 0.75rem;
+    border-radius: 0.75rem;
+    color: inherit;
+    text-decoration: none;
+  }
+  .vl2-side-pop a:hover {
+    background: var(--pg-muted);
+  }
+  .vl2-side-pop svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+    color: var(--pg-primary);
+  }
+  .vl2-side-pop b {
+    display: block;
+    font-size: 0.9375rem;
+  }
+  .vl2-side-pop small {
+    display: block;
+    font-size: 0.8125rem;
+    color: var(--pg-muted-fg);
+  }
   .vl2-side-scroll {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    padding: 0.25rem 0.625rem 1.75rem;
+    padding: 0 0.5rem 1.75rem;
     /* sfumatura in fondo: si capisce che la lista continua */
     -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5rem), transparent);
     mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5rem), transparent);
   }
   .vl2-side-group {
-    padding: 0.5rem 0;
+    padding: 0.375rem 0;
   }
-  .vl2-side-group + .vl2-side-group,
-  .vl2-side nav + .vl2-side-group,
-  .vl2-side-group + nav {
-    border-top: 1px solid rgb(255 255 255 / 0.1);
+  .vl2-side-group + .vl2-side-group {
+    border-top: 1px solid rgb(255 255 255 / 0.12);
   }
   .vl2-side-title {
-    display: none;
-    margin: 0 0 0.375rem;
-    padding: 0 0.75rem;
+    margin: 0 0 0.125rem;
     font-size: 0.6875rem;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: #8fa6dc;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    color: #a9bcec;
   }
   .vl2-side-link {
     position: relative;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.75rem;
-    height: 2.75rem;
-    margin-bottom: 2px;
-    padding: 0 0.75rem;
+    gap: 0.125rem;
+    min-height: 3rem;
+    margin-bottom: 1px;
+    padding: 0.25rem 0.125rem;
     border-radius: 0.875rem;
-    color: #c9d6f7;
-    font-size: 0.9375rem;
+    color: #dbe4fb;
+    font-size: 0.75rem;
     font-weight: 600;
+    line-height: 1.15;
+    text-align: center;
     text-decoration: none;
     transition: background-color 0.15s ease, color 0.15s ease;
   }
@@ -704,45 +1009,46 @@
     background: rgb(255 255 255 / 0.08);
     color: #ffffff;
   }
-  .vl2-side-link[aria-current="page"] {
-    background: rgb(255 255 255 / 0.14);
+  .vl2-side-link[aria-current] {
+    background: rgb(255 255 255 / 0.16);
     color: #ffffff;
     font-weight: 700;
-    box-shadow: inset 3px 0 0 #ff7a1a;
+  }
+  .vl2-side-link.vl2-side-child {
+    min-height: 2.25rem;
+    font-size: 0.6875rem;
+    color: #c3d1f5;
+  }
+  .vl2-side-link.vl2-side-child:not([aria-current]) {
+    background: none;
   }
   .vl2-side-link:focus-visible,
+  .vl2-side-find:focus-visible,
+  .vl2-side-new:focus-visible,
   .vl2-side-brand:focus-visible {
-    outline: 2px solid #ff7a1a;
-    outline-offset: 2px;
+    outline: 2px solid #ffffff;
+    outline-offset: -2px;
+  }
+  .vl2-side-new:focus-visible {
+    outline-color: var(--pg-primary);
   }
   .vl2-side-ic {
     width: 1.25rem;
     height: 1.25rem;
     flex-shrink: 0;
   }
-  .vl2-side-ico {
+  .vl2-side-name,
+  .vl2-side-full,
+  .vl2-side-long {
     display: none;
   }
-  .vl2-side-create {
-    color: #ffd2ab;
-  }
-  .vl2-side-create:hover {
-    background: rgb(255 122 26 / 0.18);
-    color: #ffffff;
-  }
-  /* i nomi: nascosti alla vista ma letti dagli screen reader e dai test (non display:none) */
-  .vl2-side-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+  .vl2-side-sub {
+    color: #a9bcec;
   }
   .vl2-side-foot {
     flex-shrink: 0;
-    padding: 0.5rem 0.625rem 0.875rem;
-    border-top: 1px solid rgb(255 255 255 / 0.1);
+    padding: 0.375rem 0.5rem 0.625rem;
+    border-top: 1px solid rgb(255 255 255 / 0.12);
   }
 
   /* barra in alto: sottile, il nome della sezione a sinistra */
@@ -763,6 +1069,10 @@
     letter-spacing: -0.01em;
     color: #ffffff;
   }
+  .vl2-section-parent {
+    font-weight: 600;
+    opacity: 0.72;
+  }
 }
 @media (min-width: 1280px) {
   .vl2-admin:has(> .vl2-side) {
@@ -772,37 +1082,66 @@
     justify-content: flex-start;
     padding: 0 1.125rem;
   }
-  .vl2-side-scroll {
-    padding: 0.25rem 0.875rem 1.75rem;
-  }
-  .vl2-side-title {
+  .vl2-side-name,
+  .vl2-side-full,
+  .vl2-side-long {
     display: block;
   }
-  .vl2-side-link {
-    justify-content: flex-start;
-  }
-  .vl2-side-label {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip-path: none;
-  }
-  .vl2-side-create .vl2-side-ic {
+  .vl2-side-short {
     display: none;
   }
-  .vl2-side-ico {
-    display: grid;
-    place-items: center;
-    width: 1.25rem;
-    height: 1.25rem;
-    border-radius: 999px;
-    background: #ff7a1a;
-    color: #ffffff;
-    flex-shrink: 0;
+  .vl2-side-top {
+    padding: 0.25rem 0.875rem 0.625rem;
+  }
+  .vl2-side-find,
+  .vl2-side-new {
+    flex-direction: row;
+    min-height: 2.5rem;
+    font-size: 0.9375rem;
+  }
+  .vl2-side-find {
+    justify-content: flex-start;
+    gap: 0.25rem;
+    padding: 0 0.75rem;
+  }
+  .vl2-side-find svg {
+    margin-right: 0.5rem;
+  }
+  .vl2-side-new {
+    gap: 0.5rem;
+  }
+  .vl2-side-scroll {
+    padding: 0 0.875rem 1.75rem;
+  }
+  .vl2-side-title {
+    padding: 0.125rem 0.75rem;
+    text-align: left;
+    font-size: 0.75rem;
+  }
+  .vl2-side-link {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 0.75rem;
+    min-height: 2.125rem;
+    padding: 0 0.75rem;
+    border-radius: 0.75rem;
+    font-size: 0.9375rem;
+    text-align: left;
+  }
+  .vl2-side-link.vl2-side-child {
+    min-height: 2rem;
+    padding-left: 2.75rem;
+    font-size: 0.875rem;
   }
   .vl2-side-foot {
-    padding: 0.5rem 0.875rem 0.875rem;
+    padding: 0.375rem 0.875rem 0.625rem;
+  }
+}
+/* Schermo grande che si tocca (iPad Pro): voci più alte, comode per il dito. */
+@media (min-width: 1280px) and (pointer: coarse) {
+  .vl2-side-link,
+  .vl2-side-link.vl2-side-child {
+    min-height: 2.75rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

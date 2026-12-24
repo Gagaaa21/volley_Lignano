@@ -195,7 +195,7 @@ export default async function AthleteAttendancePage({
   return (
     <div>
       <PageHeader
-        back={{ href: "/admin/presenze/atlete", label: "Atlete" }}
+        back={{ href: "/admin/presenze/atlete", label: "Elenco e maglie" }}
         title={
           <span className="flex items-center gap-3">
             <Avatar name={athlete.fullName} size="lg" />

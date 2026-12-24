@@ -212,7 +212,8 @@
 .vl2-pal .vl2-dock-item {
   color: #566086;
 }
-.vl2-pal .vl2-dock-item[aria-current="page"] {
+.vl2-pal .vl2-dock-item[aria-current="page"],
+.vl2-pal .vl2-dock-item[data-here]:not([aria-expanded="true"]) {
   color: #fff;
   background: linear-gradient(135deg, #3b46dc, #7a45e6);
   box-shadow: 0 8px 16px -8px rgb(91 47 214 / 0.8);

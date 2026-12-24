@@ -38,7 +38,7 @@ import { StatTile } from "@/components/ui/StatTile";
 import type { Athlete } from "@/lib/types";
 
 export const metadata: Metadata = {
-  title: "Schede atlete",
+  title: "Atlete",
 };
 
 const PATH = "/admin/atlete";
@@ -75,7 +75,7 @@ export default async function AtletePage({ searchParams }: { searchParams: Promi
 
   const header = (
     <PageHeader
-      title="Schede atlete"
+      title="Atlete"
       description="Tutto di ogni giocatrice in un posto solo: statistiche dallo Scout, test fisici, presenze, convocazioni e certificato medico."
     />
   );
@@ -197,7 +197,7 @@ export default async function AtletePage({ searchParams }: { searchParams: Promi
       {header}
       {filter}
       {registry.length === 0 && scoutOnly.length === 0 ? (
-        <EmptyState icon={Users} title="Nessuna atleta" description="Aggiungi le giocatrici dall'anagrafica (Presenze → Atlete): qui compare la scheda di ognuna." action={<LinkButton href="/admin/presenze/atlete" variant="outline">Vai all&apos;anagrafica</LinkButton>} />
+        <EmptyState icon={Users} title="Nessuna atleta" description="Aggiungi le giocatrici dall'anagrafica (Atlete → Elenco e maglie): qui compare la scheda di ognuna." action={<LinkButton href="/admin/presenze/atlete" variant="outline">Vai all&apos;anagrafica</LinkButton>} />
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" data-statistiche-totals>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { addDays, format, parseISO, subDays } from "date-fns";
 import { it } from "date-fns/locale";
 import {
@@ -41,7 +42,7 @@ import { canUseFamilyLink } from "@/lib/availability/rules";
 import { isScoutable } from "@/lib/scout/match";
 
 export const metadata: Metadata = {
-  title: "Dashboard",
+  title: "Oggi",
 };
 
 const QUICK_ACTIONS: { href: string; label: string; icon: typeof Plus; page: AdminPage }[] = [
@@ -62,6 +63,17 @@ function eventHref(event: CalendarEvent) {
 // Vercel: 60 secondi bastano e restano entro il limite anche di quel piano.
 export const maxDuration = 60;
 
+/** Una riga di «Prossimi impegni»: si tocca solo se questa persona può aprire quella pagina. */
+function EventRow({ href, className, children }: { href: string | null; className: string; children: ReactNode }) {
+  return href ? (
+    <Link prefetch={false} href={href} className={className}>
+      {children}
+    </Link>
+  ) : (
+    <div className={className}>{children}</div>
+  );
+}
+
 export default async function AdminDashboardPage({
   searchParams,
 }: {
@@ -78,9 +90,10 @@ export default async function AdminDashboardPage({
   // squadra Minivolley (vedi isPageAvailableForTeam), quindi vale anche per
   // un Developer.
   const showMatches = isPageAvailableForTeam("partite", team);
-  const showPresenze = isPageAvailableForTeam("presenze", team);
-
   const allowedPages: readonly AdminPage[] = await getVisiblePages(session);
+  /** Questa persona può aprire la pagina? Un collegamento verso una pagina non permessa riporterebbe qui, senza spiegazioni. */
+  const canOpen = (page: AdminPage) => isPageAvailableForTeam(page, team) && allowedPages.includes(page);
+  const showPresenze = canOpen("presenze");
   const quickActions = QUICK_ACTIONS.filter(
     (action) => isPageAvailableForTeam(action.page, team) && allowedPages.includes(action.page),
   );
@@ -159,7 +172,7 @@ export default async function AdminDashboardPage({
 
   // Gli allenamenti di oggi ancora senza presenze registrate: un tocco per registrarle (solo a chi ha le Presenze).
   const todayTrainingsToRecord =
-    showPresenze && allowedPages.includes("presenze")
+    showPresenze
       ? upcomingTrainingEvents.filter(
           (event) => event.kind === "training" && event.date === todayStr && !recordedKeys.has(`${event.ruleId}_${event.date}`) && event.startTime <= format(today, "HH:mm"),
         )
@@ -311,14 +324,14 @@ export default async function AdminDashboardPage({
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" data-tour="dashboard-stats">
         <StatTile
-          href="/admin/allenamenti"
+          href={canOpen("allenamenti") ? "/admin/allenamenti" : undefined}
           label="Allenamenti attivi"
           value={activeTrainings.length}
           icon={CalendarClock}
         />
         {showMatches && (
           <StatTile
-            href="/admin/partite"
+            href={canOpen("partite") ? "/admin/partite" : undefined}
             label="Partite in calendario"
             value={matches.length}
             icon={Swords}
@@ -357,9 +370,11 @@ export default async function AdminDashboardPage({
           <SectionHeading
             title="Prossimi impegni"
             action={
-              <Link prefetch={false} href="/admin/allenamenti" className="hit-area relative inline-flex items-center text-sm font-semibold text-primary hover:underline">
-                Calendario
-              </Link>
+              canOpen("allenamenti") ? (
+                <Link prefetch={false} href="/admin/allenamenti" className="hit-area relative inline-flex items-center text-sm font-semibold text-primary hover:underline">
+                  Allenamenti
+                </Link>
+              ) : undefined
             }
           />
           {upcomingEvents.length === 0 ? (
@@ -374,10 +389,11 @@ export default async function AdminDashboardPage({
                 const isTraining = event.kind === "training";
                 const date = parseISO(event.date);
                 const isToday = event.date === todayStr;
+                const open = canOpen(isTraining ? "allenamenti" : "partite");
                 return (
-                  <Link prefetch={false}
+                  <EventRow
                     key={event.id}
-                    href={eventHref(event)}
+                    href={open ? eventHref(event) : null}
                     className="group flex items-center gap-4 px-4 py-3 transition-colors hover:bg-surface-muted sm:px-5"
                   >
                     <span
@@ -423,8 +439,8 @@ export default async function AdminDashboardPage({
                         <span className="truncate">{event.location}</span>
                       </span>
                     </span>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/50" />
-                  </Link>
+                    {open && <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/50" />}
+                  </EventRow>
                 );
               })}
             </div>

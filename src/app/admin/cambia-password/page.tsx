@@ -16,7 +16,7 @@ export default async function ChangePasswordPage() {
   return (
     <div className="mx-auto max-w-md">
       <PageHeader
-        back={forced ? undefined : { href: "/admin", label: "Dashboard" }}
+        back={forced ? undefined : { href: "/admin", label: "Oggi" }}
         title="Cambia password"
         description={
           forced
