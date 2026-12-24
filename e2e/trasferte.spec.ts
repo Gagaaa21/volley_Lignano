@@ -264,7 +264,7 @@ test("una trasferta: mezzi con i loro posti, chi va con chi, le note e l'elenco 
     // Le note riservate restano.
     await page.locator("#trip-notes").fill("Pranzo al sacco, rientro verso le 20");
     await page.locator("[data-trip-notes-save]").click();
-    await page.waitForLoadState("networkidle");
+    await expect(page.locator("[data-trip-notes-saved]")).toHaveText("Note salvate");
     await openTrip(page, matchId);
     await expect(page.locator("#trip-notes")).toHaveValue("Pranzo al sacco, rientro verso le 20");
 

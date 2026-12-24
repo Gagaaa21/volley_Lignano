@@ -8,6 +8,8 @@ const bodyBackground = (page: Page) => page.evaluate(() => getComputedStyle(docu
 async function chooseFromPopover(page: Page, label: "Chiaro" | "Scuro" | "Automatico") {
   // Un clic prima che la pagina sia pronta (hydration) andrebbe perso.
   await page.waitForLoadState("networkidle");
+  // L'icona «N» di `next dev` (sul sito vero non c'è) sta proprio sopra il pulsante, in basso a sinistra.
+  await page.addStyleTag({ content: "nextjs-portal { display: none }" });
   await page.getByRole("button", { name: "Tema del sito" }).click();
   await page.getByRole("menuitemradio", { name: label }).click();
 }

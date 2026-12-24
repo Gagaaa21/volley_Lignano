@@ -14,15 +14,13 @@ import type { Athlete } from "@/lib/types";
 import { SectionTour } from "@/components/tour/SectionTour";
 import { getTripTourSteps } from "@/components/tour/sectionSteps";
 import { TripBoard } from "@/components/trips/TripBoard";
+import { TripNotesForm } from "@/components/trips/TripNotesForm";
 import { TripPdfButtons } from "@/components/trips/TripPdfButtons";
 import { TripsSetupNeeded } from "@/components/trips/TripsSetupNeeded";
 import type { BoardPerson } from "@/components/trips/boardTypes";
-import { Button } from "@/components/ui/Button";
 import { CategoryTag } from "@/components/ui/CategoryTag";
-import { Label, Textarea } from "@/components/ui/Field";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { PageHeader, SectionHeading } from "@/components/ui/PageHeader";
-import { saveTripNotesAction } from "../actions";
 
 export const metadata: Metadata = {
   title: "Trasferta",
@@ -147,18 +145,7 @@ export default async function TripPage({
         notes={
           <section data-tour="section-trasferta-notes">
             <SectionHeading title="Note riservate" description="Pranzo, costi, rientro… restano qui." />
-            <form action={saveTripNotesAction} className="space-y-3" data-trip-notes-form>
-              <input type="hidden" name="matchId" value={match.id} />
-              <Label htmlFor="trip-notes" className="sr-only">
-                Note sulla trasferta
-              </Label>
-              <Textarea id="trip-notes" name="notes" defaultValue={data.notes ?? ""} maxLength={2000} placeholder="Es. pranzo al sacco, rientro verso le 20" />
-              <div className="flex justify-end">
-                <Button type="submit" size="sm" variant="outline" data-trip-notes-save>
-                  Salva le note
-                </Button>
-              </div>
-            </form>
+            <TripNotesForm key={match.id} matchId={match.id} notes={data.notes ?? ""} />
           </section>
         }
       />

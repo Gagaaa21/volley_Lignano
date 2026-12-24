@@ -241,11 +241,14 @@ function backWithError(matchId: string, error: string): never {
   redirect(`/admin/trasferte/${matchId}?errore=${encodeURIComponent(error)}`);
 }
 
-export async function saveTripNotesAction(formData: FormData) {
+/** Esito del salvataggio delle note: `saved` è il testo salvato. */
+export type TripNotesState = { error?: string; saved?: string };
+
+export async function saveTripNotesAction(_previous: TripNotesState, formData: FormData): Promise<TripNotesState> {
   const session = await requirePermission("trasferte", "update");
   const matchId = idOf(formData, "matchId");
   const notes = (formData.get("notes")?.toString() ?? "").trim();
-  if (notes.length > 2000) backWithError(matchId, "Le note sono troppo lunghe (massimo 2000 caratteri).");
+  if (notes.length > 2000) return { error: "Le note sono troppo lunghe (massimo 2000 caratteri)." };
   const outcome = await mutateTrip(matchId, session, (data) => ({ ok: true, data: { ...data, notes: notes || null } }));
-  if (!outcome.ok) backWithError(matchId, outcome.error);
+  return outcome.ok ? { saved: notes } : { error: outcome.error };
 }
