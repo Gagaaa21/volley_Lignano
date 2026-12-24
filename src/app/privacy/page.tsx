@@ -32,7 +32,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
   {
     title: "Atlete minorenni",
     body: [
-      "La squadra è fatta di ragazze minorenni: per questo il sito pubblico mostra il meno possibile su di loro. Le informazioni di una singola atleta (assenze, certificato medico) le inseriscono e le vedono solo la sua famiglia, dal proprio link personale, e lo staff.",
+      "La squadra è fatta di ragazze minorenni: per questo il sito pubblico mostra il meno possibile su di loro. Assenze e certificato medico li inseriscono la famiglia, dal proprio link personale, o lo staff, e li vedono solo loro. Presenze, test fisici e statistiche di gioco di ogni atleta li vede solo lo staff.",
     ],
   },
   {
@@ -59,6 +59,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
     title: "Area riservata allo staff",
     body: [
       "Allenatori e dirigenti accedono con nome utente e password. Per restare collegati il sito salva un cookie di sessione tecnico, valido 14 giorni, che serve solo a riconoscere l'accesso e viene tolto quando esci. Un secondo cookie tecnico, con la stessa durata, ricorda quale squadra si sta gestendo.",
+      "Lo staff può salvare il nome e il telefono dei familiari (per le trasferte e per mandare il link personale) e di chi guida il giorno della trasferta. Li vede solo lo staff autorizzato.",
       "Quando lo staff incolla il testo di un allenamento, il testo può essere inviato a Google (Gemini) perché lo divida in parti. Non deve contenere nomi o altre informazioni sulle atlete.",
     ],
   },
