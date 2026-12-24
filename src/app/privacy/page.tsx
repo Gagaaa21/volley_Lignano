@@ -30,6 +30,12 @@ const SECTIONS: { title: string; body: string[] }[] = [
     ],
   },
   {
+    title: "Atlete minorenni",
+    body: [
+      "La squadra è fatta di ragazze minorenni: per questo il sito pubblico mostra il meno possibile su di loro. Le informazioni di una singola atleta (assenze, certificato medico) le inseriscono e le vedono solo la sua famiglia, dal proprio link personale, e lo staff.",
+    ],
+  },
+  {
     title: "La diretta video",
     body: [
       "Il video della diretta arriva da YouTube (in modalità a privacy rafforzata). Il video parte solo quando premi «Guarda il video»: da quel momento il tuo dispositivo si collega ai server di YouTube (Google), che riceve il tuo indirizzo IP e i dati tecnici del collegamento. Se non lo premi, nessun dato va a Google e il punteggio resta visibile comunque.",
@@ -46,13 +52,14 @@ const SECTIONS: { title: string; body: string[] }[] = [
   {
     title: "Notifiche sul telefono",
     body: [
-      "Le notifiche sono facoltative: partono solo se le attivi tu, dal tuo dispositivo, e le puoi spegnere quando vuoi dalla pagina «Notifiche di questo dispositivo». Per farle funzionare il sito conserva l'indirizzo tecnico che il tuo telefono o il tuo browser mette a disposizione per ricevere gli avvisi e la squadra che hai scelto. Nessun nome o numero di telefono.",
+      "Le notifiche sono facoltative: partono solo se le attivi tu, dal tuo dispositivo, e le puoi spegnere quando vuoi dalla pagina «Notifiche di questo dispositivo». Per farle funzionare il sito conserva l'indirizzo tecnico che il tuo telefono o il tuo browser mette a disposizione per ricevere gli avvisi e la squadra che hai scelto. Nessun nome o numero di telefono. Gli avvisi arrivano attraverso il servizio del tuo telefono o browser (Apple, Google, Mozilla o Microsoft).",
     ],
   },
   {
     title: "Area riservata allo staff",
     body: [
-      "Allenatori e dirigenti accedono con nome utente e password. Per restare collegati il sito salva un cookie di sessione tecnico, valido 14 giorni, che serve solo a riconoscere l'accesso e viene tolto quando esci.",
+      "Allenatori e dirigenti accedono con nome utente e password. Per restare collegati il sito salva un cookie di sessione tecnico, valido 14 giorni, che serve solo a riconoscere l'accesso e viene tolto quando esci. Un secondo cookie tecnico, con la stessa durata, ricorda quale squadra si sta gestendo.",
+      "Quando lo staff incolla il testo di un allenamento, il testo può essere inviato a Google (Gemini) perché lo divida in parti. Non deve contenere nomi o altre informazioni sulle atlete.",
     ],
   },
   {
@@ -70,6 +77,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
   {
     title: "I tuoi diritti",
     body: [
+      "Quando un'atleta viene eliminata si cancellano anche i suoi contatti, le assenze, i test fisici, il certificato medico e la foto. Il nome può restare nelle formazioni e nei referti delle partite già giocate: per farlo togliere basta chiederlo.",
       "Puoi chiedere alla società di vedere i dati che ti riguardano, correggerli, cancellarli o limitarne l'uso. Se non sei soddisfatto puoi rivolgerti al Garante per la protezione dei dati personali (garanteprivacy.it).",
     ],
   },

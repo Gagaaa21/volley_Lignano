@@ -272,6 +272,26 @@ export async function deleteAthleteAction(formData: FormData): Promise<void> {
       .updateMatch(match.id, { ...matchToInput(match), calledUpAthleteIds: match.calledUpAthleteIds.filter((other) => other !== id) })
       .catch((err) => console.error("[deleteAthleteAction] convocazioni", err));
   }
+  // E dalle convocate dell'allenamento U12/13 (della serie e dei singoli giorni): stesso motivo.
+  for (const training of await repo.listTrainings()) {
+    const inSeries = training.convokedAthleteIds.includes(id);
+    const overrides = training.occurrenceOverrides ?? [];
+    const inDay = overrides.some((o) => o.convokedAthleteIds?.includes(id));
+    if (!inSeries && !inDay) continue;
+    try {
+      if (inSeries) {
+        await repo.updateTraining(training.id, { ...training, convokedAthleteIds: training.convokedAthleteIds.filter((other) => other !== id) });
+      }
+      if (inDay) {
+        await repo.setTrainingOccurrenceOverrides(
+          training.id,
+          overrides.map((o) => (o.convokedAthleteIds ? { ...o, convokedAthleteIds: o.convokedAthleteIds.filter((other) => other !== id) } : o)),
+        );
+      }
+    } catch (err) {
+      console.error("[deleteAthleteAction] allenamenti", err);
+    }
+  }
   // Il certificato medico (tra le impostazioni) e la sua foto (nello Storage) non hanno legame con l'atleta nel database: vanno tolti
   // qui (se mancano, non c'è niente da togliere).
   await repo.clearMedicalCertificate(id).catch(() => undefined);

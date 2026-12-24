@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { CalendarClock, CalendarPlus, Camera, CheckCircle2, ImageIcon, PencilLine, ShieldAlert, ShieldCheck, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -130,6 +131,12 @@ export function FamilyCertificateCard({
               {status.kind === "valid"
                 ? "Correggete il giorno della visita o aggiungete la foto del certificato."
                 : "Quando avete fatto la visita, scegliete qui il giorno e aggiungete la foto del certificato."}
+            </p>
+            <p className="mb-3 text-[13px] leading-relaxed text-muted-foreground" data-family-certificate-privacy>
+              Sono dati sulla salute: li vede solo lo staff e servono per sapere se l&apos;atleta può giocare.{" "}
+              <Link href="/privacy" prefetch={false} target="_blank" className="font-semibold text-primary underline">
+                Informativa privacy
+              </Link>
             </p>
             {/* Da rinnovare o da inserire si parte da zero: è il giorno della visita nuova, con la sua foto. */}
             <CertificateForm

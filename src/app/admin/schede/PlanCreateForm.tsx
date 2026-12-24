@@ -79,7 +79,7 @@ export function PlanCreateForm({
         <FieldHint>
           Incollalo com&apos;è: l&apos;IA riconosce da sola le parti dell&apos;allenamento (titolo e durata),
           qualunque sia la formattazione, e il testo resta esattamente come l&apos;hai scritto. Lascia vuoto per
-          una scheda senza blocchi.
+          una scheda senza blocchi. Non scrivere nomi delle atlete: il testo può essere inviato a Google per dividerlo.
         </FieldHint>
       </div>
 
