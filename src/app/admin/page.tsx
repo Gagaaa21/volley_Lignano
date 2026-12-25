@@ -29,6 +29,8 @@ import { categoryDotClass, MATCH_NO_CATEGORY_LABEL, trainingDotClass } from "@/l
 import { cn } from "@/lib/cn";
 import { CategoryTag } from "@/components/ui/CategoryTag";
 import { Court, ClockCountdown } from "@/app/nuovo/Stage";
+import { HolidayStage } from "@/app/nuovo/Holidays";
+import { todaysGreeting } from "@/lib/holidays.server";
 import { StatTile } from "@/components/ui/StatTile";
 import { SectionHeading } from "@/components/ui/PageHeader";
 import { LinkButton } from "@/components/ui/LinkButton";
@@ -187,6 +189,8 @@ export default async function AdminDashboardPage({
         : `Ci sono ${pendingOccurrences.length} allenamenti recenti di cui registrare le presenze.`
     : `${activeTrainings.length} ${activeTrainings.length === 1 ? "allenamento attivo" : "allenamenti attivi"} in calendario.`;
 
+  const greeting = await todaysGreeting();
+
   return (
     <div>
       {password_changed && (
@@ -196,8 +200,9 @@ export default async function AdminDashboardPage({
         </div>
       )}
 
-      <section className="lgp-stage vl2-stage" data-page-head data-dashboard-stage>
+      <section className="lgp-stage vl2-stage" data-page-head data-dashboard-stage data-holiday={greeting ? "" : undefined}>
         <Court />
+        {greeting && <HolidayStage greeting={greeting} />}
         <div className="lgp-stage-in vl2-stage-in">
           <p className="lgp-today">{format(today, "EEEE d MMMM", { locale: it })}</p>
           <h1 className="vl2-greet">Ciao, {session.fullName.split(" ")[0]}</h1>

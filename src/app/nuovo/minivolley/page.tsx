@@ -3,8 +3,10 @@ import { format, parseISO } from "date-fns";
 import { it } from "date-fns/locale";
 import { CalendarDays, CalendarPlus, ClipboardList, MapPin } from "lucide-react";
 import { Countdown } from "@/components/dashboard/Countdown";
+import { todaysGreeting } from "@/lib/holidays.server";
 import { getPublicAttendanceTally } from "@/lib/publicCalendarData";
 import { PublicChrome } from "../Chrome";
+import { HolidayStage } from "../Holidays";
 import { LargeTitle } from "../LargeTitle";
 import { RingCountdown } from "../RingCountdown";
 import { eventStart, loadUpcoming } from "../data";
@@ -12,6 +14,8 @@ import { eventKind, eventTitle, rise } from "../Parts";
 import { lg } from "../base";
 
 export const maxDuration = 60;
+// Come la home: rifatta a ogni visita, altrimenti la data, il prossimo impegno e gli auguri restano quelli dell'ultima volta.
+export const dynamic = "force-dynamic";
 
 /** Pallone stilizzato sullo sfondo dell'appuntamento in evidenza (solo decorazione). */
 function Ball() {
@@ -26,7 +30,11 @@ function Ball() {
 }
 
 export default async function OggiMinivolley() {
-  const [events, tally] = await Promise.all([loadUpcoming("all", "minivolley"), getPublicAttendanceTally("minivolley").catch(() => [])]);
+  const [events, tally, greeting] = await Promise.all([
+    loadUpcoming("all", "minivolley"),
+    getPublicAttendanceTally("minivolley").catch(() => []),
+    todaysGreeting(),
+  ]);
   const hero = events[0];
   const sheet = (e: (typeof events)[number]) => `${lg("/minivolley/calendario")}?month=${e.date.slice(0, 7)}&day=${e.date}&e=${encodeURIComponent(`${e.id}|${e.date}`)}`;
   const best = tally.reduce((m, r) => Math.max(m, r.count), 0);
@@ -35,6 +43,11 @@ export default async function OggiMinivolley() {
       <PublicChrome mini />
       <main className="lg-col lg-page" style={{ paddingTop: 12 }}>
         <LargeTitle title="Minivolley" eyebrow={format(new Date(), "EEEE d MMMM", { locale: it })} />
+        {greeting && (
+          <section className="lgn-card" aria-label="Auguri">
+            <HolidayStage greeting={greeting} />
+          </section>
+        )}
         <div className="lgc-grid">
           {hero ? (
             <article className="lg-widget lgc-hero lg-rise" style={rise(0)} aria-label="Prossimo appuntamento" data-nuovo-next>

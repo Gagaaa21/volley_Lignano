@@ -1,5 +1,6 @@
 /* =====================================================================================================================
- * Le feste sul palco di «Oggi» (Holidays.tsx): ghirlanda, neve e auguri. Solo quando il palco ha data-holiday.
+ * Le feste in cima a «Oggi» (Holidays.tsx): ghirlanda, neve e auguri. Sul palco del sito e dell'area tecnici (data-holiday) e, nel
+ * Minivolley che il palco non ce l'ha, in un riquadro notturno (lgn-card).
  * ===================================================================================================================== */
 .lgp-stage[data-holiday] {
   padding-bottom: 88px;
@@ -90,7 +91,7 @@
   text-align: center;
 }
 /* Le lettere d'oro con la neve sopra: mucchietti bianchi in cima al colore, ritagliati dentro le lettere. */
-.lg .lgn-title {
+.lgn-greeting .lgn-title {
   font-family: var(--lg-head);
   font-size: clamp(3.4rem, 17vw, 5.4rem);
   font-weight: 800;
@@ -105,7 +106,7 @@
   background-clip: text;
   filter: drop-shadow(0 6px 14px rgb(3 8 40 / 0.55));
 }
-.lg .lgn-text {
+.lgn-greeting .lgn-text {
   max-width: 30ch;
   margin: 6px auto 0;
   font-size: 1.0625rem;
@@ -115,8 +116,9 @@
   color: #fff;
 }
 /* I fiocchi passano dietro: attorno alle scritte piccole il blu del palco li copre, così si leggono sempre. */
-.lg .lgn-text,
+.lgn-greeting .lgn-text,
 .lgp-stage[data-holiday] .lgp-today,
+.lgp-stage[data-holiday] .vl2-summary,
 .lgp-stage[data-holiday] .lgp-side small {
   --halo: rgb(12 38 104);
   text-shadow:
@@ -130,11 +132,60 @@
   .lgn-garland {
     top: 0;
   }
-  .lg .lgn-text {
+  .lgn-greeting .lgn-text {
     max-width: none;
     font-size: 1.1875rem;
   }
 }
+/* Area tecnici: la testata non copre il palco e lo staff è lì per lavorare, quindi tutto più raccolto. */
+.vl2-pal .vl2-stage[data-holiday] {
+  padding-top: 0;
+  padding-bottom: 60px;
+}
+.vl2-stage .lgn-garland {
+  top: 0;
+}
+.vl2-stage .lgn-drift {
+  height: 46px;
+}
+.vl2-stage .lgn-greeting {
+  padding-top: 82px;
+  padding-bottom: 14px;
+}
+.vl2-stage .lgn-greeting .lgn-title {
+  font-size: clamp(2.6rem, 12.5vw, 4rem);
+}
+
+/* Minivolley: un riquadro notturno, con le lettere tonde delle sue pagine. */
+.lgn-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 10px 0 14px;
+  padding-bottom: 44px;
+  border-radius: 28px;
+  /* Il fondo è già bianco neve: altrimenti negli angoli tondi resta un filo di blu. */
+  --snow: #fff;
+  background: linear-gradient(transparent calc(100% - 24px), var(--snow) 0), var(--brand-stage);
+}
+:root[data-color-scheme="dark"] .lgn-card {
+  --snow: #dfe8fb;
+}
+.lgn-card .lgn-garland {
+  top: 0;
+}
+.lgn-card .lgn-drift {
+  height: 46px;
+}
+.lgn-card .lgn-greeting {
+  padding-top: 90px;
+}
+.lgn-card .lgn-greeting .lgn-title {
+  font-family: var(--font-baloo-lg), var(--lg-font);
+  font-size: clamp(2.4rem, 13vw, 4.4rem);
+  text-transform: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .lgn-light {
     animation: lgn-twinkle 3.2s ease-in-out calc(var(--lgn-i) * -0.46s) infinite;

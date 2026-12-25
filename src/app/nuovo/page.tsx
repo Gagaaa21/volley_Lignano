@@ -10,7 +10,7 @@ import { LiveScoreBanner } from "@/components/calendar/LiveScoreBanner";
 import { SiteChrome } from "./SiteChrome";
 import { getSiteContent } from "@/lib/siteEditor/content.server";
 import { isHidden, siteText } from "@/lib/siteEditor/content";
-import { holidayGreeting } from "@/lib/holidays";
+import { todaysGreeting } from "@/lib/holidays.server";
 import { HolidayStage } from "./Holidays";
 import { TeamBadge } from "./TeamBadge";
 import { logosFor, opponentLogos } from "./logos";
@@ -61,7 +61,7 @@ export default async function Oggi() {
   const sheet = (e: (typeof events)[number]) =>
     `${lg("/calendario")}?month=${e.date.slice(0, 7)}&day=${e.date}&e=${encodeURIComponent(`${e.id}|${e.date}`)}`;
   const today = format(new Date(), "EEEE d MMMM", { locale: it });
-  const greeting = show("holidays") ? holidayGreeting(format(new Date(), "yyyy-MM-dd")) : null;
+  const greeting = await todaysGreeting();
 
   const heroLink = hero
     ? {

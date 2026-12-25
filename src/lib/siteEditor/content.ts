@@ -72,7 +72,7 @@ export const HIDEABLE_PARTS = {
   pdfButton: "Pulsante «Partite in PDF»",
   diretta: "Collegamento «Diretta» (versione classica)",
   liveBanner: "Riquadro del punteggio in diretta",
-  holidays: "Auguri e neve delle feste (home, fino al 6 gennaio)",
+  holidays: "Auguri e neve delle feste (sito, Minivolley e area tecnici, fino al 6 gennaio)",
 } as const;
 export type HideablePart = keyof typeof HIDEABLE_PARTS;
 export const HIDEABLE_KEYS = Object.keys(HIDEABLE_PARTS) as HideablePart[];

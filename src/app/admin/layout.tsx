@@ -10,6 +10,7 @@ import { exitTestModeAction } from "@/app/admin/test-mode/actions";
 import { TEAMS } from "@/lib/types";
 import "./admin-2.css";
 import "@/app/nuovo/palazzetto.css";
+import "@/app/nuovo/feste.css";
 import "./admin-palazzetto.css";
 
 const saira = Saira_Condensed({ variable: "--font-saira", subsets: ["latin"], weight: ["600", "700", "800"] });
