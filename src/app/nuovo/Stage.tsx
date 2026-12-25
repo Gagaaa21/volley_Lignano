@@ -93,8 +93,10 @@ export function StageWatch({ title }: { title: string }) {
     const root = document.documentElement;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        root.toggleAttribute("data-lg-compact", !entry.isIntersecting);
-        root.toggleAttribute("data-lg-stage", entry.isIntersecting);
+        // Se il fondo del palco è ancora più sotto dello schermo (telefoni piccoli) il palco è in vista: conta solo quando esce in alto.
+        const gone = !entry.isIntersecting && entry.boundingClientRect.top < 60;
+        root.toggleAttribute("data-lg-compact", gone);
+        root.toggleAttribute("data-lg-stage", !gone);
       },
       { rootMargin: "-60px 0px 0px 0px", threshold: 0 },
     );

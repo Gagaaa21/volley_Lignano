@@ -1,0 +1,166 @@
+/* =====================================================================================================================
+ * Le feste sul palco di «Oggi» (Holidays.tsx): ghirlanda, neve e auguri. Solo quando il palco ha data-holiday.
+ * ===================================================================================================================== */
+.lgp-stage[data-holiday] {
+  padding-bottom: 88px;
+}
+.lgn-snow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.lgn-garland {
+  position: absolute;
+  top: calc(52px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  max-width: none;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.lgn-fir {
+  fill: none;
+  stroke: #1f7a4d;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+.lgn-fir--dark {
+  stroke: #0d4a33;
+  stroke-width: 2.4;
+}
+.lgn-fir--light {
+  stroke: #4fae78;
+  stroke-width: 1;
+}
+.lgn-light {
+  fill: #ffcf6b;
+}
+.lgn-light[data-warm] {
+  fill: #fff6df;
+}
+.lgn-thread {
+  stroke: rgb(255 255 255 / 0.55);
+  stroke-width: 1;
+}
+.lgn-cap {
+  fill: #e9b13c;
+}
+.lgn-seams {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.62);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+.lgn-ball[data-tone="white"] .lgn-seams {
+  stroke: rgb(23 74 173 / 0.5);
+}
+.lgn-ball[data-tone="gold"] .lgn-seams {
+  stroke: rgb(255 255 255 / 0.8);
+}
+.lgn-shine {
+  fill: rgb(255 255 255 / 0.55);
+}
+
+/* La neve posata: spunta dietro al foglio dei contenuti. */
+.lgn-drift {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 66px;
+  overflow: visible;
+  fill: #fff;
+  pointer-events: none;
+}
+.lgn-drift-back {
+  fill: #c3d5f7;
+}
+:root[data-color-scheme="dark"] .lgn-drift {
+  fill: #dfe8fb;
+}
+:root[data-color-scheme="dark"] .lgn-drift-back {
+  fill: #8fa8d8;
+}
+
+.lgn-greeting {
+  position: relative;
+  padding-top: 84px;
+  padding-bottom: 20px;
+  text-align: center;
+}
+/* Le lettere d'oro con la neve sopra: mucchietti bianchi in cima al colore, ritagliati dentro le lettere. */
+.lg .lgn-title {
+  font-family: var(--lg-head);
+  font-size: clamp(3.4rem, 17vw, 5.4rem);
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+  color: transparent;
+  background:
+    radial-gradient(ellipse 50% 100% at 50% 0, #fff 92%, transparent 96%) 0 0.13em / 0.27em 0.27em repeat-x,
+    radial-gradient(ellipse 50% 100% at 50% 0, #fff 92%, transparent 96%) 0.13em 0.13em / 0.41em 0.2em repeat-x,
+    linear-gradient(#ffe7a3 25%, #f2b83f 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 6px 14px rgb(3 8 40 / 0.55));
+}
+.lg .lgn-text {
+  max-width: 30ch;
+  margin: 6px auto 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: balance;
+  color: #fff;
+}
+/* I fiocchi passano dietro: attorno alle scritte piccole il blu del palco li copre, così si leggono sempre. */
+.lg .lgn-text,
+.lgp-stage[data-holiday] .lgp-today,
+.lgp-stage[data-holiday] .lgp-side small {
+  --halo: rgb(12 38 104);
+  text-shadow:
+    0 0 3px var(--halo),
+    0 0 5px var(--halo),
+    0 0 8px var(--halo),
+    0 0 8px var(--halo);
+}
+
+@media (min-width: 900px) {
+  .lgn-garland {
+    top: 0;
+  }
+  .lg .lgn-text {
+    max-width: none;
+    font-size: 1.1875rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lgn-light {
+    animation: lgn-twinkle 3.2s ease-in-out calc(var(--lgn-i) * -0.46s) infinite;
+  }
+  .lgn-ball {
+    animation: lgn-swing 4.4s ease-in-out calc(var(--lgn-i) * -1.1s) infinite alternate;
+  }
+}
+@keyframes lgn-twinkle {
+  50% {
+    opacity: 0.4;
+  }
+}
+@keyframes lgn-swing {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+@media print {
+  .lgn-snow,
+  .lgn-garland,
+  .lgn-drift,
+  .lgn-greeting {
+    display: none;
+  }
+}

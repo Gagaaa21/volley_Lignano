@@ -14,6 +14,12 @@ export interface ChangelogEntry {
 /** Dalla più recente alla più vecchia. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "auguri-feste-2026",
+    date: "2026-12-25",
+    title: "Gli auguri di Natale sul sito",
+    body: "In cima a «Oggi», sul sito pubblico, ci sono la ghirlanda con le luci e i palloni, la neve e gli auguri: «Buon Natale», poi «Buone feste» e «Buon 2027». Spariscono da soli dopo il 6 gennaio. Per toglierli prima: Editor del sito, parti nascoste, «Auguri e neve delle feste».",
+  },
+  {
     id: "punteggio-diretta-sito-nuovo",
     date: "2026-12-24",
     title: "Il punteggio in diretta torna sul sito",

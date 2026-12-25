@@ -250,6 +250,25 @@ html:not([data-lg-compact]) .lg:has(.lgc--tribuna):has(.lgp-stage) .lg-links a:n
   color: rgb(255 255 255 / 0.78);
 }
 
+/* Gli spazi del palco: sono paragrafi, e «.lg p» toglierebbe loro il margine. */
+.lg .lgp-kicker {
+  margin-top: 12px;
+}
+.lg .lgp-solo {
+  margin-top: 18px;
+}
+.lg .lgp-when {
+  margin-top: 10px;
+}
+@media (min-width: 1024px) {
+  .lg .lgp-kicker {
+    margin-top: 0;
+  }
+  .lg .lgp-when {
+    margin-top: 56px;
+  }
+}
+
 /* Il conto alla rovescia a caselle (la cifra che cambia scende dall'alto) */
 .lgp-clock {
   display: grid;

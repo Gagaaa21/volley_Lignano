@@ -10,6 +10,8 @@ import { LiveScoreBanner } from "@/components/calendar/LiveScoreBanner";
 import { SiteChrome } from "./SiteChrome";
 import { getSiteContent } from "@/lib/siteEditor/content.server";
 import { isHidden, siteText } from "@/lib/siteEditor/content";
+import { holidayGreeting } from "@/lib/holidays";
+import { HolidayStage } from "./Holidays";
 import { TeamBadge } from "./TeamBadge";
 import { logosFor, opponentLogos } from "./logos";
 import { logoKey } from "./logoKey";
@@ -59,6 +61,7 @@ export default async function Oggi() {
   const sheet = (e: (typeof events)[number]) =>
     `${lg("/calendario")}?month=${e.date.slice(0, 7)}&day=${e.date}&e=${encodeURIComponent(`${e.id}|${e.date}`)}`;
   const today = format(new Date(), "EEEE d MMMM", { locale: it });
+  const greeting = show("holidays") ? holidayGreeting(format(new Date(), "yyyy-MM-dd")) : null;
 
   const heroLink = hero
     ? {
@@ -73,9 +76,16 @@ export default async function Oggi() {
       <SiteChrome content={site} />
       <main className="lg-page lgp-home">
         {/* ---------- Il palco ---------- */}
-        <section className="lgp-stage" data-kind={hero?.kind ?? "none"} aria-labelledby="lgp-stage-title" data-nuovo-next={hero ? "" : undefined}>
+        <section
+          className="lgp-stage"
+          data-kind={hero?.kind ?? "none"}
+          data-holiday={greeting ? "" : undefined}
+          aria-labelledby="lgp-stage-title"
+          data-nuovo-next={hero ? "" : undefined}
+        >
           <StageWatch title="Oggi" />
           <Court />
+          {greeting && <HolidayStage greeting={greeting} />}
           {/* Durante una partita il punteggio in diretta è la prima cosa che si vede; altrimenti qui non c'è niente. */}
           {show("liveBanner") && (
             <div className="lg-col lgp-livebox">
